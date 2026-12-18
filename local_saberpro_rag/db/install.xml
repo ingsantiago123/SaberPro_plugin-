@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/saberpro_rag/db" VERSION="20261006" COMMENT="XMLDB file for Moodle local/saberpro_rag - motor de ingesta por etapas, generacion por bloques y banco de preguntas con generacion automatica"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_saberpro_rag_knowledge_asset" COMMENT="Documento institucional subido para alimentar la base de conocimiento RAG. El archivo real se guarda con el File API de Moodle (component=local_saberpro_rag, filearea=asset, itemid=id de esta fila); el texto completo y el vector de cada fragmento viven en Supabase, no aqui - esta tabla solo rastrea metadatos y estado de la ingesta.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Nombre visible del documento, definido por quien lo sube."/>
+        <FIELD NAME="type" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="pdf | texto | url - determina como se extrae el contenido en ingestion_service. url queda reservado para una fase posterior."/>
+        <FIELD NAME="sourceurl" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="URL de origen cuando type=url. Vacio para archivos subidos (MVP1)."/>
+        <FIELD NAME="filecontenthash" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="sha1 del archivo (File API), para detectar reingestas de un mismo documento."/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Modulo/competencia al que pertenece este material (ej. lectura-critica)."/>
+        <FIELD NAME="leveltag" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Nivel del examen al que pertenece el material: tyt | pro | vacio (general, sirve para los dos). Decide que material recupera el RAG para un examen TyT o Pro."/>
+        <FIELD NAME="materialkind" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="marco" SEQUENCE="false" COMMENT="preguntas (cuadernillo con items liberados: se usa como ejemplar de estilo y dificultad) | marco (teoria, guia o marco de referencia: base conceptual)."/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="pending" SEQUENCE="false" COMMENT="pending (en cola) | processing | paused (pausado a mano) | processed | error | deleting - estado de la ingesta por etapas (services\ingest_engine)."/>
+        <FIELD NAME="statusdetail" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Mensaje legible: el error cuando status=error o el motivo de una espera (cuota, reintento), para mostrarlo en manage_assets.php sin tener que revisar logs."/>
+        <FIELD NAME="chunkcount" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Cantidad de fragmentos generados, cacheado para no contar la tabla chunk en cada listado."/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="phase" TYPE="char" LENGTH="12" NOTNULL="false" SEQUENCE="false" COMMENT="Etapa en curso: extract (leer paginas con PHP) | ocr (leer con IA las paginas sin texto) | chunk (trocear) | embed (vectorizar). Vacia mientras esta en cola o ya terminado."/>
+        <FIELD NAME="extractmode" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="auto" SEQUENCE="false" COMMENT="Como se lee el documento: auto (PHP y, si faltan paginas con texto, IA solo para esas) | php | ia."/>
+        <FIELD NAME="pagecount" TYPE="int" LENGTH="8" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Paginas del documento (0 mientras no se sabe)."/>
+        <FIELD NAME="pagesdone" TYPE="int" LENGTH="8" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Paginas ya leidas y guardadas en knowledge_page (punto de control de la lectura)."/>
+        <FIELD NAME="attempts" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Fallos seguidos de la etapa en curso. Se suma ANTES de los pasos que pueden matar el proceso y se pone en 0 al terminarlos bien; al llegar al maximo el documento pasa a error y deja de reintentarse solo."/>
+        <FIELD NAME="pauseduntil" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Hasta cuando espera este documento (cuota diaria, espera entre fallos). 0 = no espera."/>
+        <FIELD NAME="lastrun" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Ultima vez que el motor trabajo en este documento: reparte los turnos entre documentos."/>
+        <FIELD NAME="aifileuri" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Archivo ya subido a la Files API de Gemini para la lectura con IA (se reutiliza en cada ventana de paginas)."/>
+        <FIELD NAME="aifileexpires" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Cuando vence aifileuri (Gemini lo borra a las 48 h)."/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="usermodified" TYPE="foreign" FIELDS="usermodified" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="competencytag" UNIQUE="false" FIELDS="competencytag"/>
+        <INDEX NAME="status" UNIQUE="false" FIELDS="status"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_knowledge_chunk" COMMENT="Un fragmento semantico (chunk) extraido de un knowledge_asset. El texto completo y el vector real viven en Supabase (tabla saberpro_knowledge); aqui se guarda el enlace (externalvectorid) y una vista previa para depurar la calidad de la ingesta sin salir de Moodle.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="assetid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="externalvectorid" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="id de la fila correspondiente en la tabla saberpro_knowledge de Supabase. Null mientras el insert a Supabase no se confirma."/>
+        <FIELD NAME="chunkindex" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Orden del fragmento dentro del documento, desde 0."/>
+        <FIELD NAME="chunktextpreview" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Copia del texto del fragmento tal como lo devolvio Gemini."/>
+        <FIELD NAME="wordcount" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="pagefrom" TYPE="int" LENGTH="8" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Primera pagina del documento de la que sale el fragmento (0 si no se sabe)."/>
+        <FIELD NAME="pageto" TYPE="int" LENGTH="8" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Ultima pagina del documento de la que sale el fragmento."/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="assetid" TYPE="foreign" FIELDS="assetid" REFTABLE="local_saberpro_rag_knowledge_asset" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="assetid-chunkindex" UNIQUE="true" FIELDS="assetid, chunkindex"/>
+        <INDEX NAME="externalvectorid" UNIQUE="false" FIELDS="externalvectorid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_knowledge_page" COMMENT="Texto de cada pagina de un documento ya leido (por PHP o por IA). Es el punto de control de la lectura: permite reanudar, no volver a pagar llamadas de IA ya hechas y re-trocear sin releer el archivo.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="assetid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="pagenum" TYPE="int" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="Numero de pagina dentro del archivo, desde 1 (en txt y docx, un tramo virtual de unas 1500 palabras)."/>
+        <FIELD NAME="source" TYPE="char" LENGTH="8" NOTNULL="true" DEFAULT="php" SEQUENCE="false" COMMENT="php | ia - quien leyo la pagina."/>
+        <FIELD NAME="quality" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="ok" SEQUENCE="false" COMMENT="ok | vacia (casi sin texto) | ilegible (texto roto: fuentes sin mapa de caracteres, escaneado con capa de texto basura)."/>
+        <FIELD NAME="wordcount" TYPE="int" LENGTH="8" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="content" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Texto de la pagina ya limpio y en UTF-8."/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="assetid" TYPE="foreign" FIELDS="assetid" REFTABLE="local_saberpro_rag_knowledge_asset" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="assetid-pagenum" UNIQUE="true" FIELDS="assetid, pagenum"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_agent" COMMENT="Configuracion del agente de IA que genera preguntas para una competencia (system prompt + plantilla de usuario). Un agente por competencia. mod_saberpro nunca lee esta tabla directo: siempre a traves de rag_orchestrator.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Mismo valor que knowledge_asset.competencytag - liga el agente al material que va a usar como contexto RAG."/>
+        <FIELD NAME="pctgrupos" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Porcentaje (0-100) de las preguntas del examen que se presentan en grupos que comparten un mismo estimulo (como en los cuadernillos reales del ICFES: 'responde las preguntas 1 a 5 de acuerdo con el siguiente texto'). El resto son preguntas individuales."/>
+        <FIELD NAME="mingrupo" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="Minimo de preguntas por estimulo compartido (2 a 5)."/>
+        <FIELD NAME="maxgrupo" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="3" SEQUENCE="false" COMMENT="Maximo de preguntas por estimulo compartido (mingrupo a 5). 5 es el tope duro: un grupo nunca se parte entre llamadas a la IA y una llamada lleva a lo sumo 5 preguntas."/>
+        <FIELD NAME="systemprompt" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Rol/instrucciones generales del agente (ej. experto evaluador SaberPro)."/>
+        <FIELD NAME="userprompttemplate" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Instrucciones especificas de la tarea de generacion, combinadas con el contexto RAG por rag_orchestrator."/>
+        <FIELD NAME="isactive" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="usermodified" TYPE="foreign" FIELDS="usermodified" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="competencytag" UNIQUE="true" FIELDS="competencytag"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_agent_recurso" COMMENT="Recursos (herramientas) habilitados para un agente: los tipos de estimulo con que puede presentar un bloque de preguntas y las capacidades como formulas (catalogo en classes/local/recursos.php). Una fila = recurso habilitado; sin fila el recurso no existe para ese agente y NO se le envia a la IA. La prioridad pesa al repartir los bloques del examen (exam_blueprint).">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="agentid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="recurso" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="Codigo del recurso segun local_saberpro_rag\local\recursos (ej. barras_verticales, tabla, formulas)."/>
+        <FIELD NAME="prioridad" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="2" SEQUENCE="false" COMMENT="1 baja, 2 media, 3 alta. Pesa 1/2/3 en el reparto por cuotas de los bloques. Irrelevante para las capacidades (formulas)."/>
+        <FIELD NAME="niveles" TYPE="char" LENGTH="8" NOTNULL="true" DEFAULT="ambos" SEQUENCE="false" COMMENT="En que examenes se puede usar el recurso: ambos | tyt | pro. Un grafico de dispersion, por ejemplo, solo tiene sentido en Saber Pro."/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="agentid" TYPE="foreign" FIELDS="agentid" REFTABLE="local_saberpro_rag_agent" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="agentid-recurso" UNIQUE="true" FIELDS="agentid, recurso"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_agent_nivel" COMMENT="Perfil de un agente para un nivel de examen (Saber TyT o Saber Pro): como cambia el registro, el material, la demanda cognitiva y la dificultad entre los dos. Todo es texto editable que va al prompt. Sin fila para un nivel, el agente genera con las reglas generales (sin perfil).">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="agentid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="nivel" TYPE="char" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="tyt | pro."/>
+        <FIELD NAME="contexto" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Poblacion, ambito, registro linguistico y tipo de estimulos propios del nivel."/>
+        <FIELD NAME="demanda" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Demanda cognitiva (Bloom/Marzano) y tipo de tareas propias del nivel, con su techo."/>
+        <FIELD NAME="dif1" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Palancas de la dificultad BASICA (banda 1) en este nivel: carga de informacion, ruido, sintaxis, pasos, plausibilidad de distractores."/>
+        <FIELD NAME="dif2" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Palancas de la dificultad MEDIA (banda 2)."/>
+        <FIELD NAME="dif3" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Palancas de la dificultad ALTA (banda 3)."/>
+        <FIELD NAME="evitar" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Lo que no se debe hacer en este nivel (ej. pedir opiniones personales, usar vocabulario especializado)."/>
+        <FIELD NAME="minpalabras" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Palabras minimas de un estimulo de texto de UNA pregunta en este nivel (0 = usar el valor general). Se suman palabras por cada pregunta extra del bloque."/>
+        <FIELD NAME="maxpalabras" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Palabras maximas de un estimulo de texto de UNA pregunta en este nivel (0 = usar el valor general)."/>
+        <FIELD NAME="mix1" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Porcentaje de preguntas de dificultad basica en un examen de este nivel. mix1+mix2+mix3 = 100; todos en 0 = mezcla por defecto del nivel."/>
+        <FIELD NAME="mix2" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Porcentaje de dificultad media."/>
+        <FIELD NAME="mix3" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Porcentaje de dificultad alta."/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="agentid" TYPE="foreign" FIELDS="agentid" REFTABLE="local_saberpro_rag_agent" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="agentid-nivel" UNIQUE="true" FIELDS="agentid, nivel"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_marco_afirmacion" COMMENT="Fase de calidad: catalogo de afirmaciones del Modelo Basado en Evidencias del ICFES por competencia (ver saber_contexto.md). No es texto libre inventado por el LLM en cada generacion - es un catalogo curado a mano (cli/seed_marco.php) que el orquestador usa para anclar cada pregunta a un constructo real.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Mismo valor que local_saberpro_rag_agent.competencytag."/>
+        <FIELD NAME="afirmacion" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Nombre corto de la afirmacion/competencia especifica, ej. 'Interpretacion y Representacion'."/>
+        <FIELD NAME="descripcion" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Descripcion completa de que evalua esta afirmacion, tomada de las guias de orientacion del ICFES."/>
+        <FIELD NAME="orden" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="peso" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Peso de la afirmacion en el examen, en porcentaje (ej. competencias ciudadanas: 30/30/20/20). 0 = sin peso: si ninguna afirmacion de la competencia tiene peso, se reparte parejo."/>
+        <FIELD NAME="enfoquetyt" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Como se ve esta afirmacion en un examen Saber TyT (escala, tipo de tarea, complejidad). Va al prompt en cada pregunta que la evalua."/>
+        <FIELD NAME="enfoquepro" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Como se ve esta afirmacion en un examen Saber Pro."/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="usermodified" TYPE="foreign" FIELDS="usermodified" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="competencytag" UNIQUE="false" FIELDS="competencytag"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_marco_evidencia" COMMENT="Fase de calidad: catalogo de evidencias (manifestaciones observables) que soportan cada afirmacion. Cada pregunta generada debe apuntar a una evidenciaid real de esta tabla, no inventar una nueva - es lo que reemplaza el 'subhabilidad' de texto libre de la primera version del plan.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="afirmacionid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="evidencia" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Nombre corto de la evidencia, ej. 'Lee datos de una tabla o grafico simple'."/>
+        <FIELD NAME="descripcion" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="usermodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="afirmacionid" TYPE="foreign" FIELDS="afirmacionid" REFTABLE="local_saberpro_rag_marco_afirmacion" REFFIELDS="id"/>
+        <KEY NAME="usermodified" TYPE="foreign" FIELDS="usermodified" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_distractor_tipo" COMMENT="Fase de calidad: taxonomia CERRADA de tipos de error cognitivo que puede representar un distractor (opcion incorrecta). El LLM elige un codigo de aqui via un enum en el JSON schema de Gemini - nunca inventa texto libre, para que el perfil de habilidades del estudiante pueda agregar estadisticamente. En que competencias aplica cada tipo vive en local_saberpro_rag_distractor_competencia (ya NO es compartida sin distincion entre modulos - eso producia distractores incoherentes, ej. 'lectura_literal_descontextualizada' usado en preguntas de matematicas, confirmado con datos reales antes de este cambio).">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="codigo" TYPE="char" LENGTH="60" NOTNULL="true" SEQUENCE="false" COMMENT="Identificador estable en snake_case, ej. sobregeneralizacion. Es lo que se guarda en saberpro_attempt_item.tipoerrorseleccionado en mod_saberpro."/>
+        <FIELD NAME="nombre" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="descripcion" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="isactive" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="codigo" UNIQUE="true" FIELDS="codigo"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_distractor_competencia" COMMENT="Relacion muchos-a-muchos: en que competencias aplica de verdad cada tipo de distractor (ej. 'error_procedimental' solo tiene sentido en razonamiento-cuantitativo; 'error_conceptual' aplica en las tres). generate_questions_batch() solo debe recibir, por competencia, los tipos que tengan una fila aqui - un tipo sin ninguna fila queda inutilizable en la practica (falla segura: obliga a configurar explicitamente en vez de heredar un alcance global por defecto).">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="distractortipoid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Mismo valor que local_saberpro_rag_marco_afirmacion.competencytag."/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="distractortipoid" TYPE="foreign" FIELDS="distractortipoid" REFTABLE="local_saberpro_rag_distractor_tipo" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="distractortipoid-competencytag" UNIQUE="true" FIELDS="distractortipoid, competencytag"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_bank_block" COMMENT="Banco de preguntas: un bloque es un estimulo con sus preguntas (grupo) o una pregunta individual, listo para servirse en cualquier intento sin volver a llamar a la IA. El contenido no se edita: un bloque malo se retira (status=retirado) y nunca se borra si ya se sirvio, porque los intentos lo referencian (saberpro_attempt_item.bankitemid).">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="nivel" TYPE="char" LENGTH="8" NOTNULL="true" DEFAULT="pro" SEQUENCE="false" COMMENT="tyt | pro."/>
+        <FIELD NAME="tipo" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="individual" SEQUENCE="false" COMMENT="grupo | individual."/>
+        <FIELD NAME="recurso" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="Codigo del recurso del estimulo (classes/local/recursos.php)."/>
+        <FIELD NAME="questioncount" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="tema" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="estimulo" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON del estimulo normalizado (mismo contrato que saberpro_attempt_block.estimulo). Null en preguntas autocontenidas."/>
+        <FIELD NAME="status" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="aprobado" SEQUENCE="false" COMMENT="aprobado (se sirve) | borrador (en revision) | retirado (no se vuelve a servir)."/>
+        <FIELD NAME="pool" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="general" SEQUENCE="false" COMMENT="general | final: los bloques de la reserva final solo se sirven en el simulacro final."/>
+        <FIELD NAME="origen" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="importado" SEQUENCE="false" COMMENT="importado (preguntas de intentos anteriores) | reto_ia (generadas en un reto personalizado) | lote (generador del banco)."/>
+        <FIELD NAME="batchid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Lote de generacion que lo creo. Reservado para el generador del banco."/>
+        <FIELD NAME="sourceref" TYPE="char" LENGTH="100" NOTNULL="false" SEQUENCE="false" COMMENT="Referencia al origen (ej. attemptblock:12, attemptitem:40) para no importar dos veces lo mismo."/>
+        <FIELD NAME="contenthash" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="sha1 del contenido (competencia, nivel, estimulo y enunciados): evita copias exactas."/>
+        <FIELD NAME="auditflags" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Banderas separadas por coma (ej. letras: la retroalimentacion citaba letras de opciones y se limpio)."/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="tag-nivel-status-pool" UNIQUE="false" FIELDS="competencytag, nivel, status, pool"/>
+        <INDEX NAME="contenthash" UNIQUE="true" FIELDS="contenthash"/>
+        <INDEX NAME="sourceref" UNIQUE="false" FIELDS="sourceref"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_bank_item" COMMENT="Una pregunta del banco dentro de su bloque. payload guarda la pregunta con letras canonicas (enunciado, opciones A-D, respuesta_correcta, retroalimentacion, tipo_errores); cada intento la muestra con su propia permutacion de opciones.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="blockid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="posicion" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Orden de la pregunta dentro del bloque, desde 0."/>
+        <FIELD NAME="evidenciaid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="afirmacionid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Copia de la afirmacion de la evidencia al insertar, para reportes por afirmacion."/>
+        <FIELD NAME="dificultad" TYPE="int" LENGTH="1" NOTNULL="false" SEQUENCE="false" COMMENT="Banda objetivo 1 basica, 2 media, 3 alta. Null = sin banda (se trata como media)."/>
+        <FIELD NAME="payload" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="blockid" TYPE="foreign" FIELDS="blockid" REFTABLE="local_saberpro_rag_bank_block" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="blockid-posicion" UNIQUE="true" FIELDS="blockid, posicion"/>
+        <INDEX NAME="evidenciaid" UNIQUE="false" FIELDS="evidenciaid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_bank_config" COMMENT="Configuracion de la generacion automatica del banco por seccion (competencia x nivel): cuantas preguntas aprobadas debe tener, que parte se reserva para el simulacro final y el estado de la tarea programada. Una fila por seccion; se crean solas (bank_service::ensure_config).">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="nivel" TYPE="char" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="tyt | pro."/>
+        <FIELD NAME="target" TYPE="int" LENGTH="6" NOTNULL="true" DEFAULT="250" SEQUENCE="false" COMMENT="Preguntas aprobadas que debe tener la seccion. Al llegar, la tarea deja de generar para ella (no borra nada si ya hay mas)."/>
+        <FIELD NAME="reservepct" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="20" SEQUENCE="false" COMMENT="Porcentaje de las preguntas nuevas que entra a la reserva del simulacro final (pool final)."/>
+        <FIELD NAME="enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="0 = la tarea no genera para esta seccion."/>
+        <FIELD NAME="failures" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Lotes seguidos sin ninguna pregunta aprobada. Con 3 la seccion se pausa unas horas."/>
+        <FIELD NAME="pauseduntil" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="La tarea no genera para esta seccion antes de esta hora."/>
+        <FIELD NAME="lasterror" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="lastbatch" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="tag-nivel" UNIQUE="true" FIELDS="competencytag, nivel"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_bank_batch" COMMENT="Registro de cada lote que genera la tarea programada del banco: cuantas preguntas se pidieron, cuantas salieron de la IA, cuantas se guardaron y por que se descartaron las demas.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="nivel" TYPE="char" LENGTH="8" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="requested" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="generatedcount" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Preguntas que devolvio la generacion ya validadas, auditadas y con la clave verificada."/>
+        <FIELD NAME="approved" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Preguntas guardadas en el banco."/>
+        <FIELD NAME="similar" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Descartadas por parecerse a una que ya estaba en el banco."/>
+        <FIELD NAME="flagged" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Descartadas por un aviso de calidad (pista de longitud, opciones casi iguales)."/>
+        <FIELD NAME="blocks" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="calls" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Llamadas a generateContent que gasto el lote (diseno, generacion y verificacion, con reintentos)."/>
+        <FIELD NAME="status" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="ok" SEQUENCE="false" COMMENT="ok | parcial | vacio | cuota | error | config | tope."/>
+        <FIELD NAME="detail" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timefinished" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
+        <INDEX NAME="tag-nivel" UNIQUE="false" FIELDS="competencytag, nivel"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_ia_uso" COMMENT="Llamadas diarias a la IA (generateContent) por proposito, contadas en el dia de cuota de Google (medianoche del Pacifico). El tope diario del banco se mide aqui.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="dia" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="AAAA-MM-DD en America/Los_Angeles."/>
+        <FIELD NAME="proposito" TYPE="char" LENGTH="12" NOTNULL="true" SEQUENCE="false" COMMENT="banco | otros (retos, ingesta de documentos...)."/>
+        <FIELD NAME="llamadas" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="dia-proposito" UNIQUE="true" FIELDS="dia, proposito"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_saberpro_rag_audit" COMMENT="Registro de la gobernanza (classes/local/governance.php): accesos negados, acciones de gestion y consultas de datos de otras personas en el motor y en la actividad. Se borra solo pasado el tiempo de retencion (ajuste auditretention).">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Quien hizo la peticion."/>
+        <FIELD NAME="realuserid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Usuario real si entro como otro (loginas); 0 si no."/>
+        <FIELD NAME="func" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="Funcion de governance::FUNCTIONS (ej. motor.agentes)."/>
+        <FIELD NAME="area" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Areas que abren la funcion, separadas por coma."/>
+        <FIELD NAME="outcome" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="allowed | denied"/>
+        <FIELD NAME="contextid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="script" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="detail" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON: parametros cortos de la peticion y datos extra."/>
+        <FIELD NAME="ip" TYPE="char" LENGTH="45" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+        <INDEX NAME="outcome-time" UNIQUE="false" FIELDS="outcome, timecreated"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

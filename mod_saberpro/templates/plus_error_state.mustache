@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_error_state
+
+    Error al preparar el intento con el diseno INCConnection Plus: mensaje, detalle tecnico plegable y las acciones
+    reintentar (data-action="retry", simulator_ui.js) y volver.
+
+    Example context (json):
+    {"message": "Timeout", "viewurl": "#"}
+}}
+<div class="spp-message spp-error" role="alert">
+    <div class="spp-error__icon" aria-hidden="true"><svg class="inc-icon inc-icon--2xl"><use href="#inc-i-triangle-alert"></use></svg></div>
+    <h1 class="spp-message__title">{{#str}}attempterror, mod_saberpro{{/str}}</h1>
+    <p class="spp-message__text">{{#str}}attempterrorhelp, mod_saberpro{{/str}}</p>
+    {{#message}}
+    <details class="spp-details">
+        <summary>{{#str}}technicaldetail, mod_saberpro{{/str}}</summary>
+        <pre>{{message}}</pre>
+    </details>
+    {{/message}}
+    <div class="spp-actions spp-actions--center">
+        <button type="button" class="inc-btn inc-btn--cta" data-action="retry"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-rotate-ccw"></use></svg> {{#str}}retryattempt, mod_saberpro{{/str}}</button>
+        {{#viewurl}}<a class="inc-btn inc-btn--glass" href="{{viewurl}}">{{#str}}backtoactivity, mod_saberpro{{/str}}</a>{{/viewurl}}
+    </div>
+</div>

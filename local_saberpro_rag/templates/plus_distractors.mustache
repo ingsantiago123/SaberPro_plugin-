@@ -1,0 +1,112 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_distractors
+
+    Tipos de distractor con el diseno INCConnection Plus: filtros, busqueda y la matriz tipo x competencia con el
+    interruptor de estado y las acciones. Mismo contexto y ganchos que distractors.mustache.
+
+    Example context (json):
+    {"header": {"title": "Distractores", "sectionicon": "puzzle"}, "hastipos": false, "newurl": "#"}
+}}
+<div class="sprag-plus spp-admin inc-space-y-8 inc-pb-12">
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    {{#helppanel}}{{> local_saberpro_rag/plus_help_panel}}{{/helppanel}}
+
+    {{^hastipos}}
+    <div class="spp-message spp-message--card">
+        <div class="inc-icon-tile inc-icon-tile--xl inc-icon-tile--soft"><svg class="inc-icon inc-icon--2xl" aria-hidden="true"><use href="#inc-i-puzzle"></use></svg></div>
+        <h3 class="spp-message__title">{{#str}}nodistractorsyet, local_saberpro_rag{{/str}}</h3>
+        <p class="spp-message__text">{{#str}}nodistractorsyet_help, local_saberpro_rag{{/str}}</p>
+        <a class="inc-btn inc-btn--cta" href="{{newurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-plus"></use></svg> {{#str}}newdistractortipo, local_saberpro_rag{{/str}}</a>
+    </div>
+    {{/hastipos}}
+
+    {{#hastipos}}
+    <section class="inc-card inc-card--sm spp-panel" data-spr-filter-root>
+        <div class="spp-toolbar">
+            <div class="spp-segment" role="group" aria-label="{{#str}}filterbystatus, local_saberpro_rag{{/str}}">
+                {{#statusfilters}}
+                <button type="button" class="spp-segment__item{{#active}} is-active{{/active}}" data-spr-filter="status" data-value="{{value}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}} <span class="spp-count">{{count}}</span></button>
+                {{/statusfilters}}
+            </div>
+            <label class="inc-search spp-search">
+                <span class="sr-only">{{#str}}searchdistractors, local_saberpro_rag{{/str}}</span>
+                <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-search"></use></svg>
+                <input type="search" class="inc-search__input" data-spr-search placeholder="{{#str}}searchdistractors, local_saberpro_rag{{/str}}">
+            </label>
+        </div>
+
+        <div class="spp-table-wrap">
+            <table class="spp-table spp-matrix">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}distractortype, local_saberpro_rag{{/str}}</th>
+                        {{#columns}}<th scope="col" class="spp-matrix__col">{{label}}</th>{{/columns}}
+                        <th scope="col">{{#str}}status, local_saberpro_rag{{/str}}</th>
+                        <th scope="col"><span class="sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                    <tr class="{{^active}}is-inactive{{/active}}" data-spr-item data-search="{{searchtext}}" data-filter-status="{{status}}">
+                        <td class="spp-matrix__type">
+                            <span class="spp-table__strong">{{nombre}}</span> <code class="spp-code">{{codigo}}</code>
+                            <span class="spp-table__sub">{{descripcion}}</span>
+                            {{#nocompetencies}}<span class="spp-inline-warn"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg> {{#str}}noapplicablecompetencies, local_saberpro_rag{{/str}}</span>{{/nocompetencies}}
+                        </td>
+                        {{#cells}}
+                        <td class="spp-matrix__cell">
+                            {{#applies}}<span class="spp-matrix__yes" title="{{label}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-check"></use></svg><span class="sr-only">{{label}}</span></span>{{/applies}}
+                            {{^applies}}<span class="spp-matrix__no" title="{{label}}" aria-hidden="true"></span><span class="sr-only">{{label}}</span>{{/applies}}
+                        </td>
+                        {{/cells}}
+                        <td>
+                            <a class="spp-toggle{{#active}} is-on{{/active}}" href="{{toggleurl}}" role="switch" aria-checked="{{#active}}true{{/active}}{{^active}}false{{/active}}" title="{{togglelabel}}">
+                                <span class="spp-switch" aria-hidden="true"></span>
+                                <span>{{#active}}{{#str}}active, local_saberpro_rag{{/str}}{{/active}}{{^active}}{{#str}}inactive, local_saberpro_rag{{/str}}{{/active}}</span>
+                            </a>
+                        </td>
+                        <td class="is-num">
+                            <div class="spp-iconbtns">
+                                <a class="inc-icon-btn spp-iconbtn" href="{{editurl}}" title="{{#str}}edit{{/str}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-pencil"></use></svg><span class="sr-only">{{#str}}edit{{/str}} {{nombre}}</span></a>
+                                <a class="inc-icon-btn spp-iconbtn is-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                                   data-confirmation="modal" data-confirmation-type="delete"
+                                   data-confirmation-title-str='["deletedistractor", "local_saberpro_rag"]'
+                                   data-confirmation-content="{{deleteconfirm}}"
+                                   data-confirmation-yes-button-str='["delete", "core"]'><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trash-2"></use></svg><span class="sr-only">{{#str}}delete{{/str}} {{nombre}}</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">{{#str}}activetypesbycompetency, local_saberpro_rag{{/str}}</th>
+                        {{#columns}}
+                        <td class="spp-matrix__cell">{{#zero}}<span class="spp-pill is-bad">{{count}}</span>{{/zero}}{{^zero}}<span class="spp-pill is-ok">{{count}}</span>{{/zero}}</td>
+                        {{/columns}}
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="inc-panel inc-panel--dashed" data-spr-empty hidden><p class="spp-emptybox">{{#str}}nofilterresults, local_saberpro_rag{{/str}}</p></div>
+    </section>
+    {{/hastipos}}
+</div>

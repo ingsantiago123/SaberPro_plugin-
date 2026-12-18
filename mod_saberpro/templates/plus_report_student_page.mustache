@@ -1,0 +1,105 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_report_student_page
+
+    Ficha de un estudiante para el docente con el diseno INCConnection Plus: perfil, estado de la ruta, una tarjeta
+    por competencia (dominio, evidencias, errores) y sus intentos. Mismo contexto que report_student_page mas
+    accent e icon en cada tarjeta.
+
+    Example context (json):
+    {"name": "Ana Perez", "initials": "AP", "activity": "Simulacro", "backurl": "#", "diagdone": true, "finaldone": false,
+     "cards": [{"label": "Lectura critica", "accent": "#65CBE3", "icon": "book-open", "hasmastery": true, "mastery": 55,
+        "diag": "40%", "final": "-", "practice": 12, "evidencias": [], "errors": []}],
+     "attempts": [], "hasattempts": false}
+}}
+<div class="spp-report inc-space-y-8 inc-pb-12">
+    <div class="spp-person inc-reveal">
+        <div class="spp-person__avatar" aria-hidden="true">{{initials}}</div>
+        <div class="spp-person__copy">
+            <p class="spp-eyebrow">{{#str}}studenteyebrow, mod_saberpro{{/str}} · {{activity}}</p>
+            <h1 class="inc-pagehead__title">{{name}}</h1>
+            <div class="inc-chip-row">
+                <span class="inc-badge {{#diagdone}}inc-badge--success{{/diagdone}}{{^diagdone}}inc-badge--warning{{/diagdone}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg> {{#str}}mode_diagnostico, mod_saberpro{{/str}}: {{#diagdone}}{{#str}}stepstate_done, mod_saberpro{{/str}}{{/diagdone}}{{^diagdone}}{{#str}}stepstate_open, mod_saberpro{{/str}}{{/diagdone}}</span>
+                <span class="inc-badge {{#finaldone}}inc-badge--success{{/finaldone}}{{^finaldone}}inc-badge--info{{/finaldone}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-trophy"></use></svg> {{#str}}mode_final, mod_saberpro{{/str}}: {{#finaldone}}{{#str}}stepstate_done, mod_saberpro{{/str}}{{/finaldone}}{{^finaldone}}&mdash;{{/finaldone}}</span>
+            </div>
+        </div>
+        <a class="inc-btn inc-btn--glass spp-person__back" href="{{backurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-arrow-left"></use></svg> {{#str}}backtoreport, mod_saberpro{{/str}}</a>
+    </div>
+
+    <div class="spp-compgrid inc-stagger">
+        {{#cards}}
+        <article class="inc-card inc-card--sm spp-compcard" style="--inc-accent: {{accent}}">
+            <header class="spp-compcard__head">
+                <div class="spp-tile" aria-hidden="true"><svg class="inc-icon inc-icon--lg"><use href="#inc-i-{{icon}}"></use></svg></div>
+                <div class="spp-compcard__titles"><h3 class="spp-compcard__title">{{label}}</h3></div>
+                <div class="spp-ring" style="--spp-v: {{mastery}}" role="img" aria-label="{{#str}}mastery, mod_saberpro{{/str}} {{#hasmastery}}{{mastery}}%{{/hasmastery}}">
+                    <span>{{#hasmastery}}{{mastery}}<small>%</small>{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</span>
+                </div>
+            </header>
+            <div class="spp-compcard__stats">
+                <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#65CBE3" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg><p>{{#str}}mode_diagnostico, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{diag}}</p></div>
+                <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#F9A032" aria-hidden="true"><use href="#inc-i-trophy"></use></svg><p>{{#str}}mode_final, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{final}}</p></div>
+                <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#FF00FF" aria-hidden="true"><use href="#inc-i-dumbbell"></use></svg><p>{{#str}}practiced, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{practice}}</p></div>
+            </div>
+            {{#hasevidencias}}
+            <ul class="spp-bars">
+                {{#evidencias}}
+                <li class="spp-bars__row is-{{band}}">
+                    <div class="spp-bars__label">{{label}}</div>
+                    <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar" style="width: {{pct}}%;"></div></div>
+                    <div class="spp-bars__value">{{pct}}% <small>({{fraction}})</small></div>
+                </li>
+                {{/evidencias}}
+            </ul>
+            {{/hasevidencias}}
+            {{#haserrors}}<p class="spp-compcard__weak"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-crosshair"></use></svg><span>{{#errors}}{{label}} ({{count}}) {{/errors}}</span></p>{{/haserrors}}
+        </article>
+        {{/cards}}
+    </div>
+
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-history"></use></svg></span>{{#str}}studentattempts, mod_saberpro{{/str}}</h2>
+        {{^hasattempts}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}nodataforstudent, mod_saberpro{{/str}}</p></div>{{/hasattempts}}
+        {{#hasattempts}}
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}activitytype, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}competency, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}attemptdate, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}statuslabel, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}scorelabel, mod_saberpro{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#attempts}}
+                    <tr>
+                        <td class="spp-table__strong">{{mode}}</td>
+                        <td>{{comp}}</td>
+                        <td>{{date}}</td>
+                        <td><span class="inc-badge {{#done}}inc-badge--success{{/done}}{{^done}}inc-badge--info{{/done}}">{{status}}</span></td>
+                        <td class="is-num">{{#done}}<strong>{{pct}}%</strong><span class="spp-table__sub">{{fraction}}</span>{{/done}}{{^done}}&mdash;{{/done}}</td>
+                    </tr>
+                    {{/attempts}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasattempts}}
+    </section>
+</div>

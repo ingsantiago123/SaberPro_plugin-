@@ -1,0 +1,30 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_message
+
+    Mensaje de pantalla completa con el diseno INCConnection Plus (sin permiso, sin datos, error).
+
+    Example context (json):
+    {"icon": "lock", "title": "Simulacro", "text": "No tienes permiso", "hasaction": true, "actionurl": "#", "actionlabel": "Volver"}
+}}
+<div class="spp-message inc-reveal">
+    <div class="inc-icon-tile inc-icon-tile--xl inc-icon-tile--soft"><svg class="inc-icon inc-icon--2xl" aria-hidden="true"><use href="#inc-i-{{icon}}"></use></svg></div>
+    <h1 class="spp-message__title">{{title}}</h1>
+    <p class="spp-message__text">{{text}}</p>
+    {{#hasaction}}<a class="inc-btn inc-btn--cta" href="{{actionurl}}">{{actionlabel}}</a>{{/hasaction}}
+</div>

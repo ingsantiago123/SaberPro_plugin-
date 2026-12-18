@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_question_block
+
+    Bloque del examen con el diseno INCConnection Plus: el material (texto, tabla, grafico...) en el recuadro de
+    contexto de la plataforma, fijo a la izquierda en pantallas anchas, y sus preguntas a la derecha. Conserva
+    sp-block, data-firstitem e ids saberpro-b-N (amd/src/simulator_ui.js).
+
+    Example context (json):
+    {"orden": 1, "id": 4, "firstitemid": 7, "hasstimulus": true, "isgroup": true, "kind": "text", "kindtext": true,
+     "first": 1, "last": 3, "estimulo": {"istext": true, "titulo": "El agua", "contenido": "<p>Texto</p>"}, "items": []}
+}}
+<section class="spp-block sp-block{{#hasstimulus}} has-stimulus{{/hasstimulus}}{{#isgroup}} is-group{{/isgroup}} kind-{{kind}}"
+         id="saberpro-b-{{orden}}" data-blockid="{{id}}" data-firstitem="{{firstitemid}}"{{#hasstimulus}} aria-labelledby="saberpro-b-{{orden}}-title"{{/hasstimulus}}>
+    {{#hasstimulus}}
+    <header class="spp-block__head">
+        <div class="inc-icon-tile inc-icon-tile--md inc-icon-tile--cyan" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-{{#kindtext}}book-open{{/kindtext}}{{#kindtable}}table{{/kindtable}}{{#kindchart}}chart-column{{/kindchart}}{{#kindother}}layers{{/kindother}}"></use></svg></div>
+        <h3 class="spp-block__title" id="saberpro-b-{{orden}}-title">
+            {{#isgroup}}
+            {{#kindtext}}{{#str}}blockgroup_text, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindtext}}
+            {{#kindtable}}{{#str}}blockgroup_table, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindtable}}
+            {{#kindchart}}{{#str}}blockgroup_chart, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindchart}}
+            {{#kindother}}{{#str}}blockgroup_other, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindother}}
+            {{/isgroup}}
+            {{^isgroup}}
+            {{#kindtext}}{{#str}}readfirst, mod_saberpro{{/str}}{{/kindtext}}
+            {{#kindtable}}{{#str}}readtable, mod_saberpro{{/str}}{{/kindtable}}
+            {{#kindchart}}{{#str}}readchart, mod_saberpro{{/str}}{{/kindchart}}
+            {{#kindother}}{{#str}}readother, mod_saberpro{{/str}}{{/kindother}}
+            {{/isgroup}}
+        </h3>
+    </header>
+    {{/hasstimulus}}
+
+    <div class="spp-block__body sp-block-body">
+        {{#hasstimulus}}
+        <aside class="spp-context sp-block-stimulus sp-stimulus" aria-label="{{#str}}stimulusregion, mod_saberpro{{/str}}">
+            {{#estimulo}}{{> mod_saberpro/plus_stimulus }}{{/estimulo}}
+        </aside>
+        {{/hasstimulus}}
+        <div class="spp-block__questions sp-block-questions">
+            {{#items}}
+            {{> mod_saberpro/plus_question_card }}
+            {{/items}}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,113 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_agents
+
+    Agentes con el diseno INCConnection Plus: una tarjeta por competencia con su estado, la estructura del examen,
+    los recursos, las instrucciones resumidas y sus acciones. Mismo contexto que agents.mustache (con licon).
+
+    Example context (json):
+    {"header": {"title": "Agentes", "sectionicon": "bot"}, "agents": [], "missing": [], "nomarco": false}
+}}
+<div class="sprag-plus spp-admin inc-space-y-8 inc-pb-12">
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    {{#nomarco}}
+    <div class="spp-message spp-message--card">
+        <div class="inc-icon-tile inc-icon-tile--xl inc-icon-tile--soft"><svg class="inc-icon inc-icon--2xl" aria-hidden="true"><use href="#inc-i-network"></use></svg></div>
+        <h3 class="spp-message__title">{{#str}}nocompetenciesyet_title, local_saberpro_rag{{/str}}</h3>
+        <p class="spp-message__text">{{#str}}needmarcofirst, local_saberpro_rag{{/str}}</p>
+        {{#marcourl}}<a class="inc-btn inc-btn--cta" href="{{marcourl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-network"></use></svg> {{#str}}gotomarco, local_saberpro_rag{{/str}}</a>{{/marcourl}}
+    </div>
+    {{/nomarco}}
+
+    <div class="spp-agentgrid inc-stagger">
+        {{#agents}}
+        <article class="inc-card inc-card--sm spp-agent{{^active}} is-paused{{/active}}" aria-labelledby="spr-agent-{{id}}">
+            <header class="spp-compcard__head">
+                <div class="spp-tile spp-tile--bot" aria-hidden="true"><svg class="inc-icon inc-icon--lg"><use href="#inc-i-bot"></use></svg></div>
+                <div class="spp-compcard__titles">
+                    <h3 class="spp-compcard__title" id="spr-agent-{{id}}">{{label}}</h3>
+                    <p class="spp-compcard__sub"><code class="spp-code">{{tag}}</code></p>
+                </div>
+                {{#active}}<span class="inc-badge inc-badge--success">{{#str}}agentactive, local_saberpro_rag{{/str}}</span>{{/active}}
+                {{^active}}<span class="inc-badge inc-badge--warning">{{#str}}agentpaused, local_saberpro_rag{{/str}}</span>{{/active}}
+            </header>
+
+            <div class="spp-agent__format">
+                <span class="spp-agent__formaticon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-{{lstructureicon}}"></use></svg></span>
+                <div><p class="spp-agent__formatlabel">{{structure}}</p><p class="spp-agent__formathelp">{{recursoslabel}}</p></div>
+            </div>
+
+            <ul class="spp-rchips" aria-label="{{recursoslabel}}">
+                {{#chips}}
+                <li class="spp-rchip is-{{level}}" title="{{title}}">{{#ishigh}}<span class="spp-rchip__dots" aria-hidden="true">●●●</span>{{/ishigh}}{{#ismid}}<span class="spp-rchip__dots" aria-hidden="true">●●○</span>{{/ismid}}{{#islow}}<span class="spp-rchip__dots" aria-hidden="true">●○○</span>{{/islow}}{{label}}<span class="sr-only"> ({{title}})</span></li>
+                {{/chips}}
+                {{#hidechips}}
+                <li class="spp-rchip is-more">
+                    <details>
+                        <summary>{{morechipslabel}}</summary>
+                        <ul class="spp-rchips">
+                            {{#morechips}}
+                            <li class="spp-rchip is-{{level}}" title="{{title}}">{{#ishigh}}<span class="spp-rchip__dots" aria-hidden="true">●●●</span>{{/ishigh}}{{#ismid}}<span class="spp-rchip__dots" aria-hidden="true">●●○</span>{{/ismid}}{{#islow}}<span class="spp-rchip__dots" aria-hidden="true">●○○</span>{{/islow}}{{label}}<span class="sr-only"> ({{title}})</span></li>
+                            {{/morechips}}
+                        </ul>
+                    </details>
+                </li>
+                {{/hidechips}}
+            </ul>
+
+            <div class="spp-quote">
+                <span class="spp-quote__label">{{#str}}systemprompt_short, local_saberpro_rag{{/str}}</span>
+                <p class="spp-quote__text">{{promptpreview}}</p>
+            </div>
+            <div class="spp-quote">
+                <span class="spp-quote__label">{{#str}}userprompttemplate_short, local_saberpro_rag{{/str}}</span>
+                <p class="spp-quote__text">{{templatepreview}}</p>
+            </div>
+
+            {{#haswarnings}}
+            <ul class="spp-warnlist">
+                {{#warnings}}<li><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg><span>{{.}}</span></li>{{/warnings}}
+            </ul>
+            {{/haswarnings}}
+
+            <div class="spp-agent__foot">
+                <span class="spp-meta"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-clock"></use></svg> {{updated}}</span>
+                <div class="spp-actions">
+                    <a class="inc-btn inc-btn--cta spp-btn-sm" href="{{editurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-pencil"></use></svg> {{#str}}edit{{/str}}</a>
+                    <a class="inc-btn inc-btn--glass spp-btn-sm" href="{{toggleurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-{{ltoggleicon}}"></use></svg> {{togglelabel}}</a>
+                    <a class="inc-btn inc-btn--danger spp-btn-sm spp-btn-icon" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                       data-confirmation="modal" data-confirmation-type="delete"
+                       data-confirmation-title-str='["deleteagent", "local_saberpro_rag"]'
+                       data-confirmation-content="{{deleteconfirm}}"
+                       data-confirmation-yes-button-str='["delete", "core"]'><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trash-2"></use></svg><span class="sr-only">{{#str}}delete{{/str}}</span></a>
+                </div>
+            </div>
+        </article>
+        {{/agents}}
+
+        {{#missing}}
+        <article class="inc-panel inc-panel--dashed spp-agent spp-agent--missing" aria-labelledby="spr-missing-{{tag}}">
+            <div class="inc-icon-tile inc-icon-tile--lg inc-icon-tile--soft"><svg class="inc-icon inc-icon--xl" aria-hidden="true"><use href="#inc-i-plus"></use></svg></div>
+            <h3 class="spp-compcard__title" id="spr-missing-{{tag}}">{{label}}</h3>
+            <p class="spp-panel__sub">{{#str}}agentmissing_text, local_saberpro_rag{{/str}}</p>
+            <a class="inc-btn inc-btn--cta" href="{{createurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-bot"></use></svg> {{#str}}createagent, local_saberpro_rag{{/str}}</a>
+        </article>
+        {{/missing}}
+    </div>
+</div>

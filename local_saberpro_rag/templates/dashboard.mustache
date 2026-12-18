@@ -1,0 +1,191 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/dashboard
+
+    Panel de control (index.php): que requiere atencion, cifras generales,
+    una tarjeta por competencia con lo que le falta para poder generar
+    preguntas (cada faltante enlaza a donde se arregla), y a un lado el
+    estado de las conexiones, el flujo de configuracion y los ultimos
+    documentos.
+
+    Example context (json):
+    {
+        "header": {"eyebrow": "Centro de control", "title": "Panel de control", "hastabs": false, "isdashboard": true},
+        "hasattention": true,
+        "attention": [{"level": "bad", "icon": "missing", "text": "Falta la llave de Gemini", "url": "#", "linklabel": "Configurar"}],
+        "allgood": false, "allgoodtext": "",
+        "kpis": [{"icon": "target", "label": "Competencias listas", "value": "2 de 3", "sub": "pueden generar", "url": "#", "tone": "good"}],
+        "hascompetencies": true,
+        "competencies": [{"tag": "lectura-critica", "label": "Lectura critica", "ready": true, "pilllabel": "Lista para generar",
+            "progress": 100, "progresslabel": "3 de 3 requisitos",
+            "checks": [{"state": "ok", "icon": "ok", "title": "Marco", "detail": "3 afirmaciones", "hasaction": false}]}],
+        "emptyurl": "#", "canmarco": true,
+        "connections": [{"label": "Gemini", "detail": "Llave principal", "state": "ok", "statelabel": "Configurada", "icon": "ok"}],
+        "settingsurl": "#",
+        "flow": [{"num": 1, "title": "Marco", "text": "Afirmaciones y evidencias", "url": "#", "icon": "marco"}],
+        "hasrecentdocs": true,
+        "recentdocs": [{"name": "Cuadernillo", "typeicon": "filepdf", "competency": "Lectura critica", "state": "ok", "statelabel": "Procesado", "icon": "ok", "date": "25 sep"}],
+        "documentsurl": "#"
+    }
+}}
+<div class="sprag-app">
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    {{#hasattention}}
+    <section class="spr-attention" aria-labelledby="spr-attention-title">
+        <h3 class="spr-attention-title" id="spr-attention-title">{{#pix}}warning, local_saberpro_rag{{/pix}} {{#str}}attentiontitle, local_saberpro_rag{{/str}}</h3>
+        <ul class="spr-attention-list">
+            {{#attention}}
+            <li class="spr-attention-item is-{{level}}">
+                <span class="spr-attention-icon" aria-hidden="true">{{#pix}}{{icon}}, local_saberpro_rag{{/pix}}</span>
+                <span class="spr-attention-text">{{{text}}}</span>
+                {{#url}}<a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{url}}">{{linklabel}} {{#pix}}arrowright, local_saberpro_rag{{/pix}}</a>{{/url}}
+            </li>
+            {{/attention}}
+        </ul>
+    </section>
+    {{/hasattention}}
+    {{#allgood}}
+    <div class="spr-banner spr-banner-ok" role="status">
+        <span class="spr-icon-badge spr-icon-badge-ok" aria-hidden="true">{{#pix}}ok, local_saberpro_rag{{/pix}}</span>
+        <div>
+            <p class="spr-banner-title">{{#str}}allgoodtitle, local_saberpro_rag{{/str}}</p>
+            <p class="spr-banner-text">{{allgoodtext}}</p>
+        </div>
+    </div>
+    {{/allgood}}
+
+    <div class="spr-kpis">
+        {{#kpis}}
+        <a class="spr-kpi{{#tone}} spr-kpi-{{tone}}{{/tone}}" href="{{url}}">
+            <span class="spr-kpi-label"><span class="spr-kpi-icon" aria-hidden="true">{{#pix}}{{icon}}, local_saberpro_rag{{/pix}}</span>{{label}}</span>
+            <span class="spr-kpi-value">{{value}}</span>
+            <span class="spr-kpi-sub">{{sub}}</span>
+        </a>
+        {{/kpis}}
+    </div>
+
+    <div class="spr-layout">
+        <div class="spr-layout-main">
+            <div class="spr-section-head">
+                <h3 class="spr-section-title">{{#pix}}target, local_saberpro_rag{{/pix}} {{#str}}statusbycompetency, local_saberpro_rag{{/str}}</h3>
+                <p class="spr-section-sub">{{#str}}statusbycompetency_help, local_saberpro_rag{{/str}}</p>
+            </div>
+
+            {{^hascompetencies}}
+            <div class="spr-card spr-empty">
+                <span class="spr-icon-badge spr-icon-badge-lg" aria-hidden="true">{{#pix}}marco, local_saberpro_rag{{/pix}}</span>
+                <p class="spr-empty-title">{{#str}}nocompetenciesyet_title, local_saberpro_rag{{/str}}</p>
+                <p class="spr-empty-text">{{#str}}nocompetenciesyet, local_saberpro_rag{{/str}}</p>
+                {{#canmarco}}<a class="spr-btn spr-btn-primary" href="{{emptyurl}}">{{#pix}}add, local_saberpro_rag{{/pix}} {{#str}}newafirmacion, local_saberpro_rag{{/str}}</a>{{/canmarco}}
+            </div>
+            {{/hascompetencies}}
+
+            <div class="spr-comp-grid" id="spr-comp-grid">
+                {{#competencies}}
+                <article class="spr-card spr-comp{{#ready}} is-ready{{/ready}}" aria-labelledby="spr-comp-{{tag}}">
+                    <div class="spr-comp-head">
+                        {{#ready}}<span class="spr-pill spr-pill-ok">{{#pix}}ok, local_saberpro_rag{{/pix}} {{pilllabel}}</span>{{/ready}}
+                        {{^ready}}<span class="spr-pill spr-pill-bad">{{#pix}}warning, local_saberpro_rag{{/pix}} {{pilllabel}}</span>{{/ready}}
+                        <h4 class="spr-comp-title" id="spr-comp-{{tag}}">{{label}}</h4>
+                        <code class="spr-code">{{tag}}</code>
+                    </div>
+                    <div class="spr-progress" aria-hidden="true"><span class="spr-progress-fill" style="width: {{progress}}%;"></span></div>
+                    <p class="spr-progress-label">{{progresslabel}}</p>
+                    <ul class="spr-checks">
+                        {{#checks}}
+                        <li class="spr-check is-{{state}}">
+                            <span class="spr-check-icon" aria-hidden="true">{{#pix}}{{icon}}, local_saberpro_rag{{/pix}}</span>
+                            <span class="spr-check-body">
+                                <span class="spr-check-title">{{title}}</span>
+                                <span class="spr-check-detail">{{detail}}</span>
+                                {{#hasaction}}<a class="spr-check-action" href="{{url}}">{{linklabel}} {{#pix}}arrowright, local_saberpro_rag{{/pix}}</a>{{/hasaction}}
+                            </span>
+                        </li>
+                        {{/checks}}
+                    </ul>
+                </article>
+                {{/competencies}}
+            </div>
+
+            {{#hasrecentdocs}}
+            <section class="spr-card spr-card-flush spr-recent" aria-labelledby="spr-recent-title">
+                <div class="spr-card-bar">
+                    <h3 class="spr-card-title" id="spr-recent-title"><span class="spr-icon-badge" aria-hidden="true">{{#pix}}documents, local_saberpro_rag{{/pix}}</span> {{#str}}recentdocuments, local_saberpro_rag{{/str}}</h3>
+                    <a class="spr-link" href="{{documentsurl}}">{{#str}}viewalldocuments, local_saberpro_rag{{/str}} {{#pix}}arrowright, local_saberpro_rag{{/pix}}</a>
+                </div>
+                <ul class="spr-rows spr-rows-padded">
+                    {{#recentdocs}}
+                    <li class="spr-row">
+                        <span class="spr-doc-icon is-{{typeicon}}" aria-hidden="true">{{#pix}}{{typeicon}}, local_saberpro_rag{{/pix}}</span>
+                        <span class="spr-row-body">
+                            <span class="spr-row-title">{{name}}</span>
+                            <span class="spr-row-sub">{{competency}} · {{date}}</span>
+                        </span>
+                        <span class="spr-pill spr-pill-{{state}}">{{#pix}}{{icon}}, local_saberpro_rag{{/pix}} {{statelabel}}</span>
+                    </li>
+                    {{/recentdocs}}
+                </ul>
+            </section>
+            {{/hasrecentdocs}}
+        </div>
+
+        <aside class="spr-layout-aside">
+            <section class="spr-card spr-card-tight" aria-labelledby="spr-connections-title">
+                <h3 class="spr-card-title" id="spr-connections-title"><span class="spr-icon-badge" aria-hidden="true">{{#pix}}plug, local_saberpro_rag{{/pix}}</span> {{#str}}connections, local_saberpro_rag{{/str}}</h3>
+                <ul class="spr-rows">
+                    {{#connections}}
+                    <li class="spr-row">
+                        <span class="spr-row-body">
+                            <span class="spr-row-title">{{label}}</span>
+                            <span class="spr-row-sub">{{detail}}</span>
+                        </span>
+                        <span class="spr-pill spr-pill-{{state}}">{{#pix}}{{icon}}, local_saberpro_rag{{/pix}} {{statelabel}}</span>
+                    </li>
+                    {{/connections}}
+                </ul>
+                {{#settingsurl}}<a class="spr-btn spr-btn-ghost spr-btn-block" href="{{settingsurl}}">{{#pix}}settings, local_saberpro_rag{{/pix}} {{#str}}opensettings, local_saberpro_rag{{/str}}</a>{{/settingsurl}}
+            </section>
+
+            <section class="spr-card spr-card-tight" aria-labelledby="spr-flow-title">
+                <h3 class="spr-card-title" id="spr-flow-title"><span class="spr-icon-badge" aria-hidden="true">{{#pix}}lightbulb, local_saberpro_rag{{/pix}}</span> {{#str}}flowtitle, local_saberpro_rag{{/str}}</h3>
+                <p class="spr-card-subtitle">{{#str}}flowintro, local_saberpro_rag{{/str}}</p>
+                <ol class="spr-flow">
+                    {{#flow}}
+                    <li class="spr-flow-step">
+                        <span class="spr-flow-num" aria-hidden="true">{{num}}</span>
+                        <div class="spr-flow-body">
+                            {{#url}}<a class="spr-flow-title" href="{{url}}">{{title}}</a>{{/url}}
+                            {{^url}}<span class="spr-flow-title">{{title}}</span>{{/url}}
+                            <span class="spr-flow-text">{{text}}</span>
+                        </div>
+                    </li>
+                    {{/flow}}
+                    <li class="spr-flow-step spr-flow-end">
+                        <span class="spr-flow-num" aria-hidden="true">{{#pix}}sparkles, local_saberpro_rag{{/pix}}</span>
+                        <div class="spr-flow-body">
+                            <span class="spr-flow-title">{{#str}}flowend_title, local_saberpro_rag{{/str}}</span>
+                            <span class="spr-flow-text">{{#str}}flowend_text, local_saberpro_rag{{/str}}</span>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+
+        </aside>
+    </div>
+</div>

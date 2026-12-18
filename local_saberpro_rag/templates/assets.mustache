@@ -1,0 +1,216 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/assets
+
+    Documentos de la base de conocimiento (manage_assets.php): la tarjeta del motor de ingesta (interruptor general, uso del
+    dia y ajustes), filtro por estado (con conteos), busqueda por nombre y filtro por competencia (admin.js), y una fila por
+    documento con su etapa y avance reales y las acciones pausar / reanudar / reintentar / reprocesar / eliminar. Mientras haya
+    documentos en proceso la pagina se recarga sola (data-spr-autorefresh, admin.js).
+
+    Example context (json):
+    {
+        "header": {"eyebrow": "Paso 4 de 4", "title": "Documentos", "hastabs": false},
+        "ingest": {"formaction": "#", "sesskey": "abc", "statelabel": "Activa", "statetone": "ok", "intro": "Cada documento...",
+            "hascronwarning": false, "cronwarning": "", "today": "Hoy: 0 vectores...", "hasqueue": true,
+            "queue": "1 documento(s) con trabajo pendiente...", "enabled": true, "embedpm": 60, "embedcap": 800, "aicap": 120,
+            "chunkwords": 220, "chunkwordsq": 350},
+        "hasassets": true, "initialstatus": "",
+        "statusfilters": [{"value": "", "label": "Todos", "count": 9, "active": true}],
+        "competencyfilters": [{"value": "lectura-critica", "label": "Lectura critica"}],
+        "haspending": false,
+        "assets": [{"id": 1, "name": "Cuadernillo", "typeicon": "filepdf", "typelabel": "PDF", "competency": "Lectura critica",
+            "competencytag": "lectura-critica", "level": "medio", "chunks": "10", "status": "processed", "state": "ok",
+            "stateicon": "ok", "statelabel": "Procesado", "showstage": false, "stage": "Listo", "hasbar": false, "percent": 0,
+            "eta": "", "hasdetail": false, "detail": "", "canpause": false, "canresume": false, "canretry": false,
+            "canreprocess": true, "pauseurl": "#", "resumeurl": "#", "reprocessurl": "#", "deleteurl": "#",
+            "deleteconfirm": "Se borra todo.", "reprocessconfirm": "Se procesa de nuevo.", "classifyurl": "#",
+            "date": "25 sep 2026", "uploader": "Ana", "searchtext": "cuadernillo"}],
+        "uploadurl": "#"
+    }
+}}
+<div class="sprag-app"{{#haspending}} data-spr-autorefresh="8"{{/haspending}}>
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    {{#ingest}}
+    <form class="spr-card spr-genform" method="post" action="{{formaction}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="saveingest" value="1">
+
+        <div class="spr-section-head">
+            <div>
+                <h3 class="spr-section-title">{{#str}}ingest_title, local_saberpro_rag{{/str}}
+                    <span class="spr-pill spr-pill-{{statetone}}">{{statelabel}}</span>
+                </h3>
+                <p class="spr-section-sub">{{intro}}</p>
+            </div>
+        </div>
+
+        {{#hascronwarning}}<ul class="spr-warnlist"><li>{{cronwarning}}</li></ul>{{/hascronwarning}}
+
+        <div class="spr-genstatus">
+            <p class="spr-genstatus-line">{{today}}</p>
+            {{#hasqueue}}<p class="spr-genstatus-line">{{queue}}</p>{{/hasqueue}}
+        </div>
+
+        <div class="spr-genfields">
+            <label class="spr-genfield spr-genfield-check">
+                <input type="checkbox" name="ingest_enabled" value="1"{{#enabled}} checked{{/enabled}}>
+                <span>{{#str}}ingest_enabled, local_saberpro_rag{{/str}}</span>
+            </label>
+            <label class="spr-genfield">
+                <span>{{#str}}ingest_embedpm, local_saberpro_rag{{/str}}</span>
+                <input class="spr-input spr-numinput" type="number" name="ingest_embedpm" min="5" max="3000" value="{{embedpm}}">
+            </label>
+            <label class="spr-genfield">
+                <span>{{#str}}ingest_embedcap, local_saberpro_rag{{/str}}</span>
+                <input class="spr-input spr-numinput" type="number" name="ingest_embedcap" min="0" max="100000" value="{{embedcap}}">
+            </label>
+            <label class="spr-genfield">
+                <span>{{#str}}ingest_aicap, local_saberpro_rag{{/str}}</span>
+                <input class="spr-input spr-numinput" type="number" name="ingest_aicap" min="0" max="5000" value="{{aicap}}">
+            </label>
+            <label class="spr-genfield">
+                <span>{{#str}}ingest_chunkwords, local_saberpro_rag{{/str}}</span>
+                <input class="spr-input spr-numinput" type="number" name="ingest_chunkwords" min="80" max="400" value="{{chunkwords}}">
+            </label>
+            <label class="spr-genfield">
+                <span>{{#str}}ingest_chunkwords_q, local_saberpro_rag{{/str}}</span>
+                <input class="spr-input spr-numinput" type="number" name="ingest_chunkwords_q" min="120" max="600" value="{{chunkwordsq}}">
+            </label>
+        </div>
+        <p class="spr-cell-sub">{{#str}}ingest_embedpm_help, local_saberpro_rag{{/str}} {{#str}}ingest_embedcap_help, local_saberpro_rag{{/str}} {{#str}}ingest_chunkwords_help, local_saberpro_rag{{/str}}</p>
+        <div class="spr-genactions">
+            <button type="submit" class="spr-btn spr-btn-primary">{{#str}}ingest_save, local_saberpro_rag{{/str}}</button>
+        </div>
+    </form>
+    {{/ingest}}
+
+    {{^hasassets}}
+    <div class="spr-card spr-empty">
+        <span class="spr-icon-badge spr-icon-badge-lg" aria-hidden="true">{{#pix}}upload, local_saberpro_rag{{/pix}}</span>
+        <p class="spr-empty-title">{{#str}}noassetsyet, local_saberpro_rag{{/str}}</p>
+        <p class="spr-empty-text">{{#str}}noassetsyet_help, local_saberpro_rag{{/str}}</p>
+        <a class="spr-btn spr-btn-primary" href="{{uploadurl}}">{{#pix}}upload, local_saberpro_rag{{/pix}} {{#str}}uploadasset, local_saberpro_rag{{/str}}</a>
+    </div>
+    {{/hasassets}}
+
+    {{#hasassets}}
+    <div class="spr-card spr-card-flush" data-spr-filter-root data-spr-initial-status="{{initialstatus}}">
+        <div class="spr-toolbar">
+            <div class="spr-segmented" role="group" aria-label="{{#str}}filterbystatus, local_saberpro_rag{{/str}}">
+                {{#statusfilters}}
+                <button type="button" class="spr-seg{{#active}} is-active{{/active}}" data-spr-filter="status" data-value="{{value}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">
+                    {{label}} <span class="spr-seg-count">{{count}}</span>
+                </button>
+                {{/statusfilters}}
+            </div>
+            <div class="spr-toolbar-right">
+                <label class="spr-search">
+                    <span class="spr-sr-only">{{#str}}searchdocuments, local_saberpro_rag{{/str}}</span>
+                    {{#pix}}search, local_saberpro_rag{{/pix}}
+                    <input type="search" class="spr-input" data-spr-search placeholder="{{#str}}searchdocuments, local_saberpro_rag{{/str}}">
+                </label>
+                <label class="spr-select-wrap">
+                    <span class="spr-sr-only">{{#str}}filterbycompetency, local_saberpro_rag{{/str}}</span>
+                    <select class="spr-input spr-select" data-spr-filter="competency">
+                        <option value="">{{#str}}allcompetencies, local_saberpro_rag{{/str}}</option>
+                        {{#competencyfilters}}<option value="{{value}}">{{label}}</option>{{/competencyfilters}}
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        {{#haspending}}
+        <div class="spr-inline-note">
+            {{#pix}}pending, local_saberpro_rag{{/pix}}
+            <span>{{#str}}pendingnote, local_saberpro_rag{{/str}}</span>
+            <a class="spr-link" href="{{refreshurl}}">{{#pix}}reprocess, local_saberpro_rag{{/pix}} {{#str}}refreshstatus, local_saberpro_rag{{/str}}</a>
+        </div>
+        {{/haspending}}
+
+        <div class="spr-table-scroll">
+            <table class="spr-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}document, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}competencytag, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}chunkcount, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}status, local_saberpro_rag{{/str}}</th>
+                        <th scope="col"><span class="spr-sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#assets}}
+                    <tr data-spr-item data-search="{{searchtext}}" data-filter-status="{{status}}" data-filter-competency="{{competencytag}}">
+                        <td>
+                            <div class="spr-doc">
+                                <span class="spr-doc-icon is-{{typeicon}}" aria-hidden="true">{{#pix}}{{typeicon}}, local_saberpro_rag{{/pix}}</span>
+                                <div class="spr-doc-body">
+                                    <span class="spr-doc-name">{{name}}</span>
+                                    <span class="spr-doc-meta">{{typelabel}} · {{date}}{{#uploader}} · {{uploader}}{{/uploader}}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="spr-chip">{{competency}}</span>
+                            {{#level}}<span class="spr-cell-sub">{{level}}</span>{{/level}}
+                        </td>
+                        <td class="spr-num">{{chunks}}</td>
+                        <td>
+                            <span class="spr-pill spr-pill-{{state}}">{{#pix}}{{stateicon}}, local_saberpro_rag{{/pix}} {{statelabel}}</span>
+                            {{#showstage}}<span class="spr-cell-sub">{{stage}}{{#eta}} · {{eta}}{{/eta}}</span>{{/showstage}}
+                            {{#hasbar}}<div class="spr-progress spr-progress-row" aria-hidden="true"><span class="spr-progress-fill" style="width: {{percent}}%;"></span></div>{{/hasbar}}
+                            {{#hasdetail}}<span class="spr-cell-sub spr-cell-detail">{{detail}}</span>{{/hasdetail}}
+                        </td>
+                        <td class="spr-actions-cell">
+                            <div class="spr-iconbtns">
+                                {{#canpause}}
+                                <a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{pauseurl}}">{{#pix}}pause, local_saberpro_rag{{/pix}} {{#str}}pausedoc, local_saberpro_rag{{/str}}</a>
+                                {{/canpause}}
+                                {{#canresume}}
+                                <a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{resumeurl}}">{{#pix}}play, local_saberpro_rag{{/pix}} {{#str}}resumedoc, local_saberpro_rag{{/str}}</a>
+                                {{/canresume}}
+                                {{#canretry}}
+                                <a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{resumeurl}}">{{#pix}}play, local_saberpro_rag{{/pix}} {{#str}}retrydoc, local_saberpro_rag{{/str}}</a>
+                                {{/canretry}}
+                                <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-ghost" href="{{classifyurl}}" title="{{#str}}classify, local_saberpro_rag{{/str}}">{{#pix}}edit, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}classify, local_saberpro_rag{{/str}}</span></a>
+                                {{#canreprocess}}
+                                <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-ghost" href="{{reprocessurl}}" title="{{#str}}reprocess, local_saberpro_rag{{/str}}"
+                                   data-confirmation="modal"
+                                   data-confirmation-title-str='["reprocessdocument", "local_saberpro_rag"]'
+                                   data-confirmation-content="{{reprocessconfirm}}"
+                                   data-confirmation-yes-button-str='["reprocess", "local_saberpro_rag"]'>{{#pix}}reprocess, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}reprocess, local_saberpro_rag{{/str}}</span></a>
+                                {{/canreprocess}}
+                                <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                                   data-confirmation="modal" data-confirmation-type="delete"
+                                   data-confirmation-title-str='["deletedocument", "local_saberpro_rag"]'
+                                   data-confirmation-content="{{deleteconfirm}}"
+                                   data-confirmation-yes-button-str='["delete", "core"]'>{{#pix}}delete, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}delete{{/str}}</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/assets}}
+                </tbody>
+            </table>
+        </div>
+        <div class="spr-empty spr-empty-inline" data-spr-empty hidden>
+            <p class="spr-empty-text">{{#str}}nofilterresults, local_saberpro_rag{{/str}}</p>
+        </div>
+    </div>
+    {{/hasassets}}
+</div>

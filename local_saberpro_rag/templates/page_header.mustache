@@ -1,0 +1,64 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/page_header
+
+    Encabezado comun del panel: franja con el titulo de la seccion y sus
+    acciones principales, y debajo las pestañas de navegacion entre
+    secciones (con un punto de aviso cuando algo de esa seccion requiere
+    atencion). Cada pantalla lo incluye como partial dentro de su bloque
+    "header" (contexto armado por output\ui::header()).
+
+    Example context (json):
+    {
+        "eyebrow": "Paso 1 de 4", "title": "Marco de referencia", "subtitle": "Afirmaciones y evidencias",
+        "hasactions": true, "actions": [{"url": "#", "label": "Nueva afirmacion", "icon": "add", "primary": true}],
+        "hastabs": true, "tabs": [{"url": "#", "label": "Panel", "icon": "dashboard", "active": true, "alert": false}],
+        "isdashboard": false
+    }
+}}
+<header class="spr-shell">
+    <div class="spr-hero{{^isdashboard}} spr-hero-compact{{/isdashboard}}">
+        <div class="spr-hero-main">
+            <span class="spr-eyebrow">{{#pix}}sparkles, local_saberpro_rag{{/pix}} {{eyebrow}}</span>
+            <h2 class="spr-hero-title">{{title}}</h2>
+            {{#subtitle}}<p class="spr-hero-text">{{subtitle}}</p>{{/subtitle}}
+        </div>
+        {{#hasactions}}
+        <div class="spr-hero-actions">
+            {{#actions}}
+            <a class="spr-btn {{#primary}}spr-btn-light{{/primary}}{{^primary}}spr-btn-onDark{{/primary}}" href="{{url}}">{{#pix}}{{icon}}, local_saberpro_rag{{/pix}} {{label}}</a>
+            {{/actions}}
+        </div>
+        {{/hasactions}}
+    </div>
+    {{#hastabs}}
+    <nav class="spr-tabs" aria-label="{{#str}}navlabel, local_saberpro_rag{{/str}}">
+        <ul class="spr-tabs-list">
+            {{#tabs}}
+            <li>
+                <a class="spr-tab{{#active}} is-active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>
+                    {{#pix}}{{icon}}, local_saberpro_rag{{/pix}}
+                    <span>{{label}}</span>
+                    {{#alert}}<span class="spr-tab-alert" title="{{#str}}needsattention, local_saberpro_rag{{/str}}"><span class="spr-sr-only">{{#str}}needsattention, local_saberpro_rag{{/str}}</span></span>{{/alert}}
+                </a>
+            </li>
+            {{/tabs}}
+        </ul>
+    </nav>
+    {{/hastabs}}
+</header>

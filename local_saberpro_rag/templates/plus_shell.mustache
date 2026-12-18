@@ -1,0 +1,116 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_shell
+
+    Shell del diseno INCConnection Plus (classes/local/plus.php) DENTRO de la pagina de Moodle: el encabezado y el pie
+    son los del tema (Snap con la marca de INCCA); entre ellos, a todo el ancho, el menu lateral (fijo bajo lo que se
+    vea del encabezado del tema: --spp-top) con el emblema de la universidad, el perfil con su anillo de dominio, la
+    ruta como pasos unidos por una linea y las competencias con su barra; luego los avisos de Moodle, el contenido y el
+    fondo con constelacion y esferas de luz. Colapsar el menu o abrirlo en el celular lo hace plus/js/inc-ui.js.
+
+    Example context (json):
+    {
+        "collapsed": false,
+        "brand": {"emblem": "#", "title": "Simulador Saber Pro", "sub": "Universidad INCCA de Colombia"},
+        "user": {"name": "Ana Perez", "initials": "AP", "haspicture": false, "subtitle": "Saber Pro", "haspct": true, "pct": 62,
+            "pctlabel": "Dominio general"},
+        "groups": [{"label": "Simulador", "items": [{"label": "Inicio", "href": "#", "icon": "house", "active": true}]},
+            {"label": "Tu ruta", "isroute": true, "items": [{"label": "Diagnostico", "href": "#", "icon": "clipboard-check",
+            "isstep": true, "state": "done", "nodeicon": "check", "accent": "#4F7CFF"}]}],
+        "footeritems": [{"label": "Mis cursos", "href": "#", "icon": "graduation-cap"}],
+        "hasnotices": false, "notices": [], "content": "<p>Contenido</p>"
+    }
+}}
+{{#topscript}}<script>{{{topscript}}}</script>{{/topscript}}
+<div class="inc-app inc-scope spp-app{{#collapsed}} is-collapsed{{/collapsed}}" id="inc-app">
+    <aside class="inc-sidebar spp-side" aria-label="{{#str}}plus_mainnav, local_saberpro_rag{{/str}}">
+        {{#user}}
+        {{#haspct}}
+        <div class="spp-side__meter" title="{{pctlabel}}: {{pct}}%">
+            <div class="spp-side__meterhead"><span>{{pctlabel}}</span><strong>{{pct}}%</strong></div>
+            <span class="spp-side__bar"><i style="width: {{pct}}%"></i></span>
+        </div>
+        {{/haspct}}
+        {{/user}}
+        <nav class="inc-sidebar__nav spp-side__nav">
+            {{#groups}}
+            <div class="inc-sidebar__group{{#isroute}} spp-side__route{{/isroute}}">
+                <h3 class="inc-sidebar__label">{{label}}</h3>
+                <div class="inc-sidebar__list">
+                    {{#items}}
+                    <a class="inc-nav-item spp-navi{{#active}} is-active{{/active}}{{#locked}} spp-nav-locked{{/locked}}{{#isstep}} spp-navi--step is-{{state}}{{/isstep}}" href="{{href}}"{{#active}} aria-current="page"{{/active}} title="{{label}}"{{#accent}} style="--a: {{accent}}"{{/accent}}>
+                        {{#isstep}}<span class="spp-navi__node"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-{{nodeicon}}"></use></svg></span>{{/isstep}}
+                        {{^isstep}}<svg class="inc-icon inc-nav-item__icon" aria-hidden="true"><use href="#inc-i-{{icon}}"></use></svg>{{/isstep}}
+                        <span class="spp-navi__text">
+                            <span class="inc-nav-item__label">{{label}}</span>
+                            {{#hasmeter}}<span class="spp-navi__meter"><i style="width: {{meter}}%"></i></span>{{/hasmeter}}
+                        </span>
+                        {{#hasbadge}}<span class="inc-nav-item__badge">{{badge}}</span>{{/hasbadge}}
+                    </a>
+                    {{/items}}
+                </div>
+            </div>
+            {{/groups}}
+        </nav>
+        {{#hasfooteritems}}
+        <div class="inc-sidebar__footer">
+            <div class="inc-sidebar__footer-list">
+                {{#footeritems}}
+                <a class="inc-nav-item" href="{{href}}" title="{{label}}">
+                    <svg class="inc-icon inc-nav-item__icon" aria-hidden="true"><use href="#inc-i-{{icon}}"></use></svg>
+                    <span class="inc-nav-item__label">{{label}}</span>
+                </a>
+                {{/footeritems}}
+            </div>
+        </div>
+        {{/hasfooteritems}}
+        <button type="button" class="inc-sidebar__toggle" data-inc="sidebar-toggle" aria-label="{{#str}}plus_togglemenu, local_saberpro_rag{{/str}}">
+            <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-{{#collapsed}}chevron-right{{/collapsed}}{{^collapsed}}chevron-left{{/collapsed}}"></use></svg>
+        </button>
+    </aside>
+    <div class="spp-scrim" data-inc="menu-toggle" aria-hidden="true"></div>
+
+    <main class="inc-main" id="inc-main">
+        <div class="inc-bg-stage spp-stage{{#calm}} is-calm{{/calm}}" aria-hidden="true">
+            <div class="inc-orb inc-orb--cyan"></div>
+            <div class="inc-orb inc-orb--magenta"></div>
+            <div class="inc-orb inc-orb--orange"></div>
+            {{^calm}}
+            <canvas class="inc-constellation" data-inc="constellation"></canvas>
+            <div data-inc="particles" data-count="20"></div>
+            {{/calm}}
+        </div>
+        <div class="inc-page">
+            <button type="button" class="spp-menubtn" data-inc="menu-toggle" aria-label="{{#str}}plus_openmenu, local_saberpro_rag{{/str}}">
+                <svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-menu"></use></svg>
+                <span>{{#str}}plus_menu, local_saberpro_rag{{/str}}</span>
+            </button>
+            {{#hasnotices}}
+            <div class="spp-notices" role="status">
+                {{#notices}}
+                <div class="spp-alert spp-alert--{{tone}}">
+                    <svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-{{icon}}"></use></svg>
+                    <div>{{{message}}}</div>
+                </div>
+                {{/notices}}
+            </div>
+            {{/hasnotices}}
+            {{{content}}}
+        </div>
+    </main>
+</div>

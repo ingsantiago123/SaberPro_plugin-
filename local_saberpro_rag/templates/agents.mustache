@@ -1,0 +1,132 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/agents
+
+    Agentes (manage_agents.php): una tarjeta por agente con su estado,
+    resumen de la estructura del examen (% de preguntas en grupos), chips de
+    los recursos habilitados (de mayor a menor prioridad), vista previa de las
+    instrucciones y acciones; y una tarjeta punteada por cada competencia del
+    marco que todavia no tiene agente, con el boton para crearlo ya
+    preseleccionado.
+
+    Example context (json):
+    {
+        "header": {"eyebrow": "Paso 3 de 4", "title": "Agentes", "hastabs": false},
+        "hasagents": true,
+        "agents": [{"id": 1, "label": "Lectura critica", "tag": "lectura-critica", "active": true,
+            "structure": "80 % en grupos de 3 a 5 preguntas", "structureicon": "layers", "recursoslabel": "5 recursos",
+            "chips": [{"label": "Expositivo", "familia": "texto", "level": "high", "title": "Prioridad alta"}],
+            "hidechips": false, "morechips": [], "morechipslabel": "",
+            "promptpreview": "Eres un experto...", "templatepreview": "Genera...", "updated": "Actualizado el 24 sep",
+            "editurl": "#", "toggleurl": "#", "togglelabel": "Pausar", "toggleicon": "pause",
+            "deleteurl": "#", "deleteconfirm": "Seguro?", "haswarnings": false, "warnings": []}],
+        "hasmissing": true, "missing": [{"label": "Competencias ciudadanas", "tag": "competencias-ciudadanas", "createurl": "#"}],
+        "nomarco": false, "marcourl": "#"
+    }
+}}
+<div class="sprag-app">
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    {{#nomarco}}
+    <div class="spr-card spr-empty">
+        <span class="spr-icon-badge spr-icon-badge-lg" aria-hidden="true">{{#pix}}marco, local_saberpro_rag{{/pix}}</span>
+        <p class="spr-empty-title">{{#str}}nocompetenciesyet_title, local_saberpro_rag{{/str}}</p>
+        <p class="spr-empty-text">{{#str}}needmarcofirst, local_saberpro_rag{{/str}}</p>
+        {{#marcourl}}<a class="spr-btn spr-btn-primary" href="{{marcourl}}">{{#pix}}marco, local_saberpro_rag{{/pix}} {{#str}}gotomarco, local_saberpro_rag{{/str}}</a>{{/marcourl}}
+    </div>
+    {{/nomarco}}
+
+    <div class="spr-agent-grid">
+        {{#agents}}
+        <article class="spr-card spr-agent{{^active}} is-paused{{/active}}" aria-labelledby="spr-agent-{{id}}">
+            <div class="spr-agent-head">
+                <span class="spr-icon-badge spr-icon-badge-lg" aria-hidden="true">{{#pix}}agent, local_saberpro_rag{{/pix}}</span>
+                <div class="spr-agent-titles">
+                    <h3 class="spr-agent-title" id="spr-agent-{{id}}">{{label}}</h3>
+                    <code class="spr-code">{{tag}}</code>
+                </div>
+                {{#active}}<span class="spr-pill spr-pill-ok">{{#pix}}ok, local_saberpro_rag{{/pix}} {{#str}}agentactive, local_saberpro_rag{{/str}}</span>{{/active}}
+                {{^active}}<span class="spr-pill spr-pill-warn">{{#pix}}pause, local_saberpro_rag{{/pix}} {{#str}}agentpaused, local_saberpro_rag{{/str}}</span>{{/active}}
+            </div>
+
+            <div class="spr-agent-format">
+                <span class="spr-agent-format-icon" aria-hidden="true">{{#pix}}{{structureicon}}, local_saberpro_rag{{/pix}}</span>
+                <div>
+                    <span class="spr-agent-format-label">{{structure}}</span>
+                    <span class="spr-agent-format-help">{{recursoslabel}}</span>
+                </div>
+            </div>
+
+            <ul class="spr-agent-chips" aria-label="{{recursoslabel}}">
+                {{#chips}}
+                <li class="spr-rchip spr-rchip-{{level}}" title="{{title}}">{{#ishigh}}<span class="spr-rchip-dots" aria-hidden="true">&#9679;&#9679;&#9679;</span>{{/ishigh}}{{#ismid}}<span class="spr-rchip-dots" aria-hidden="true">&#9679;&#9679;&#9675;</span>{{/ismid}}{{#islow}}<span class="spr-rchip-dots" aria-hidden="true">&#9679;&#9675;&#9675;</span>{{/islow}}{{label}}<span class="spr-sr-only"> ({{title}})</span></li>
+                {{/chips}}
+                {{#hidechips}}
+                <li class="spr-rchip spr-rchip-more">
+                    <details>
+                        <summary>{{morechipslabel}}</summary>
+                        <ul class="spr-agent-chips spr-agent-chips-more">
+                            {{#morechips}}
+                            <li class="spr-rchip spr-rchip-{{level}}" title="{{title}}">{{#ishigh}}<span class="spr-rchip-dots" aria-hidden="true">&#9679;&#9679;&#9679;</span>{{/ishigh}}{{#ismid}}<span class="spr-rchip-dots" aria-hidden="true">&#9679;&#9679;&#9675;</span>{{/ismid}}{{#islow}}<span class="spr-rchip-dots" aria-hidden="true">&#9679;&#9675;&#9675;</span>{{/islow}}{{label}}<span class="spr-sr-only"> ({{title}})</span></li>
+                            {{/morechips}}
+                        </ul>
+                    </details>
+                </li>
+                {{/hidechips}}
+            </ul>
+
+            <div class="spr-quote">
+                <span class="spr-quote-label">{{#str}}systemprompt_short, local_saberpro_rag{{/str}}</span>
+                <p class="spr-quote-text">{{promptpreview}}</p>
+            </div>
+            <div class="spr-quote">
+                <span class="spr-quote-label">{{#str}}userprompttemplate_short, local_saberpro_rag{{/str}}</span>
+                <p class="spr-quote-text">{{templatepreview}}</p>
+            </div>
+
+            {{#haswarnings}}
+            <ul class="spr-warnlist">
+                {{#warnings}}<li>{{#pix}}warning, local_saberpro_rag{{/pix}} <span>{{.}}</span></li>{{/warnings}}
+            </ul>
+            {{/haswarnings}}
+
+            <div class="spr-agent-foot">
+                <span class="spr-meta">{{#pix}}clock, local_saberpro_rag{{/pix}} {{updated}}</span>
+                <div class="spr-btn-row">
+                    <a class="spr-btn spr-btn-sm spr-btn-primary" href="{{editurl}}">{{#pix}}edit, local_saberpro_rag{{/pix}} {{#str}}edit{{/str}}</a>
+                    <a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{toggleurl}}">{{#pix}}{{toggleicon}}, local_saberpro_rag{{/pix}} {{togglelabel}}</a>
+                    <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                       data-confirmation="modal" data-confirmation-type="delete"
+                       data-confirmation-title-str='["deleteagent", "local_saberpro_rag"]'
+                       data-confirmation-content="{{deleteconfirm}}"
+                       data-confirmation-yes-button-str='["delete", "core"]'>{{#pix}}delete, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}delete{{/str}}</span></a>
+                </div>
+            </div>
+        </article>
+        {{/agents}}
+
+        {{#missing}}
+        <article class="spr-card spr-agent spr-agent-missing" aria-labelledby="spr-missing-{{tag}}">
+            <span class="spr-icon-badge spr-icon-badge-lg" aria-hidden="true">{{#pix}}add, local_saberpro_rag{{/pix}}</span>
+            <h3 class="spr-agent-title" id="spr-missing-{{tag}}">{{label}}</h3>
+            <p class="spr-empty-text">{{#str}}agentmissing_text, local_saberpro_rag{{/str}}</p>
+            <a class="spr-btn spr-btn-primary" href="{{createurl}}">{{#pix}}agent, local_saberpro_rag{{/pix}} {{#str}}createagent, local_saberpro_rag{{/str}}</a>
+        </article>
+        {{/missing}}
+    </div>
+</div>

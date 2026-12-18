@@ -1,0 +1,116 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/report_student_page
+
+    Detalle de un estudiante para el docente (report_student.php): una tarjeta por competencia con diagnostico, final,
+    dominio, practica, sus evidencias de menor a mayor dominio y sus errores mas frecuentes; abajo, sus intentos.
+
+    Example context (json):
+    {
+        "name": "Ana Perez", "initials": "AP", "activity": "Simulacro TyT", "backurl": "#", "diagdone": true,
+        "finaldone": false,
+        "cards": [{"label": "Lectura critica", "color": "sp-c1", "hasmastery": true, "mastery": 55, "masteryband": "progress",
+            "diag": "40%", "final": "—", "practice": 20, "retos": 1, "hasevidencias": true,
+            "evidencias": [{"label": "Identifica", "pct": 30, "band": "support", "fraction": "1/4"}],
+            "haserrors": true, "errors": [{"label": "Lectura literal", "count": 3}]}],
+        "hasattempts": true, "attempts": [{"mode": "Diagnostico", "comp": "Todas", "date": "1 oct", "status": "Completado",
+            "done": true, "pct": 50, "fraction": "35/70"}]
+    }
+}}
+<div class="saberpro-app sp-report sp-hub">
+    <a class="sp-back sp-link" href="{{backurl}}">{{#pix}}arrowleft, mod_saberpro{{/pix}} {{#str}}backtoreport, mod_saberpro{{/str}}</a>
+
+    <section class="sp-hero sp-hero-compact sp-hero-person" aria-labelledby="saberpro-student-title">
+        <span class="sp-avatar sp-avatar-lg" aria-hidden="true">{{initials}}</span>
+        <div>
+            <span class="sp-eyebrow">{{#str}}studenteyebrow, mod_saberpro{{/str}} · {{activity}}</span>
+            <h2 class="sp-hero-title" id="saberpro-student-title">{{name}}</h2>
+            <ul class="sp-hero-facts">
+                <li>{{#pix}}flag, mod_saberpro{{/pix}} {{#str}}mode_diagnostico, mod_saberpro{{/str}}: {{#diagdone}}{{#str}}stepstate_done, mod_saberpro{{/str}}{{/diagdone}}{{^diagdone}}{{#str}}stepstate_open, mod_saberpro{{/str}}{{/diagdone}}</li>
+                <li>{{#pix}}trophy, mod_saberpro{{/pix}} {{#str}}mode_final, mod_saberpro{{/str}}: {{#finaldone}}{{#str}}stepstate_done, mod_saberpro{{/str}}{{/finaldone}}{{^finaldone}}&mdash;{{/finaldone}}</li>
+            </ul>
+        </div>
+    </section>
+
+    <div class="sp-compgrid">
+        {{#cards}}
+        <article class="sp-compcard {{color}}">
+            <header class="sp-compcard-head">
+                <h4 class="sp-compcard-title">{{label}}</h4>
+                <div class="sp-ring sp-band-{{masteryband}}" style="--sp-ring: {{mastery}};" role="img"
+                     aria-label="{{#str}}mastery, mod_saberpro{{/str}} {{#hasmastery}}{{mastery}}%{{/hasmastery}}">
+                    <span class="sp-ring-value">{{#hasmastery}}{{mastery}}<small>%</small>{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</span>
+                </div>
+            </header>
+            <dl class="sp-compcard-stats">
+                <div><dt>{{#str}}mode_diagnostico, mod_saberpro{{/str}}</dt><dd>{{diag}}</dd></div>
+                <div><dt>{{#str}}mode_final, mod_saberpro{{/str}}</dt><dd>{{final}}</dd></div>
+                <div><dt>{{#str}}practiced, mod_saberpro{{/str}}</dt><dd>{{practice}}</dd></div>
+            </dl>
+            {{#hasevidencias}}
+            <ul class="sp-complist sp-complist-compact">
+                {{#evidencias}}
+                <li class="sp-complist-item">
+                    <span class="sp-complist-label">{{label}}</span>
+                    <div class="sp-meter sp-meter-sm sp-band-{{band}}" aria-hidden="true"><div class="sp-meter-fill" style="width: {{pct}}%;"></div></div>
+                    <span class="sp-complist-value">{{pct}}% <small>({{fraction}})</small></span>
+                </li>
+                {{/evidencias}}
+            </ul>
+            {{/hasevidencias}}
+            {{#haserrors}}
+            <p class="sp-compcard-weak">{{#pix}}triangle, mod_saberpro{{/pix}} <span>{{#errors}}{{label}} ({{count}}) {{/errors}}</span></p>
+            {{/haserrors}}
+        </article>
+        {{/cards}}
+    </div>
+
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}clock, mod_saberpro{{/pix}}</span>
+            {{#str}}studentattempts, mod_saberpro{{/str}}
+        </h3>
+        {{^hasattempts}}<p class="sp-empty">{{#str}}nodataforstudent, mod_saberpro{{/str}}</p>{{/hasattempts}}
+        {{#hasattempts}}
+        <div class="sp-table-scroll">
+            <table class="sp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}activitytype, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}competency, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}attemptdate, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}statuslabel, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}scorelabel, mod_saberpro{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#attempts}}
+                    <tr>
+                        <td>{{mode}}</td>
+                        <td>{{comp}}</td>
+                        <td>{{date}}</td>
+                        <td>{{status}}</td>
+                        <td class="sp-num">{{#done}}{{pct}}% <span class="sp-cell-sub">{{fraction}}</span>{{/done}}{{^done}}&mdash;{{/done}}</td>
+                    </tr>
+                    {{/attempts}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasattempts}}
+    </div>
+</div>

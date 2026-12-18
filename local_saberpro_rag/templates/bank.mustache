@@ -1,0 +1,296 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/bank
+
+    Banco de preguntas (manage_bank.php): resumen por competencia y nivel y listado de bloques con filtros,
+    vista previa y retirar / restaurar.
+
+    Example context (json):
+    {
+        "header": {"eyebrow": "Banco", "title": "Banco de preguntas", "hastabs": false},
+        "hassummary": true, "totalapproved": 780,
+        "summary": [{"competency": "Lectura critica", "nivel": "Saber Pro", "general": 140, "final": 0, "blocks": 60,
+            "borrador": 0, "retirado": 0, "url": "#"}],
+        "formurl": "#", "tagoptions": [], "niveloptions": [], "statusoptions": [], "origenoptions": [], "flagoptions": [],
+        "hasblocks": true, "total": 1, "paging": "",
+        "blocks": [{"id": 1, "competency": "Lectura critica", "nivel": "Saber Pro", "recurso": "Texto expositivo",
+            "tipo": "Grupo de 3", "tema": "Energia", "stem": "Segun el texto...", "origen": "Importado",
+            "statuslabel": "Aprobado", "statetone": "ok", "flags": [], "date": "1 oct 2026", "previewurl": "#",
+            "isretired": false, "actionurl": "#"}]
+    }
+}}
+<div class="sprag-app">
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    {{#gen}}
+    <form class="spr-card spr-genform" method="post" action="{{formaction}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="saveconfig">
+
+        <div class="spr-section-head">
+            <div>
+                <h3 class="spr-section-title">{{#str}}bankgen_title, local_saberpro_rag{{/str}}
+                    <span class="spr-pill spr-pill-{{statetone}}">{{statelabel}}</span>
+                </h3>
+                <p class="spr-section-sub">{{intro}}</p>
+            </div>
+        </div>
+
+        {{#hascronwarning}}<ul class="spr-warnlist"><li>{{cronwarning}}</li></ul>{{/hascronwarning}}
+
+        <div class="spr-genstatus">
+            <p class="spr-genstatus-line">{{today}}{{#hasnextrun}} · {{nextrun}}{{/hasnextrun}}</p>
+            {{#hascap}}<div class="spr-progress" aria-hidden="true"><span class="spr-progress-fill" style="width: {{capct}}%;"></span></div>{{/hascap}}
+            {{#haseta}}<p class="spr-genstatus-line">{{eta}}</p>{{/haseta}}
+        </div>
+
+        <div class="spr-genfields">
+            <label class="spr-genfield spr-genfield-check">
+                <input type="checkbox" name="gen_enabled" value="1"{{#enabled}} checked{{/enabled}}>
+                <span>{{#str}}bankgen_enabled, local_saberpro_rag{{/str}}</span>
+            </label>
+            <label class="spr-genfield">
+                <span>{{#str}}bankgen_batchsize, local_saberpro_rag{{/str}}</span>
+                <input class="spr-input spr-numinput" type="number" name="gen_batchsize" min="1" max="25" value="{{batchsize}}">
+            </label>
+            <label class="spr-genfield">
+                <span>{{#str}}bankgen_dailycap, local_saberpro_rag{{/str}}</span>
+                <input class="spr-input spr-numinput" type="number" name="gen_dailycap" min="0" max="5000" value="{{dailycap}}">
+            </label>
+        </div>
+        <p class="spr-cell-sub">{{#str}}bankgen_dailycap_help, local_saberpro_rag{{/str}}</p>
+
+        {{#hassections}}
+        <div class="spr-table-scroll">
+            <table class="spr-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}bankgen_col_section, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_progress, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_target, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_reserve, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_active, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_state, local_saberpro_rag{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#sections}}
+                    <tr>
+                        <td>
+                            <span class="spr-row-title">{{label}}</span>
+                            <span class="spr-chip">{{nivel}}</span>
+                        </td>
+                        <td class="spr-genprogress">
+                            <strong>{{progress}}</strong>
+                            <div class="spr-progress" aria-hidden="true"><span class="spr-progress-fill" style="width: {{pct}}%;"></span></div>
+                            <span class="spr-cell-sub">{{detail}}</span>
+                        </td>
+                        <td>
+                            <label class="spr-sr-only" for="spr-target-{{id}}">{{#str}}bankgen_col_target, local_saberpro_rag{{/str}} {{label}} {{nivel}}</label>
+                            <input class="spr-input spr-numinput" id="spr-target-{{id}}" type="number" name="target[{{id}}]" min="0" max="5000" value="{{target}}">
+                        </td>
+                        <td>
+                            <label class="spr-sr-only" for="spr-reserve-{{id}}">{{#str}}bankgen_col_reserve, local_saberpro_rag{{/str}} {{label}} {{nivel}}</label>
+                            <input class="spr-input spr-numinput" id="spr-reserve-{{id}}" type="number" name="reserve[{{id}}]" min="0" max="90" value="{{reserve}}">
+                        </td>
+                        <td>
+                            <label class="spr-sr-only" for="spr-secon-{{id}}">{{#str}}bankgen_col_active, local_saberpro_rag{{/str}} {{label}} {{nivel}}</label>
+                            <input id="spr-secon-{{id}}" type="checkbox" name="secon[{{id}}]" value="1"{{#enabled}} checked{{/enabled}}>
+                        </td>
+                        <td>
+                            <span class="spr-pill spr-pill-{{statetone}}">{{statelabel}}</span>
+                            {{#note}}<span class="spr-cell-sub">{{note}}</span>{{/note}}
+                            {{#lastbatch}}<span class="spr-cell-sub">{{lastbatch}}</span>{{/lastbatch}}
+                        </td>
+                    </tr>
+                    {{/sections}}
+                </tbody>
+            </table>
+        </div>
+        <p class="spr-cell-sub">{{#str}}bankgen_reserve_help, local_saberpro_rag{{/str}}</p>
+        {{/hassections}}
+
+        <div class="spr-genactions">
+            <button type="submit" class="spr-btn spr-btn-primary">{{#pix}}check, local_saberpro_rag{{/pix}} {{#str}}bankgen_save, local_saberpro_rag{{/str}}</button>
+        </div>
+
+        <h4 class="spr-subtitle">{{#str}}bankgen_batches, local_saberpro_rag{{/str}}</h4>
+        {{^hasbatches}}<p class="spr-empty-text">{{#str}}bankgen_batches_empty, local_saberpro_rag{{/str}}</p>{{/hasbatches}}
+        {{#hasbatches}}
+        <div class="spr-table-scroll">
+            <table class="spr-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}bankgen_col_when, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_section, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankgen_col_asked, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankgen_col_generated, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankgen_col_saved, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankgen_col_discarded, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankgen_col_calls, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_state, local_saberpro_rag{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#batchrows}}
+                    <tr>
+                        <td>{{when}}</td>
+                        <td>{{section}}</td>
+                        <td class="spr-num">{{asked}}</td>
+                        <td class="spr-num">{{generated}}</td>
+                        <td class="spr-num"><strong>{{saved}}</strong></td>
+                        <td class="spr-num" title="{{discardedtitle}}">{{discarded}}</td>
+                        <td class="spr-num">{{calls}}</td>
+                        <td><span class="spr-pill spr-pill-{{statustone}}" title="{{detail}}">{{statuslabel}}</span></td>
+                    </tr>
+                    {{/batchrows}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasbatches}}
+    </form>
+    {{/gen}}
+
+    <div class="spr-card">
+        <div class="spr-section-head">
+            <div>
+                <h3 class="spr-section-title">{{#str}}bank_summary, local_saberpro_rag{{/str}}</h3>
+                <p class="spr-section-sub">{{#str}}bank_summary_help, local_saberpro_rag, {{totalapproved}}{{/str}}</p>
+            </div>
+        </div>
+        {{^hassummary}}
+        <div class="spr-empty spr-empty-inline">
+            <p class="spr-empty-title">{{#str}}bank_empty, local_saberpro_rag{{/str}}</p>
+            <p class="spr-empty-text">{{#str}}bank_empty_help, local_saberpro_rag{{/str}}</p>
+        </div>
+        {{/hassummary}}
+        {{#hassummary}}
+        <div class="spr-table-scroll">
+            <table class="spr-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}competencytag, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}banknivel, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankcol_general, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankcol_final, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankcol_blocks, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankstatus_borrador, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="spr-num">{{#str}}bankstatus_retirado, local_saberpro_rag{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#summary}}
+                    <tr>
+                        <td><a class="spr-link" href="{{url}}">{{competency}}</a></td>
+                        <td><span class="spr-chip">{{nivel}}</span></td>
+                        <td class="spr-num"><strong>{{general}}</strong></td>
+                        <td class="spr-num">{{final}}</td>
+                        <td class="spr-num">{{blocks}}</td>
+                        <td class="spr-num">{{borrador}}</td>
+                        <td class="spr-num">{{retirado}}</td>
+                    </tr>
+                    {{/summary}}
+                </tbody>
+            </table>
+        </div>
+        {{/hassummary}}
+    </div>
+
+    <div class="spr-card spr-card-flush">
+        <form class="spr-toolbar" method="get" action="{{formurl}}">
+            <label class="spr-select-wrap">
+                <span class="spr-sr-only">{{#str}}competencytag, local_saberpro_rag{{/str}}</span>
+                <select class="spr-input spr-select" name="tag">
+                    {{#tagoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/tagoptions}}
+                </select>
+            </label>
+            <label class="spr-select-wrap">
+                <span class="spr-sr-only">{{#str}}banknivel, local_saberpro_rag{{/str}}</span>
+                <select class="spr-input spr-select" name="nivel">
+                    {{#niveloptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/niveloptions}}
+                </select>
+            </label>
+            <label class="spr-select-wrap">
+                <span class="spr-sr-only">{{#str}}status, local_saberpro_rag{{/str}}</span>
+                <select class="spr-input spr-select" name="status">
+                    {{#statusoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/statusoptions}}
+                </select>
+            </label>
+            <label class="spr-select-wrap">
+                <span class="spr-sr-only">{{#str}}bankorigen, local_saberpro_rag{{/str}}</span>
+                <select class="spr-input spr-select" name="origen">
+                    {{#origenoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/origenoptions}}
+                </select>
+            </label>
+            <label class="spr-select-wrap">
+                <span class="spr-sr-only">{{#str}}bankflags, local_saberpro_rag{{/str}}</span>
+                <select class="spr-input spr-select" name="flag">
+                    {{#flagoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/flagoptions}}
+                </select>
+            </label>
+            <button type="submit" class="spr-btn spr-btn-sm spr-btn-primary">{{#pix}}search, local_saberpro_rag{{/pix}} {{#str}}bankfilter, local_saberpro_rag{{/str}}</button>
+            <span class="spr-toolbar-right spr-cell-sub">{{#str}}bankresults, local_saberpro_rag, {{total}}{{/str}}</span>
+        </form>
+
+        {{^hasblocks}}
+        <div class="spr-empty spr-empty-inline">
+            <p class="spr-empty-text">{{#str}}nofilterresults, local_saberpro_rag{{/str}}</p>
+        </div>
+        {{/hasblocks}}
+
+        {{#hasblocks}}
+        <div class="spr-table-scroll">
+            <table class="spr-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}bankcol_block, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}competencytag, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}status, local_saberpro_rag{{/str}}</th>
+                        <th scope="col"><span class="spr-sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#blocks}}
+                    <tr>
+                        <td>
+                            <span class="spr-row-title">#{{id}} · {{tipo}} · {{recurso}}</span>
+                            {{#tema}}<span class="spr-cell-sub">{{tema}}</span>{{/tema}}
+                            <span class="spr-cell-sub">{{stem}}</span>
+                        </td>
+                        <td>
+                            <span class="spr-chip">{{competency}}</span>
+                            <span class="spr-cell-sub">{{nivel}} · {{origen}} · {{date}}</span>
+                        </td>
+                        <td>
+                            <span class="spr-pill spr-pill-{{statetone}}">{{statuslabel}}</span>
+                            {{#flags}}<span class="spr-pill spr-pill-warn">{{label}}</span>{{/flags}}
+                        </td>
+                        <td class="spr-actions-cell">
+                            {{#previewurl}}<a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{previewurl}}" target="_blank">{{#pix}}eye, local_saberpro_rag{{/pix}} {{#str}}bankpreview, local_saberpro_rag{{/str}}</a>{{/previewurl}}
+                            {{#isretired}}<a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{actionurl}}">{{#pix}}restore, local_saberpro_rag{{/pix}} {{#str}}bankrestore, local_saberpro_rag{{/str}}</a>{{/isretired}}
+                            {{^isretired}}<a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{actionurl}}">{{#pix}}delete, local_saberpro_rag{{/pix}} {{#str}}bankretire, local_saberpro_rag{{/str}}</a>{{/isretired}}
+                        </td>
+                    </tr>
+                    {{/blocks}}
+                </tbody>
+            </table>
+        </div>
+        <div class="spr-paging">{{{paging}}}</div>
+        {{/hasblocks}}
+    </div>
+</div>

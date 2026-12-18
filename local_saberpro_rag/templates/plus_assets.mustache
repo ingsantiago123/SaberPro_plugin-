@@ -1,0 +1,157 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_assets
+
+    Documentos del motor con el diseno INCConnection Plus: ajustes de la ingesta, filtros (estado, busqueda,
+    competencia) y la tabla de documentos con su avance y acciones. Mismo contexto y ganchos que assets.mustache
+    (data-spr-filter-root, data-spr-item, data-spr-autorefresh: amd/src/admin.js).
+
+    Example context (json):
+    {"header": {"title": "Documentos", "sectionicon": "files"}, "hasassets": false, "uploadurl": "#"}
+}}
+<div class="sprag-plus spp-admin inc-space-y-8 inc-pb-12"{{#haspending}} data-spr-autorefresh="8"{{/haspending}}>
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    {{#ingest}}
+    <form class="inc-card inc-card--sm spp-panel spp-genform" method="post" action="{{formaction}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="saveingest" value="1">
+        <div class="spp-section-head spp-section-head--tight">
+            <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-workflow"></use></svg></span>{{#str}}ingest_title, local_saberpro_rag{{/str}}</h2>
+            <span class="spp-pill is-{{statetone}}">{{statelabel}}</span>
+        </div>
+        <p class="spp-panel__sub">{{intro}}</p>
+        {{#hascronwarning}}<div class="spp-alert spp-alert--warning"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg><div>{{cronwarning}}</div></div>{{/hascronwarning}}
+        <div class="spp-genstatus">
+            <p><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-activity"></use></svg> {{today}}</p>
+            {{#hasqueue}}<p><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-list-ordered"></use></svg> {{queue}}</p>{{/hasqueue}}
+        </div>
+        <div class="spp-fields">
+            <label class="spp-switchrow">
+                <input type="checkbox" name="ingest_enabled" value="1"{{#enabled}} checked{{/enabled}}>
+                <span class="spp-switch" aria-hidden="true"></span>
+                <span>{{#str}}ingest_enabled, local_saberpro_rag{{/str}}</span>
+            </label>
+            <label class="spp-field"><span>{{#str}}ingest_embedpm, local_saberpro_rag{{/str}}</span><input type="number" name="ingest_embedpm" min="5" max="3000" value="{{embedpm}}"></label>
+            <label class="spp-field"><span>{{#str}}ingest_embedcap, local_saberpro_rag{{/str}}</span><input type="number" name="ingest_embedcap" min="0" max="100000" value="{{embedcap}}"></label>
+            <label class="spp-field"><span>{{#str}}ingest_aicap, local_saberpro_rag{{/str}}</span><input type="number" name="ingest_aicap" min="0" max="5000" value="{{aicap}}"></label>
+            <label class="spp-field"><span>{{#str}}ingest_chunkwords, local_saberpro_rag{{/str}}</span><input type="number" name="ingest_chunkwords" min="80" max="400" value="{{chunkwords}}"></label>
+            <label class="spp-field"><span>{{#str}}ingest_chunkwords_q, local_saberpro_rag{{/str}}</span><input type="number" name="ingest_chunkwords_q" min="120" max="600" value="{{chunkwordsq}}"></label>
+        </div>
+        <p class="spp-panel__sub">{{#str}}ingest_embedpm_help, local_saberpro_rag{{/str}} {{#str}}ingest_embedcap_help, local_saberpro_rag{{/str}} {{#str}}ingest_chunkwords_help, local_saberpro_rag{{/str}}</p>
+        <div class="spp-actions"><button type="submit" class="inc-btn inc-btn--cta"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-save"></use></svg> {{#str}}ingest_save, local_saberpro_rag{{/str}}</button></div>
+    </form>
+    {{/ingest}}
+
+    {{^hasassets}}
+    <div class="spp-message spp-message--card">
+        <div class="inc-icon-tile inc-icon-tile--xl inc-icon-tile--soft"><svg class="inc-icon inc-icon--2xl" aria-hidden="true"><use href="#inc-i-cloud-upload"></use></svg></div>
+        <h3 class="spp-message__title">{{#str}}noassetsyet, local_saberpro_rag{{/str}}</h3>
+        <p class="spp-message__text">{{#str}}noassetsyet_help, local_saberpro_rag{{/str}}</p>
+        <a class="inc-btn inc-btn--cta" href="{{uploadurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-cloud-upload"></use></svg> {{#str}}uploadasset, local_saberpro_rag{{/str}}</a>
+    </div>
+    {{/hasassets}}
+
+    {{#hasassets}}
+    <section class="inc-card inc-card--sm spp-panel" data-spr-filter-root data-spr-initial-status="{{initialstatus}}">
+        <div class="spp-toolbar">
+            <div class="spp-segment" role="group" aria-label="{{#str}}filterbystatus, local_saberpro_rag{{/str}}">
+                {{#statusfilters}}
+                <button type="button" class="spp-segment__item{{#active}} is-active{{/active}}" data-spr-filter="status" data-value="{{value}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}} <span class="spp-count">{{count}}</span></button>
+                {{/statusfilters}}
+            </div>
+            <div class="spp-toolbar__right">
+                <label class="inc-search spp-search">
+                    <span class="sr-only">{{#str}}searchdocuments, local_saberpro_rag{{/str}}</span>
+                    <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-search"></use></svg>
+                    <input type="search" class="inc-search__input" data-spr-search placeholder="{{#str}}searchdocuments, local_saberpro_rag{{/str}}">
+                </label>
+                <label>
+                    <span class="sr-only">{{#str}}filterbycompetency, local_saberpro_rag{{/str}}</span>
+                    <select data-spr-filter="competency">
+                        <option value="">{{#str}}allcompetencies, local_saberpro_rag{{/str}}</option>
+                        {{#competencyfilters}}<option value="{{value}}">{{label}}</option>{{/competencyfilters}}
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        {{#haspending}}
+        <div class="spp-alert spp-alert--info">
+            <svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-hourglass"></use></svg>
+            <div>{{#str}}pendingnote, local_saberpro_rag{{/str}} <a class="spp-link" href="{{refreshurl}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-refresh-cw"></use></svg> {{#str}}refreshstatus, local_saberpro_rag{{/str}}</a></div>
+        </div>
+        {{/haspending}}
+
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}document, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}competencytag, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}chunkcount, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}status, local_saberpro_rag{{/str}}</th>
+                        <th scope="col"><span class="sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#assets}}
+                    <tr data-spr-item data-search="{{searchtext}}" data-filter-status="{{status}}" data-filter-competency="{{competencytag}}">
+                        <td>
+                            <div class="spp-doc">
+                                <span class="spp-row__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-{{ltypeicon}}"></use></svg></span>
+                                <div><span class="spp-table__strong">{{name}}</span><span class="spp-table__sub">{{typelabel}} · {{date}}{{#uploader}} · {{uploader}}{{/uploader}}</span></div>
+                            </div>
+                        </td>
+                        <td><span class="inc-badge inc-badge--tag">{{competency}}</span>{{#level}}<span class="spp-table__sub">{{level}}</span>{{/level}}</td>
+                        <td class="is-num">{{chunks}}</td>
+                        <td>
+                            <span class="spp-pill is-{{state}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-{{lstateicon}}"></use></svg> {{statelabel}}</span>
+                            {{#showstage}}<span class="spp-table__sub">{{stage}}{{#eta}} · {{eta}}{{/eta}}</span>{{/showstage}}
+                            {{#hasbar}}<div class="inc-progress inc-progress--sm spp-mt-6" aria-hidden="true"><div class="inc-progress__bar inc-progress__bar--gradient" style="width: {{percent}}%;"></div></div>{{/hasbar}}
+                            {{#hasdetail}}<span class="spp-table__sub">{{detail}}</span>{{/hasdetail}}
+                        </td>
+                        <td class="is-num">
+                            <div class="spp-iconbtns">
+                                {{#canpause}}<a class="inc-btn inc-btn--glass spp-btn-sm" href="{{pauseurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-pause"></use></svg> {{#str}}pausedoc, local_saberpro_rag{{/str}}</a>{{/canpause}}
+                                {{#canresume}}<a class="inc-btn inc-btn--glass spp-btn-sm" href="{{resumeurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-play"></use></svg> {{#str}}resumedoc, local_saberpro_rag{{/str}}</a>{{/canresume}}
+                                {{#canretry}}<a class="inc-btn inc-btn--glass spp-btn-sm" href="{{resumeurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-play"></use></svg> {{#str}}retrydoc, local_saberpro_rag{{/str}}</a>{{/canretry}}
+                                <a class="inc-icon-btn spp-iconbtn" href="{{classifyurl}}" title="{{#str}}classify, local_saberpro_rag{{/str}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-pencil"></use></svg><span class="sr-only">{{#str}}classify, local_saberpro_rag{{/str}}</span></a>
+                                {{#canreprocess}}
+                                <a class="inc-icon-btn spp-iconbtn" href="{{reprocessurl}}" title="{{#str}}reprocess, local_saberpro_rag{{/str}}"
+                                   data-confirmation="modal"
+                                   data-confirmation-title-str='["reprocessdocument", "local_saberpro_rag"]'
+                                   data-confirmation-content="{{reprocessconfirm}}"
+                                   data-confirmation-yes-button-str='["reprocess", "local_saberpro_rag"]'><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-refresh-cw"></use></svg><span class="sr-only">{{#str}}reprocess, local_saberpro_rag{{/str}}</span></a>
+                                {{/canreprocess}}
+                                <a class="inc-icon-btn spp-iconbtn is-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                                   data-confirmation="modal" data-confirmation-type="delete"
+                                   data-confirmation-title-str='["deletedocument", "local_saberpro_rag"]'
+                                   data-confirmation-content="{{deleteconfirm}}"
+                                   data-confirmation-yes-button-str='["delete", "core"]'><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trash-2"></use></svg><span class="sr-only">{{#str}}delete{{/str}}</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/assets}}
+                </tbody>
+            </table>
+        </div>
+        <div class="inc-panel inc-panel--dashed" data-spr-empty hidden><p class="spp-emptybox">{{#str}}nofilterresults, local_saberpro_rag{{/str}}</p></div>
+    </section>
+    {{/hasassets}}
+</div>

@@ -1,0 +1,121 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_hub_teacher
+
+    Tablero del docente con el diseno INCConnection Plus (contexto de output\hub::teacher + plus_teacher): encabezado,
+    cifras del curso, aviso de portada, tarjeta de practica con IA hacia los resultados y una tarjeta por competencia.
+
+    Example context (json):
+    {
+        "name": "Simulacro Saber Pro", "levelname": "Saber Pro", "levelbadge": "Saber Pro · Exigencia estandar",
+        "students": 30, "diagdone": 20, "finaldone": 4, "risk": 6, "diagpct": 66, "finalpct": 13,
+        "reporturl": "#", "studentsurl": "#", "editurl": "#", "hascards": true,
+        "cards": [{"label": "Lectura critica", "accent": "#65CBE3", "icon": "book-open", "students": 20, "hasmastery": true,
+            "mastery": 58, "masterybandlabel": "En progreso", "hasdiag": true, "diag": 51, "hasfinal": false, "risk": 3,
+            "banklow": false, "url": "#"}]
+    }
+}}
+<div class="spp-hub spp-teacher inc-space-y-8 inc-pb-12">
+
+    <div class="inc-pagehead inc-reveal">
+        <div class="inc-pagehead__tile"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-layout-dashboard"></use></svg></div>
+        <div>
+            <h1 class="inc-pagehead__title">{{name}}</h1>
+            <p class="inc-pagehead__sub">{{#str}}teacherhubintro, mod_saberpro{{/str}}</p>
+        </div>
+    </div>
+
+    <div class="inc-gymstats inc-reveal" style="--inc-delay:.1s">
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(0,166,244,.15)"><svg class="inc-icon" style="color:#74d4ff" aria-hidden="true"><use href="#inc-i-users"></use></svg></div>
+            <div><div class="inc-stat__value">{{students}}</div><p class="inc-stat__label">{{#str}}kpiparticipants, mod_saberpro{{/str}}</p></div>
+        </div>
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(0,188,125,.15)"><svg class="inc-icon" style="color:#5ee9b5" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg></div>
+            <div><div class="inc-stat__value">{{diagdone}}<span class="inc-stat__unit">{{diagpct}}%</span></div><p class="inc-stat__label">{{#str}}kpidiagdone, mod_saberpro{{/str}}</p></div>
+        </div>
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(254,154,0,.15)"><svg class="inc-icon" style="color:#ffd230" aria-hidden="true"><use href="#inc-i-trophy"></use></svg></div>
+            <div><div class="inc-stat__value">{{finaldone}}<span class="inc-stat__unit">{{finalpct}}%</span></div><p class="inc-stat__label">{{#str}}kpifinaldone, mod_saberpro{{/str}}</p></div>
+        </div>
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(255,32,86,.15)"><svg class="inc-icon" style="color:#ffa1ad" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg></div>
+            <div><div class="inc-stat__value">{{risk}}</div><p class="inc-stat__label">{{#str}}kpineedsupport, mod_saberpro{{/str}}</p></div>
+        </div>
+    </div>
+
+    {{#showportadahint}}
+    <a class="inc-banner spp-banner-link" href="{{portadaurl}}">
+        <div class="inc-icon-tile inc-icon-tile--md inc-icon-tile--orange"><svg class="inc-icon inc-icon--lg" aria-hidden="true"><use href="#inc-i-house"></use></svg></div>
+        <div class="inc-banner__body"><h3 class="inc-banner__title">{{#str}}useasportada, mod_saberpro{{/str}}</h3><p class="inc-banner__text">{{#str}}portadahint, mod_saberpro{{/str}}</p></div>
+        <span class="inc-btn inc-btn--orange inc-btn--static">{{#str}}useasportada, mod_saberpro{{/str}}</span>
+    </a>
+    {{/showportadahint}}
+
+    <div class="inc-practice inc-reveal" style="--inc-delay:.2s">
+        <div class="inc-practice__body">
+            <div class="inc-practice__copy">
+                <div class="inc-practice__tag"><svg class="inc-icon inc-icon--xs" aria-hidden="true" style="width:14px;height:14px"><use href="#inc-i-sparkles"></use></svg>{{#str}}teacherhub, mod_saberpro{{/str}} · {{levelname}}</div>
+                <h2 class="inc-practice__title">{{#str}}plus_teacher_title, mod_saberpro{{/str}}</h2>
+                <div class="inc-practice__line"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trending-up"></use></svg><p>{{levelbadge}}</p></div>
+                <div class="inc-practice__meter">
+                    <div class="inc-practice__meter-row"><span>{{#str}}kpidiagdone, mod_saberpro{{/str}}</span><span>{{diagdone}}/{{students}}</span></div>
+                    <div class="inc-practice__bar"><i style="--inc-value: {{diagpct}}%; width: {{diagpct}}%"></i></div>
+                    <p class="inc-practice__pct">{{diagpct}}%</p>
+                </div>
+            </div>
+            <div class="inc-practice__side">
+                <div class="inc-practice__orb"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-chart-column"></use></svg></div>
+                <a class="inc-btn inc-btn--white" style="font-weight:600;padding:8px 16px" href="{{reporturl}}"><svg class="inc-icon inc-icon--sm" style="color:#0b349d" aria-hidden="true"><use href="#inc-i-chart-column"></use></svg>{{#str}}openresults, mod_saberpro{{/str}}</a>
+                <a class="inc-btn inc-btn--glass" style="padding:8px 16px" href="{{studentsurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-users"></use></svg>{{#str}}tab_estudiantes, mod_saberpro{{/str}}</a>
+                {{#editurl}}<a class="inc-btn inc-btn--soft" style="padding:8px 16px" href="{{editurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-settings"></use></svg>{{#str}}configure, mod_saberpro{{/str}}</a>{{/editurl}}
+            </div>
+        </div>
+    </div>
+
+    {{#hascards}}
+    <section aria-labelledby="spp-tcomp-title">
+        <div class="spp-section-head">
+            <h2 class="inc-section-title spp-section-title" id="spp-tcomp-title"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-target"></use></svg> {{#str}}bycompetency, mod_saberpro{{/str}}</h2>
+        </div>
+        <div class="spp-compgrid inc-stagger">
+            {{#cards}}
+            <a class="inc-card inc-card--sm spp-compcard spp-compcard--link" style="--inc-accent: {{accent}}" href="{{url}}">
+                <header class="spp-compcard__head">
+                    <div class="spp-tile" aria-hidden="true"><svg class="inc-icon inc-icon--lg"><use href="#inc-i-{{icon}}"></use></svg></div>
+                    <div class="spp-compcard__titles">
+                        <h3 class="spp-compcard__title">{{label}}</h3>
+                        <p class="spp-compcard__sub">{{#str}}avgmastery, mod_saberpro{{/str}} · {{masterybandlabel}}</p>
+                    </div>
+                    <div class="spp-ring" style="--spp-v: {{mastery}}" role="img" aria-label="{{#str}}avgmastery, mod_saberpro{{/str}} {{#hasmastery}}{{mastery}}%{{/hasmastery}}">
+                        <span>{{#hasmastery}}{{mastery}}<small>%</small>{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</span>
+                    </div>
+                </header>
+                <div class="spp-compcard__stats">
+                    <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#65CBE3" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg><p>{{#str}}avgdiag, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{#hasdiag}}{{diag}}%{{/hasdiag}}{{^hasdiag}}&mdash;{{/hasdiag}}</p></div>
+                    <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#F9A032" aria-hidden="true"><use href="#inc-i-trophy"></use></svg><p>{{#str}}avgfinal, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{#hasfinal}}{{final}}%{{/hasfinal}}{{^hasfinal}}&mdash;{{/hasfinal}}</p></div>
+                    <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#ffa1ad" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg><p>{{#str}}kpineedsupport, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{risk}}</p></div>
+                </div>
+                {{#banklow}}<p class="spp-compcard__weak"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg><span>{{#str}}banklow, mod_saberpro, {"banked": "{{banked}}", "needed": "{{needed}}"}{{/str}}</span></p>{{/banklow}}
+                <span class="spp-compcard__link">{{#str}}viewdetails, mod_saberpro{{/str}} <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg></span>
+            </a>
+            {{/cards}}
+        </div>
+    </section>
+    {{/hascards}}
+</div>

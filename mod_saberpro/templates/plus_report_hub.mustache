@@ -1,0 +1,276 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_report_hub
+
+    Resultados del curso con el diseno INCConnection Plus: encabezado, cifras, pestanas, filtros y las tres vistas
+    (resumen, competencias, estudiantes). Mismo contexto que report_hub; la raiz .spp-report la usa amd/src/report.js
+    (graficos en canvas[data-bars]).
+
+    Example context (json):
+    {"name": "Simulacro", "levelbadge": "Saber Pro", "students": 30, "diagdone": 20, "finaldone": 4, "risk": 6,
+     "tabs": [{"label": "Resumen", "url": "#", "active": true}], "scopes": [], "showscopes": true,
+     "isresumen": true, "comprows": [], "heat": [], "distribution": []}
+}}
+<div class="spp-report inc-space-y-8 inc-pb-12">
+
+    <div class="spp-comp__head inc-reveal">
+        <div class="inc-pagehead">
+            <div class="inc-pagehead__tile"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-chart-column"></use></svg></div>
+            <div>
+                <h1 class="inc-pagehead__title">{{#str}}reporttitle, mod_saberpro{{/str}}</h1>
+                <p class="inc-pagehead__sub">{{name}} · {{levelbadge}}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="inc-gymstats spp-summary__stats">
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(0,166,244,.15)"><svg class="inc-icon" style="color:#74d4ff" aria-hidden="true"><use href="#inc-i-users"></use></svg></div>
+            <div><div class="inc-stat__value">{{students}}</div><p class="inc-stat__label">{{#str}}kpiparticipants, mod_saberpro{{/str}}</p></div>
+        </div>
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(0,188,125,.15)"><svg class="inc-icon" style="color:#5ee9b5" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg></div>
+            <div><div class="inc-stat__value">{{diagdone}}</div><p class="inc-stat__label">{{#str}}kpidiagdone, mod_saberpro{{/str}}</p></div>
+        </div>
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(254,154,0,.15)"><svg class="inc-icon" style="color:#ffd230" aria-hidden="true"><use href="#inc-i-trophy"></use></svg></div>
+            <div><div class="inc-stat__value">{{finaldone}}</div><p class="inc-stat__label">{{#str}}kpifinaldone, mod_saberpro{{/str}}</p></div>
+        </div>
+        <div class="inc-stat">
+            <div class="inc-stat__icon" style="background:rgba(255,32,86,.15)"><svg class="inc-icon" style="color:#ffa1ad" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg></div>
+            <div><div class="inc-stat__value">{{risk}}</div><p class="inc-stat__label">{{#str}}kpineedsupport, mod_saberpro{{/str}}</p></div>
+        </div>
+    </div>
+
+    <div class="spp-toolbar">
+        <nav class="spp-segment" aria-label="{{#str}}reporttitle, mod_saberpro{{/str}}">
+            {{#tabs}}<a class="spp-segment__item{{#active}} is-active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a>{{/tabs}}
+        </nav>
+        <div class="spp-toolbar__right">
+            {{#showscopes}}
+            <div class="inc-chip-row" role="group" aria-label="{{#str}}scope, mod_saberpro{{/str}}">
+                {{#scopes}}<a class="inc-chip{{#active}} is-active{{/active}}" href="{{url}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}}</a>{{/scopes}}
+            </div>
+            {{/showscopes}}
+            <div class="spp-groupsel">{{{groupselector}}}</div>
+        </div>
+    </div>
+    {{#showrefresh}}
+    <p class="spp-computed">
+        <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-clock"></use></svg>
+        {{#hascomputed}}{{#str}}datacomputed, mod_saberpro, {{computed}}{{/str}}{{/hascomputed}}
+        {{^hascomputed}}{{#str}}datanotcomputed, mod_saberpro{{/str}}{{/hascomputed}}
+        · <a class="spp-link" href="{{refreshurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-refresh-cw"></use></svg> {{#str}}refreshnow, mod_saberpro{{/str}}</a>
+    </p>
+    {{/showrefresh}}
+
+    {{#isresumen}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-layers"></use></svg></span>{{#str}}bycompetency, mod_saberpro{{/str}}</h2>
+        <p class="spp-panel__sub">{{#str}}bycompetencyhelp, mod_saberpro{{/str}}</p>
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}competency, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}kpiparticipants, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}avgdiag, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}avgfinal, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}gain, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}avgmastery, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}kpineedsupport, mod_saberpro{{/str}}</th>
+                        <th scope="col"><span class="sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#comprows}}
+                    <tr>
+                        <td class="spp-table__strong">{{label}}</td>
+                        <td class="is-num">{{students}}</td>
+                        <td class="is-num">{{diag}}</td>
+                        <td class="is-num">{{final}}</td>
+                        <td class="is-num">{{#hasgain}}<span class="{{#gainpositive}}spp-up{{/gainpositive}}{{^gainpositive}}spp-down{{/gainpositive}}">{{gain}}</span>{{/hasgain}}{{^hasgain}}&mdash;{{/hasgain}}</td>
+                        <td class="is-{{band}}">
+                            {{#hasmastery}}<div class="spp-inline"><div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar" style="width: {{mastery}}%;"></div></div><span>{{mastery}}%</span></div>{{/hasmastery}}
+                            {{^hasmastery}}&mdash;{{/hasmastery}}
+                        </td>
+                        <td class="is-num">{{risk}}</td>
+                        <td class="is-num"><a class="spp-link" href="{{url}}">{{#str}}viewdetails, mod_saberpro{{/str}} <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg></a></td>
+                    </tr>
+                    {{/comprows}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-target"></use></svg></span>{{#str}}heatmap, mod_saberpro{{/str}}</h2>
+        <p class="spp-panel__sub">{{#str}}heatmaphelp, mod_saberpro{{/str}}</p>
+        <div class="spp-heat">
+            {{#heat}}
+            <div class="spp-heat__row">
+                <span class="spp-heat__label">{{label}}</span>
+                <div class="spp-heat__cells">
+                    {{#cells}}
+                    <span class="spp-heat__cell is-{{band}}" title="{{label}}">
+                        <span class="spp-heat__name">{{label}}</span>
+                        <strong>{{#haspct}}{{pct}}%{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</strong>
+                    </span>
+                    {{/cells}}
+                    {{^hascells}}<span class="spp-empty">{{#str}}nomarco, mod_saberpro{{/str}}</span>{{/hascells}}
+                </div>
+            </div>
+            {{/heat}}
+        </div>
+    </section>
+
+    {{#hasdistribution}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-users"></use></svg></span>{{#str}}coursedistribution, mod_saberpro{{/str}}</h2>
+        <p class="spp-panel__sub">{{#str}}coursedistributionhelp, mod_saberpro{{/str}}</p>
+        <div class="spp-segbar" aria-hidden="true">
+            {{#distribution}}{{#hascount}}<span class="spp-segbar__seg is-{{band}}" style="width: {{width}}%;"></span>{{/hascount}}{{/distribution}}
+        </div>
+        <ul class="spp-legend">
+            {{#distribution}}
+            <li class="is-{{band}}"><span class="spp-legend__dot" aria-hidden="true"></span><span class="spp-legend__label">{{label}} <small>{{range}}</small></span><strong>{{count}}</strong></li>
+            {{/distribution}}
+        </ul>
+    </section>
+    {{/hasdistribution}}
+    {{/isresumen}}
+
+    {{#iscompetencias}}
+    <div class="inc-chip-row spp-comptabs" role="group" aria-label="{{#str}}competency, mod_saberpro{{/str}}">
+        {{#comptabs}}<a class="inc-chip{{#active}} is-active{{/active}}" href="{{url}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}}</a>{{/comptabs}}
+    </div>
+
+    <div class="spp-kpis">
+        <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#74d4ff" aria-hidden="true"><use href="#inc-i-users"></use></svg><p>{{#str}}kpiparticipants, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{compstudents}}</p></div>
+        <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#65cbe3" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg><p>{{#str}}avgdiag, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{compdiag}}</p></div>
+        <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#c4b4ff" aria-hidden="true"><use href="#inc-i-gauge"></use></svg><p>{{#str}}avgmastery, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{compmastery}}</p></div>
+        <div class="inc-mini-card"><div class="inc-mini-card__label"><svg class="inc-icon inc-icon--sm" style="color:#ffa1ad" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg><p>{{#str}}kpineedsupport, mod_saberpro{{/str}}</p></div><p class="inc-mini-card__value">{{comprisk}}</p></div>
+    </div>
+
+    {{#hasafirmaciones}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-layers"></use></svg></span>{{#str}}byafirmacion, mod_saberpro{{/str}}</h2>
+        <ul class="spp-bars">
+            {{#afirmaciones}}
+            <li class="spp-bars__row is-{{band}}">
+                <div class="spp-bars__label">{{label}}</div>
+                <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar" style="width: {{pct}}%;"></div></div>
+                <div class="spp-bars__value">{{#haspct}}{{pct}}% <small>({{fraction}})</small>{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</div>
+            </li>
+            {{/afirmaciones}}
+        </ul>
+    </section>
+    {{/hasafirmaciones}}
+
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-chart-column"></use></svg></span>{{#str}}summarybyevidence, mod_saberpro{{/str}}</h2>
+        <p class="spp-panel__sub">{{#str}}evidencemostfailed, mod_saberpro{{/str}}</p>
+        {{^hasevidencias}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}noreportdatayet, mod_saberpro{{/str}}</p></div>{{/hasevidencias}}
+        {{#hasevidencias}}
+        <div class="spp-chartbox sp-chart-wrap" style="height: {{evidencechartheight}}px;">
+            <canvas data-bars="{{evidencejson}}" role="img" aria-label="{{#str}}evidencechartaria, mod_saberpro{{/str}}"></canvas>
+        </div>
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}evidence, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}studentswhoattempted, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}successrate, mod_saberpro{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#evidencias}}
+                    <tr>
+                        <td>{{label}}<span class="spp-table__sub">{{afirmacion}}</span></td>
+                        <td class="is-num">{{students}}</td>
+                        <td class="is-{{band}}"><div class="spp-inline"><div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar" style="width: {{percentage}}%;"></div></div><span>{{percentage}}% <small>({{fraction}})</small></span></div></td>
+                    </tr>
+                    {{/evidencias}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasevidencias}}
+    </section>
+
+    <div class="spp-twocol">
+        <section class="inc-card inc-card--sm spp-panel">
+            <h2 class="spp-panel__title"><span class="spp-panel__icon spp-panel__icon--orange" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-crosshair"></use></svg></span>{{#str}}commonerrorsincourse, mod_saberpro{{/str}}</h2>
+            <p class="spp-panel__sub">{{#str}}commonerrorshelpv3, mod_saberpro{{/str}}</p>
+            {{^haserrors}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}noerrorsyet, mod_saberpro{{/str}}</p></div>{{/haserrors}}
+            {{#haserrors}}
+            <ol class="spp-errors">
+                {{#errors}}
+                <li>
+                    <div class="spp-errors__row"><span class="spp-errors__label"><span class="spp-rank">{{rank}}</span> {{label}}</span><span class="spp-errors__count">{{count}} · {{share}}%</span></div>
+                    <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar spp-errors__bar" style="width: {{width}}%;"></div></div>
+                    {{#description}}<p class="spp-errors__desc">{{description}}</p>{{/description}}
+                </li>
+                {{/errors}}
+            </ol>
+            {{/haserrors}}
+        </section>
+        <section class="inc-card inc-card--sm spp-panel">
+            <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-gauge"></use></svg></span>{{#str}}difficultyreport, mod_saberpro{{/str}}</h2>
+            <p class="spp-panel__sub">{{#str}}difficultyreporthelp, mod_saberpro{{/str}}</p>
+            <ul class="spp-bars">
+                {{#difficulty}}
+                <li class="spp-bars__row">
+                    <div class="spp-bars__label">{{label}}</div>
+                    <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar inc-progress__bar--gradient" style="width: {{pct}}%;"></div></div>
+                    <div class="spp-bars__value">{{#haspct}}{{pct}}% <small>({{fraction}})</small>{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</div>
+                </li>
+                {{/difficulty}}
+            </ul>
+        </section>
+    </div>
+
+    {{#hashardest}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon spp-panel__icon--red" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-flag"></use></svg></span>{{#str}}hardestquestions, mod_saberpro{{/str}}</h2>
+        <p class="spp-panel__sub">{{#str}}hardestquestionshelp, mod_saberpro{{/str}}</p>
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <tbody>
+                    {{#hardest}}
+                    <tr>
+                        <td>{{stem}}</td>
+                        <td class="is-num"><strong>{{pct}}%</strong><span class="spp-table__sub">{{fraction}}</span></td>
+                        <td class="is-num">{{#previewurl}}<a class="spp-link" href="{{previewurl}}" target="_blank">{{#str}}viewquestion, mod_saberpro{{/str}} <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-external-link"></use></svg></a>{{/previewurl}}</td>
+                    </tr>
+                    {{/hardest}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {{/hashardest}}
+    {{/iscompetencias}}
+
+    {{#isestudiantes}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-users"></use></svg></span>{{#str}}tab_estudiantes, mod_saberpro{{/str}}</h2>
+        <p class="spp-panel__sub">{{#str}}studentstablehelp, mod_saberpro{{/str}}</p>
+        <div class="spp-table-wrap spp-moodletable">{{{studentstable}}}</div>
+    </section>
+    {{/isestudiantes}}
+</div>

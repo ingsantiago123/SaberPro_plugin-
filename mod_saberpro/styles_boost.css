@@ -1,0 +1,1753 @@
+/**
+ * Modo preview de la actividad: interfaz minima con la MISMA estructura (ajuste "Modo preview" de
+ * local_saberpro_rag, ver local_saberpro_rag\local\preview).
+ *
+ * Con el ajuste encendido las pantallas salen con la raiz .saberpro-lite en lugar de .saberpro-app: el CSS completo
+ * de la actividad (styles.css, que no se toca) deja de aplicarse a ellas y este archivo pone una interfaz basica con
+ * las mismas rejillas, columnas, barra del examen y estimulo fijo. Los colores, bordes y botones son los de
+ * Snap/Bootstrap tal como los pinta el tema (boton principal azul marino, alertas planas, tarjetas con borde gris),
+ * sin degradados, sombras, animaciones ni identidad propia. Los estados siguen llevando icono y texto; el color solo
+ * los refuerza.
+ *
+ * Moodle junta los styles_<tema>.css de los plugins en el CSS del tema (el de Boost vale para Snap y los demas
+ * temas hijos). Todo esta acotado a .saberpro-lite: con el ajuste apagado ningun elemento lleva esa clase y nada de
+ * esto se aplica. Las reglas de styles.css que cuelgan del body (ancho completo en la portada del curso y en "Una sola
+ * actividad") siguen valiendo en los dos modos; aqui solo se repiten las que dependian de la raiz.
+ */
+
+.saberpro-lite {
+    --sp-sticky-top: 0px;
+    --spl-line: #dee2e6;
+    --spl-muted: #6c757d;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.saberpro-lite p {
+    margin: 0 0 .75rem;
+    font-size: inherit;
+}
+
+.saberpro-lite .icon {
+    margin-right: 0;
+    width: auto;
+    height: auto;
+    font-size: inherit;
+    vertical-align: -.1em;
+}
+
+/* Texto solo para lectores de pantalla. */
+.saberpro-lite .sp-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Estados de dominio: --sp-tone es el relleno (barras, puntos) y --sp-tone-text el color del texto. */
+.saberpro-lite .sp-band-support {
+    --sp-tone: #dc3545;
+    --sp-tone-text: #990f3d;
+}
+
+.saberpro-lite .sp-band-progress {
+    --sp-tone: #ffc107;
+    --sp-tone-text: #b55600;
+}
+
+.saberpro-lite .sp-band-mastery {
+    --sp-tone: #28a745;
+    --sp-tone-text: #3d5c1f;
+}
+
+.saberpro-lite .sp-band-none {
+    --sp-tone: #6c757d;
+    --sp-tone-text: #6c757d;
+}
+
+/* El tablero de la portada y las paginas del curso: Snap parte palabras largas en cualquier letra. */
+.saberpro-lite.sp-hub,
+.saberpro-lite.sp-hub * {
+    word-break: normal !important;
+    overflow-wrap: break-word;
+    hyphens: manual;
+}
+
+.saberpro-portada .saberpro-lite {
+    text-align: left;
+}
+
+body.format-singleactivity.path-mod-saberpro #region-main .saberpro-lite {
+    max-width: 1800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ---------- Botones y enlaces ---------- */
+
+.saberpro-lite .sp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .375rem .75rem;
+    border: 1px solid #040c38;
+    border-radius: .28rem;
+    background: #fff;
+    color: #040c38;
+    font-size: .9rem;
+    line-height: 1.5;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.saberpro-lite .sp-btn:hover {
+    background: #e9ecef;
+    text-decoration: none;
+}
+
+.saberpro-lite .sp-btn-primary,
+.saberpro-lite .sp-btn-light {
+    background: #040c38;
+    color: #fff;
+}
+
+.saberpro-lite .sp-btn-primary:hover,
+.saberpro-lite .sp-btn-light:hover {
+    border-color: #010412;
+    background: #010412;
+}
+
+.saberpro-lite .sp-btn-primary:disabled {
+    border-color: #6c757d;
+    background: #6c757d;
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.saberpro-lite .sp-btn-sm {
+    padding: .25rem .5rem;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.saberpro-lite .sp-btn-lg {
+    padding: .5rem 1rem;
+    font-size: 1.1rem;
+}
+
+/* Snap pinta todo enlace con !important (azul marino y cian al pasar el mouse): los botones, pestanas y filtros
+   conservan su color para que se lean sobre su fondo. */
+.theme-snap .saberpro-lite a.sp-btn-primary,
+.theme-snap .saberpro-lite a.sp-btn-primary:hover,
+.theme-snap .saberpro-lite a.sp-btn-light,
+.theme-snap .saberpro-lite a.sp-btn-light:hover {
+    color: #fff !important;
+}
+
+.theme-snap .saberpro-lite a.sp-btn-ghost,
+.theme-snap .saberpro-lite a.sp-btn-ghost:hover,
+.theme-snap .saberpro-lite a.sp-btn-onDark,
+.theme-snap .saberpro-lite a.sp-btn-onDark:hover,
+.theme-snap .saberpro-lite a.sp-tab,
+.theme-snap .saberpro-lite a.sp-tab:hover,
+.theme-snap .saberpro-lite a.sp-filter,
+.theme-snap .saberpro-lite a.sp-filter:hover,
+.theme-snap .saberpro-lite a.sp-chip-nav,
+.theme-snap .saberpro-lite a.sp-chip-nav:hover {
+    color: #040c38 !important;
+}
+
+.theme-snap .saberpro-lite a.sp-filter[aria-pressed="true"],
+.theme-snap .saberpro-lite a.sp-filter[aria-pressed="true"]:hover,
+.theme-snap .saberpro-lite a.sp-chip-nav.is-answered,
+.theme-snap .saberpro-lite a.sp-chip-nav.is-answered:hover {
+    color: #fff !important;
+}
+
+.saberpro-lite .sp-link,
+.saberpro-lite .sp-compcard-link {
+    text-decoration: underline;
+}
+
+/* ---------- Superficies ---------- */
+
+.saberpro-lite .sp-card,
+.saberpro-lite .sp-qcard,
+.saberpro-lite .sp-compcard {
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border: 1px solid rgba(0, 0, 0, .125);
+    background: #fff;
+}
+
+.saberpro-lite .sp-card-flush {
+    padding: 0;
+    overflow: hidden;
+}
+
+.saberpro-lite .sp-card-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .5rem;
+    font-size: 1.1rem;
+}
+
+.saberpro-lite .sp-card-subtitle {
+    margin: 0 0 1rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-section-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 1.5rem 0 .75rem;
+    font-size: 1.25rem;
+}
+
+.saberpro-lite .sp-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .75rem;
+    text-transform: uppercase;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-hero,
+.saberpro-lite .sp-hub-hero {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-hero-title,
+.saberpro-lite .sp-hub-title {
+    margin: .25rem 0 0;
+    font-size: 1.75rem;
+}
+
+.saberpro-lite .sp-hero-text,
+.saberpro-lite .sp-hub-greeting {
+    max-width: 40rem;
+    margin: .25rem 0 .75rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-hero-facts,
+.saberpro-lite .sp-hub-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-lite .sp-hub-facts {
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.saberpro-lite .sp-hub-facts-row {
+    flex-direction: row;
+    margin-bottom: .75rem;
+}
+
+.saberpro-lite .sp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.saberpro-lite .sp-hero-person {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.saberpro-lite .sp-avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid var(--spl-line);
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-avatar-lg {
+    width: 4rem;
+    height: 4rem;
+}
+
+.saberpro-lite .sp-back {
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+/* Avisos: los colores planos de las alertas de Snap. */
+.saberpro-lite .sp-notice,
+.saberpro-lite .sp-callout {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1rem;
+    padding: .75rem 1.25rem;
+    background: #e6eef2;
+    color: #02567e;
+}
+
+.saberpro-lite .sp-callout {
+    align-items: flex-start;
+    max-width: 34rem;
+    text-align: left;
+}
+
+.saberpro-lite .sp-callout-title {
+    display: block;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-callout p {
+    margin-bottom: .5rem;
+}
+
+/* En la pausa del examen el aviso apila sus parrafos y botones (no es una fila con icono). */
+.saberpro-lite .sp-pause .sp-callout {
+    display: block;
+    max-width: none;
+    margin: 0;
+}
+
+.saberpro-lite .sp-hub-real {
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: none;
+}
+
+.saberpro-lite .sp-empty,
+.saberpro-lite .sp-emptystate {
+    color: var(--spl-muted);
+    text-align: center;
+}
+
+.saberpro-lite .sp-emptystate-text {
+    max-width: 30rem;
+}
+
+/* ---------- Tablero (portada del curso, view.php) ---------- */
+
+.saberpro-lite .sp-hub-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2rem;
+    align-items: center;
+}
+
+.saberpro-lite .sp-hub-next {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+.saberpro-lite .sp-hub-hero-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    min-width: 180px;
+}
+
+.saberpro-lite .sp-hub-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    gap: .75rem;
+    align-items: stretch;
+}
+
+.saberpro-lite .sp-hub-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    padding: .5rem .75rem;
+    border: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-hub-kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.saberpro-lite .sp-hub-kpi-label {
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-hub-kpi.is-risk .sp-hub-kpi-value {
+    color: #990f3d;
+}
+
+/* El anillo de dominio es solo un numero con el color de su estado. */
+.saberpro-lite .sp-ring {
+    display: inline-block;
+    padding: .15rem .6rem;
+    border: 1px solid var(--sp-tone, var(--spl-line));
+    font-weight: 700;
+    color: var(--sp-tone-text, inherit);
+}
+
+.saberpro-lite .sp-ring-lg {
+    padding: .35rem .9rem;
+    font-size: 1.75rem;
+}
+
+.saberpro-lite .sp-hub-ringlabel {
+    margin: 0;
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-route-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-lite .sp-route-step {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: .75rem;
+    border: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-route-step.is-done {
+    border-color: #28a745;
+}
+
+.saberpro-lite .sp-route-step.is-locked {
+    opacity: .6;
+}
+
+.saberpro-lite .sp-route-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--spl-muted);
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-route-body {
+    min-width: 0;
+}
+
+.saberpro-lite .sp-route-title {
+    margin: 0 0 .25rem;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-route-state {
+    font-size: .8rem;
+    font-weight: 400;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-route-text {
+    font-size: .85rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-compgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.saberpro-lite .sp-compcard {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    margin: 0;
+}
+
+.saberpro-lite .sp-compcard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.saberpro-lite .sp-compcard-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.saberpro-lite .sp-compcard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    margin: 0;
+}
+
+.saberpro-lite .sp-compcard-stats dt {
+    overflow: hidden;
+    font-size: .75rem;
+    font-weight: 400;
+    color: var(--spl-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.saberpro-lite .sp-compcard-stats dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-compcard-weak,
+.saberpro-lite .sp-compcard-lock {
+    display: flex;
+    gap: .4rem;
+    margin: 0;
+    font-size: .85rem;
+}
+
+.saberpro-lite .sp-compcard-lock {
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-compcard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.saberpro-lite .sp-compcard-link {
+    margin-top: auto;
+}
+
+.saberpro-lite .sp-compdot {
+    display: none;
+}
+
+.saberpro-lite .sp-afirmaciones {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.saberpro-lite .sp-afirmacion summary {
+    display: list-item;
+    cursor: pointer;
+}
+
+.saberpro-lite .sp-afirmacion-label {
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-afirmacion-pct {
+    margin-left: .5rem;
+    color: var(--sp-tone-text, inherit);
+}
+
+/* ---------- Barras, listas y cifras ---------- */
+
+.saberpro-lite .sp-meter {
+    position: relative;
+    height: .75rem;
+    overflow: hidden;
+    background: #e9ecef;
+}
+
+.saberpro-lite .sp-meter-sm {
+    height: .5rem;
+}
+
+.saberpro-lite .sp-meter-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--sp-tone, #040c38);
+}
+
+.saberpro-lite .sp-meter-indeterminate .sp-meter-fill {
+    width: 35%;
+}
+
+.saberpro-lite .sp-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .25rem;
+}
+
+.saberpro-lite .sp-complist,
+.saberpro-lite .sp-list,
+.saberpro-lite .sp-rank,
+.saberpro-lite .sp-modules,
+.saberpro-lite .sp-chiplist,
+.saberpro-lite .sp-seglegend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-lite .sp-complist {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.saberpro-lite .sp-complist-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 30%) auto;
+    align-items: center;
+    gap: .75rem;
+}
+
+.saberpro-lite .sp-complist-compact .sp-complist-item {
+    grid-template-columns: minmax(0, 1fr) 70px auto;
+    font-size: .82rem;
+}
+
+.saberpro-lite .sp-complist-label small,
+.saberpro-lite .sp-complist-value small {
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-complist-value {
+    white-space: nowrap;
+}
+
+.saberpro-lite .sp-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .25rem 0;
+}
+
+.saberpro-lite .sp-list-label {
+    flex: 1 1 auto;
+}
+
+.saberpro-lite .sp-list-value {
+    flex: 0 0 auto;
+}
+
+.saberpro-lite .sp-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.saberpro-lite .sp-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.saberpro-lite .sp-kpis-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.saberpro-lite .sp-kpi {
+    padding: .75rem 1rem;
+    border: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-kpi p {
+    margin: 0;
+}
+
+.saberpro-lite .sp-kpi-label {
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-kpi-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-kpi-good .sp-kpi-value {
+    color: #3d5c1f;
+}
+
+.saberpro-lite .sp-kpi-bad .sp-kpi-value {
+    color: #990f3d;
+}
+
+.saberpro-lite .sp-result {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+}
+
+.saberpro-lite .sp-result-figure {
+    margin: 0;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.saberpro-lite .sp-result-figure small {
+    font-size: 1.25rem;
+}
+
+.saberpro-lite .sp-result .sp-meter {
+    max-width: 28rem;
+}
+
+.saberpro-lite .sp-result-caption {
+    margin: .25rem 0 0;
+    font-size: .85rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-rank li {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .4rem 0;
+}
+
+.saberpro-lite .sp-rank-num {
+    flex: 0 0 auto;
+    min-width: 1.5rem;
+    font-weight: 700;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-rank-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.saberpro-lite .sp-rank-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.saberpro-lite .sp-rank-bar {
+    height: .5rem;
+    overflow: hidden;
+    background: #e9ecef;
+}
+
+.saberpro-lite .sp-rank-bar span {
+    display: block;
+    height: 100%;
+    background: #dc3545;
+}
+
+.saberpro-lite .sp-gain-up {
+    color: #3d5c1f;
+}
+
+.saberpro-lite .sp-gain-down {
+    color: #990f3d;
+}
+
+.saberpro-lite .sp-segbar {
+    display: flex;
+    gap: 2px;
+    height: .875rem;
+    overflow: hidden;
+}
+
+.saberpro-lite .sp-seg {
+    display: block;
+    height: 100%;
+    min-width: 6px;
+}
+
+.saberpro-lite .sp-seg-support,
+.saberpro-lite .sp-dot-support {
+    background: #dc3545;
+}
+
+.saberpro-lite .sp-seg-progress,
+.saberpro-lite .sp-dot-progress {
+    background: #ffc107;
+}
+
+.saberpro-lite .sp-seg-mastery,
+.saberpro-lite .sp-dot-mastery {
+    background: #28a745;
+}
+
+.saberpro-lite .sp-seglegend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    margin-top: .75rem;
+}
+
+.saberpro-lite .sp-seglegend li {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.saberpro-lite .sp-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: .65rem;
+    height: .65rem;
+    border-radius: 50%;
+}
+
+.saberpro-lite .sp-seglegend-label {
+    flex: 1 1 auto;
+}
+
+.saberpro-lite .sp-seglegend-label small {
+    display: block;
+}
+
+.saberpro-lite .sp-chiplist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-bottom: .75rem;
+}
+
+.saberpro-lite .sp-tag {
+    display: inline-block;
+    padding: .1rem .5rem;
+    border: 1px solid var(--spl-line);
+    background: #f8f9fa;
+    color: #212529;
+    font-size: .8rem;
+}
+
+.saberpro-lite .sp-band {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-weight: 700;
+    color: var(--sp-tone-text, inherit);
+    white-space: nowrap;
+}
+
+/* ---------- Tablas y reportes ---------- */
+
+.saberpro-lite .sp-table-scroll {
+    overflow-x: auto;
+}
+
+.saberpro-lite .sp-table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: collapse;
+}
+
+.saberpro-lite .sp-table th,
+.saberpro-lite .sp-table td {
+    padding: .5rem .75rem;
+    border-top: 1px solid var(--spl-line);
+    vertical-align: middle;
+}
+
+.saberpro-lite .sp-table th {
+    border-bottom: 2px solid var(--spl-line);
+    text-align: left;
+}
+
+.saberpro-lite .sp-num {
+    text-align: right;
+}
+
+.saberpro-lite .sp-cell-label {
+    min-width: 16rem;
+}
+
+.saberpro-lite .sp-cell-sub {
+    display: block;
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-inline-meter {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 9rem;
+}
+
+.saberpro-lite .sp-inline-meter .sp-meter {
+    flex: 1 1 auto;
+    max-width: 7rem;
+}
+
+.saberpro-lite .sp-students-table th {
+    min-width: 7rem;
+    white-space: normal;
+}
+
+.saberpro-lite .sp-students-table td {
+    white-space: nowrap;
+}
+
+.saberpro-lite .sp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-tab {
+    margin-bottom: -1px;
+    padding: .5rem 1rem;
+    border: 1px solid transparent;
+    text-decoration: none;
+}
+
+.saberpro-lite .sp-tab:hover {
+    border-color: #e9ecef #e9ecef var(--spl-line);
+}
+
+.saberpro-lite .sp-tab.is-active {
+    border-color: var(--spl-line) var(--spl-line) #fff;
+    background: #fff;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-report-toolbar,
+.saberpro-lite .sp-filters,
+.saberpro-lite .sp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.saberpro-lite .sp-report-toolbar {
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.saberpro-lite .sp-filters {
+    gap: .4rem;
+}
+
+.saberpro-lite .sp-comptabs {
+    margin-bottom: 1rem;
+}
+
+.saberpro-lite .sp-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .6rem;
+    border: 1px solid #040c38;
+    border-radius: .28rem;
+    font-size: .85rem;
+    text-decoration: none;
+}
+
+.saberpro-lite .sp-filter[aria-pressed="true"] {
+    background: #040c38;
+    color: #fff;
+}
+
+.saberpro-lite .sp-heat {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.saberpro-lite .sp-heat-row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+}
+
+.saberpro-lite .sp-heat-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: .5rem;
+}
+
+.saberpro-lite .sp-heat-cell {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    padding: .4rem .6rem;
+    border: 1px solid var(--spl-line);
+    border-left: 4px solid var(--sp-tone, var(--spl-muted));
+}
+
+.saberpro-lite .sp-heat-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: .75rem;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.saberpro-lite .sp-chart-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.saberpro-lite .sp-chart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+/* ---------- Examen: barra, bloques, estimulo y preguntas ---------- */
+
+.saberpro-lite .sp-examheader {
+    position: sticky;
+    top: var(--sp-sticky-top);
+    z-index: 20;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .5rem 1.25rem;
+    margin-bottom: 1rem;
+    padding: .5rem .75rem;
+    border: 1px solid var(--spl-line);
+    background: #fff;
+}
+
+.saberpro-lite .sp-examheader-progress {
+    flex: 0 0 15rem;
+    min-width: 0;
+}
+
+.saberpro-lite .sp-examheader nav {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.saberpro-lite .sp-examheader .sp-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+}
+
+.saberpro-lite .sp-examheader .sp-nav > li {
+    flex: 0 0 auto;
+}
+
+.saberpro-lite .sp-examheader.is-exam {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem 1rem;
+    align-items: center;
+}
+
+.saberpro-lite .sp-examheader.is-exam nav {
+    grid-column: 1 / -1;
+}
+
+.saberpro-lite .sp-examheader-actions {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.saberpro-lite .sp-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-timer.is-low {
+    color: #b55600;
+}
+
+.saberpro-lite .sp-timer.is-critical {
+    color: #dc3545;
+}
+
+.saberpro-lite .sp-nav,
+.saberpro-lite .sp-nav-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-lite .sp-nav-group {
+    list-style: none;
+}
+
+.saberpro-lite .sp-nav-group:not(.is-single) {
+    padding: .15rem .3rem;
+    border: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-chip-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .2rem;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    padding: 0 .4rem;
+    border: 1px solid #040c38;
+    background: #fff;
+    text-decoration: none;
+}
+
+.saberpro-lite .sp-chip-nav.is-answered {
+    background: #040c38;
+    color: #fff;
+}
+
+.saberpro-lite .sp-chip-nav.is-correct {
+    border-color: #28a745;
+    background: #f5f7f4;
+}
+
+.saberpro-lite .sp-chip-nav.is-incorrect {
+    border-color: #dc3545;
+    background: #faf3f5;
+}
+
+.saberpro-lite .sp-block {
+    margin-bottom: 1rem;
+}
+
+.saberpro-lite .sp-block-head {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.saberpro-lite .sp-block-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.saberpro-lite .sp-block-body {
+    display: block;
+}
+
+.saberpro-lite .sp-block.has-stimulus .sp-block-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.saberpro-lite .sp-block-questions,
+.saberpro-lite .sp-stimulus {
+    min-width: 0;
+}
+
+.saberpro-lite .sp-block.has-stimulus .sp-block-stimulus {
+    padding: 1rem;
+    border: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-stimulus-title {
+    margin: 0 0 .5rem;
+    font-size: 1.1rem;
+}
+
+.saberpro-lite .sp-stimulus-text,
+.saberpro-lite .sp-stimulus-intro {
+    max-width: 72ch;
+}
+
+.saberpro-lite .sp-qhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.saberpro-lite .sp-qnum {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-qnum-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--spl-muted);
+    border-radius: 50%;
+}
+
+.saberpro-lite .sp-qcard.is-current {
+    border-color: #040c38;
+}
+
+.saberpro-lite .sp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+    white-space: nowrap;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-status-correct {
+    color: #3d5c1f;
+}
+
+.saberpro-lite .sp-status-incorrect {
+    color: #990f3d;
+}
+
+.saberpro-lite .sp-qcard.is-saved .sp-status-exam::before {
+    content: "\2713  ";
+}
+
+.saberpro-lite .sp-question-text {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+}
+
+.saberpro-lite .sp-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+    min-width: 0;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.saberpro-lite .sp-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    margin: 0;
+    padding: .6rem .85rem;
+    border: 1px solid #ced4da;
+    background: #fff;
+    cursor: pointer;
+}
+
+.saberpro-lite label.sp-option:hover {
+    background: #f8f9fa;
+}
+
+.saberpro-lite label.sp-option:has(.sp-option-input:checked) {
+    border-color: #040c38;
+    background: #e6eef2;
+}
+
+.saberpro-lite .sp-option-input {
+    flex: 0 0 auto;
+    margin-top: .35rem;
+}
+
+.saberpro-lite .sp-option-letter {
+    flex: 0 0 auto;
+    min-width: 1.5rem;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-option-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.saberpro-lite .sp-option.is-review {
+    cursor: default;
+}
+
+.saberpro-lite .sp-option.is-muted {
+    opacity: .6;
+}
+
+.saberpro-lite .sp-option.is-correctanswer {
+    border-color: #28a745;
+    background: #f5f7f4;
+}
+
+.saberpro-lite .sp-option.is-wronganswer {
+    border-color: #dc3545;
+    background: #faf3f5;
+}
+
+.saberpro-lite .sp-option-tag {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    align-self: center;
+    gap: .3rem;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.saberpro-lite .sp-qfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .6rem 1rem;
+    margin-top: 1rem;
+}
+
+.saberpro-lite .sp-qfoot .sp-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.saberpro-lite .sp-hint {
+    font-size: .85rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .sp-feedback {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    background: #e6eef2;
+    color: #02567e;
+}
+
+.saberpro-lite .sp-feedback > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.saberpro-lite .sp-feedback-title {
+    display: block;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-seestimulus {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: .75rem;
+    padding: .25rem .5rem;
+    border: 1px solid #040c38;
+    border-radius: .28rem;
+    background: #fff;
+    color: #040c38;
+    font-size: .8rem;
+    cursor: pointer;
+}
+
+.saberpro-lite .sp-backtoquestion {
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    max-width: calc(100vw - 32px);
+    padding: .375rem .75rem;
+    border: 1px solid #040c38;
+    border-radius: .28rem;
+    background: #040c38;
+    color: #fff;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateX(-50%);
+}
+
+.saberpro-lite .sp-backtoquestion[hidden] {
+    display: none;
+}
+
+/* ---------- Materiales del estimulo: tablas, graficos, lineas de tiempo, codigo, Venn y formulas ---------- */
+
+.saberpro-lite .sp-data-table {
+    overflow-x: auto;
+}
+
+.saberpro-lite .sp-data-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.saberpro-lite .sp-data-table th,
+.saberpro-lite .sp-data-table td {
+    padding: .4rem .6rem;
+    border: 1px solid var(--spl-line);
+    text-align: left;
+}
+
+.saberpro-lite .sp-chart-datatable summary {
+    display: list-item;
+    cursor: pointer;
+}
+
+.saberpro-lite .sp-scrollhint {
+    display: none;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.saberpro-lite .is-scrollable + .sp-scrollhint {
+    display: flex;
+}
+
+.saberpro-lite .sp-timeline {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-lite .sp-timeline li {
+    display: grid;
+    gap: .1rem;
+}
+
+.saberpro-lite .sp-timeline-date {
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-code pre {
+    overflow-x: auto;
+}
+
+.saberpro-lite .sp-code code {
+    white-space: pre;
+}
+
+.saberpro-lite .sp-venn svg {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+}
+
+/* Formulas de MathJax: nunca ensanchan la tarjeta (MathJax no parte una formula en varias lineas). */
+.saberpro-lite .MathJax_Display,
+.saberpro-lite .MathJax_SVG_Display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.saberpro-lite .MathJax,
+.saberpro-lite .MathJax_CHTML,
+.saberpro-lite .MathJax_SVG {
+    display: inline-block !important;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+}
+
+.saberpro-lite .MathJax_Display .MathJax,
+.saberpro-lite .MathJax_Display .MathJax_CHTML {
+    display: inline !important;
+    overflow: visible;
+}
+
+.saberpro-lite .sp-math-scroll {
+    box-shadow: inset -14px 0 10px -10px rgba(11, 22, 51, .35);
+    padding-bottom: 4px;
+}
+
+/* Textos largos de la IA: se parten antes de salirse de su caja. */
+.saberpro-lite .sp-question-text,
+.saberpro-lite .sp-option-text,
+.saberpro-lite .sp-feedback-text,
+.saberpro-lite .sp-stimulus-title,
+.saberpro-lite .sp-stimulus-text,
+.saberpro-lite .sp-stimulus-intro,
+.saberpro-lite .sp-timeline-date,
+.saberpro-lite .sp-timeline-text,
+.saberpro-lite .sp-data-table th,
+.saberpro-lite .sp-data-table td,
+.saberpro-lite .sp-chart-datatable summary {
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+/* ---------- Pantallas de espera, pausa y error ---------- */
+
+.saberpro-lite .sp-building,
+.saberpro-lite .sp-error {
+    text-align: center;
+}
+
+.saberpro-lite .sp-building-text {
+    max-width: 30rem;
+    margin: 0 auto .75rem;
+}
+
+.saberpro-lite .sp-progress {
+    max-width: 26rem;
+    margin: 1rem auto;
+    text-align: left;
+}
+
+.saberpro-lite .sp-building .sp-callout {
+    margin: 1rem auto;
+}
+
+.saberpro-lite .sp-loader,
+.saberpro-lite .sp-skeleton {
+    display: none;
+}
+
+.saberpro-lite .sp-error-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: .5rem;
+    font-size: 2rem;
+    color: #dc3545;
+}
+
+.saberpro-lite .sp-error details {
+    max-width: 34rem;
+    margin: 0 auto 1rem;
+    text-align: left;
+}
+
+.saberpro-lite .sp-error pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.saberpro-lite .sp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+}
+
+.saberpro-lite .sp-modules {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.saberpro-lite .sp-module {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .85rem;
+    border: 1px solid var(--spl-line);
+}
+
+.saberpro-lite .sp-module.is-done {
+    border-color: #28a745;
+}
+
+.saberpro-lite .sp-module.is-next {
+    border-color: #040c38;
+}
+
+.saberpro-lite .sp-module-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--spl-muted);
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-module-label {
+    font-weight: 700;
+}
+
+.saberpro-lite .sp-module-meta {
+    font-size: .85rem;
+    color: var(--spl-muted);
+}
+
+/* ---------- Pantallas angostas ---------- */
+
+@media (min-width: 992px) {
+    .saberpro-lite .sp-seestimulus {
+        display: none;
+    }
+
+    .saberpro-lite .sp-block.has-stimulus .sp-block-body {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: 1.25rem;
+    }
+
+    .saberpro-lite .sp-block.has-stimulus.kind-chart .sp-block-body,
+    .saberpro-lite .sp-block.has-stimulus.kind-table .sp-block-body,
+    .saberpro-lite .sp-block.has-stimulus.kind-other .sp-block-body {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /* El estimulo queda a la vista mientras se responde (debajo del encabezado fijo del tema y de la barra). */
+    .saberpro-lite .sp-block.has-stimulus .sp-block-stimulus {
+        position: sticky;
+        top: calc(var(--sp-sticky-top) + var(--sp-examheader-h, 0px) + 12px);
+        max-height: calc(100vh - var(--sp-sticky-top) - var(--sp-examheader-h, 0px) - 28px);
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .saberpro-lite .sp-route-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .saberpro-lite .sp-hub-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .saberpro-lite .sp-hub-hero-side {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        min-width: 0;
+    }
+
+    .saberpro-lite .sp-route-steps,
+    .saberpro-lite .sp-kpis,
+    .saberpro-lite .sp-lists,
+    .saberpro-lite .sp-chart-grid,
+    .saberpro-lite .sp-seglegend,
+    .saberpro-lite .sp-heat-row,
+    .saberpro-lite .sp-result {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .75rem;
+    }
+
+    .saberpro-lite .sp-kpis-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .saberpro-lite .sp-hub-real {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .saberpro-lite .sp-hero-person {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .saberpro-lite .sp-complist-item {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .saberpro-lite .sp-complist-item .sp-meter {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .saberpro-lite .sp-examheader {
+        position: relative;
+        top: auto;
+        flex-wrap: wrap;
+    }
+
+    .saberpro-lite .sp-examheader-progress,
+    .saberpro-lite .sp-examheader nav {
+        flex: 1 1 100%;
+    }
+
+    .saberpro-lite .sp-examheader.is-exam {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .saberpro-lite .sp-examheader-actions {
+        grid-row: auto;
+        grid-column: auto;
+    }
+
+    .saberpro-lite .sp-qfoot {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .saberpro-lite .sp-qfoot .sp-btn {
+        width: 100%;
+    }
+
+    .saberpro-lite .sp-module {
+        grid-template-columns: 32px minmax(0, 1fr);
+    }
+
+    .saberpro-lite .sp-module-meta {
+        grid-column: 2;
+    }
+
+    .saberpro-lite .sp-rank-head {
+        flex-direction: column;
+        gap: .15rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .saberpro-lite .sp-qhead {
+        gap: .5rem;
+    }
+
+    .saberpro-lite .sp-option {
+        gap: .5rem;
+    }
+
+    .saberpro-lite .sp-option.is-review {
+        flex-wrap: wrap;
+    }
+
+    .saberpro-lite .sp-option.is-review .sp-option-text {
+        flex: 1 1 0;
+    }
+
+    .saberpro-lite .sp-option.is-review .sp-option-tag {
+        flex: 1 1 100%;
+    }
+}

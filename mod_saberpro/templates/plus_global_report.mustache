@@ -1,0 +1,118 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_global_report
+
+    Reporte global de sitio con el diseno INCConnection Plus: nivel, por nivel, por curso y estado del banco. Mismo
+    contexto que global_report.
+
+    Example context (json):
+    {"computed": "9 oct", "niveloptions": [], "haslevels": false, "hascourses": false, "headers": [], "hasbank": false}
+}}
+<div class="spp-report inc-space-y-8 inc-pb-12">
+    <div class="spp-comp__head inc-reveal">
+        <div class="inc-pagehead">
+            <div class="inc-pagehead__tile"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-globe"></use></svg></div>
+            <div>
+                <h1 class="inc-pagehead__title">{{#str}}globalreport, mod_saberpro{{/str}}</h1>
+                <p class="inc-pagehead__sub">{{#str}}globalreportintro, mod_saberpro{{/str}}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="spp-toolbar">
+        <div class="inc-chip-row" role="group" aria-label="{{#str}}examlevel, mod_saberpro{{/str}}">
+            {{#niveloptions}}<a class="inc-chip{{#active}} is-active{{/active}}" href="{{url}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}}</a>{{/niveloptions}}
+        </div>
+        <p class="spp-computed"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-clock"></use></svg> {{#str}}datacomputed, mod_saberpro, {{computed}}{{/str}}</p>
+    </div>
+
+    {{#haslevels}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-layers"></use></svg></span>{{#str}}bylevel, mod_saberpro{{/str}}</h2>
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}examlevel, mod_saberpro{{/str}}</th>
+                        {{#headers}}<th scope="col" class="is-num">{{label}}</th>{{/headers}}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#levels}}
+                    <tr>
+                        <td class="spp-table__strong">{{nivel}}</td>
+                        {{#cells}}<td class="is-num">{{diag}} <span class="spp-arrow">&rarr;</span> <strong>{{final}}</strong><span class="spp-table__sub">{{#str}}nstudents, mod_saberpro, {{students}}{{/str}}</span></td>{{/cells}}
+                    </tr>
+                    {{/levels}}
+                </tbody>
+            </table>
+        </div>
+        <p class="spp-panel__sub">{{#str}}diagtofinalhelp, mod_saberpro{{/str}}</p>
+    </section>
+    {{/haslevels}}
+
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-school"></use></svg></span>{{#str}}bycourse, mod_saberpro{{/str}}</h2>
+        {{^hascourses}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}nocoursesyet, mod_saberpro{{/str}}</p></div>{{/hascourses}}
+        {{#hascourses}}
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}course{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}kpiparticipants, mod_saberpro{{/str}}</th>
+                        {{#headers}}<th scope="col" class="is-num">{{label}}</th>{{/headers}}
+                        <th scope="col" class="is-num">{{#str}}kpineedsupport, mod_saberpro{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#courses}}
+                    <tr>
+                        <td>
+                            {{#url}}<a class="spp-link" href="{{url}}">{{course}}</a>{{/url}}{{^url}}<span class="spp-table__strong">{{course}}</span>{{/url}}
+                            <span class="spp-table__sub">{{activity}} · {{nivel}}{{#classic}} · {{#str}}classicactivity, mod_saberpro{{/str}}{{/classic}}</span>
+                        </td>
+                        <td class="is-num">{{students}}</td>
+                        {{#cells}}
+                        <td class="is-num">{{diag}} <span class="spp-arrow">&rarr;</span> <strong>{{final}}</strong>{{#hasgain}}<span class="spp-table__sub {{#gainpositive}}spp-up{{/gainpositive}}{{^gainpositive}}spp-down{{/gainpositive}}">{{gain}}</span>{{/hasgain}}</td>
+                        {{/cells}}
+                        <td class="is-num">{{risk}}</td>
+                    </tr>
+                    {{/courses}}
+                </tbody>
+            </table>
+        </div>
+        {{/hascourses}}
+    </section>
+
+    {{#hasbank}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-library"></use></svg></span>{{#str}}bankstatus, mod_saberpro{{/str}}</h2>
+        <div class="spp-quizgrid">
+            {{#bank}}
+            <div class="inc-quiz-tile spp-banktile">
+                <svg class="inc-icon" style="color:#65cbe3" aria-hidden="true"><use href="#inc-i-database"></use></svg>
+                <strong class="spp-banktile__count">{{count}}</strong>
+                <span>{{label}} · {{nivel}}</span>
+            </div>
+            {{/bank}}
+        </div>
+        {{#bankurl}}<a class="spp-link" href="{{bankurl}}">{{#str}}openbank, mod_saberpro{{/str}} <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg></a>{{/bankurl}}
+    </section>
+    {{/hasbank}}
+</div>

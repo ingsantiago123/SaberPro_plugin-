@@ -1,0 +1,101 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_bank_preview
+
+    Vista previa de un bloque del banco con el diseno de la prueba de INCConnection Plus: el material en el recuadro
+    de contexto y cada pregunta en su tarjeta azul, con la clave en verde y el tipo de error de cada distractor.
+
+    Example context (json):
+    {"id": 12, "competency": "Lectura critica", "nivel": "Saber Pro", "recurso": "Texto", "status": "activo",
+     "origen": "ia", "tema": "El agua", "contenido": "<p>Texto</p>", "questions": [], "bankurl": "#"}
+}}
+<div class="spp-attempt spp-bankprev inc-space-y-6 inc-pb-12">
+    <div class="spp-comp__head inc-reveal">
+        <div class="inc-pagehead">
+            <div class="inc-pagehead__tile"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-library"></use></svg></div>
+            <div>
+                <h1 class="inc-pagehead__title">{{#tema}}{{tema}}{{/tema}}{{^tema}}#{{id}}{{/tema}}</h1>
+                <div class="inc-chip-row spp-bankprev__meta">
+                    <span class="inc-badge inc-badge--tag">#{{id}}</span>
+                    <span class="inc-badge inc-badge--cyan">{{competency}}</span>
+                    <span class="inc-badge inc-badge--magenta">{{nivel}}</span>
+                    <span class="inc-badge inc-badge--orange">{{recurso}}</span>
+                    <span class="inc-badge inc-badge--info">{{status}} · {{origen}}</span>
+                    {{#flags}}<span class="inc-badge inc-badge--warning">{{flags}}</span>{{/flags}}
+                </div>
+            </div>
+        </div>
+        <a class="inc-btn inc-btn--glass" href="{{bankurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-arrow-left"></use></svg> {{#str}}backtobank, mod_saberpro{{/str}}</a>
+    </div>
+
+    <div class="spp-block has-stimulus">
+        <div class="spp-block__body">
+            <aside class="spp-context">
+                <div class="spp-context__inner">
+                    {{#titulo}}<p class="spp-context__title">{{{titulo}}}</p>{{/titulo}}
+                    {{#contenido}}<div class="spp-context__text">{{{contenido}}}</div>{{/contenido}}
+                    {{#hastable}}
+                    <div class="sp-data-table">
+                        <table>
+                            <thead><tr>{{#columns}}<th scope="col">{{{value}}}</th>{{/columns}}</tr></thead>
+                            <tbody>{{#rows}}<tr>{{#cells}}<td>{{{value}}}</td>{{/cells}}</tr>{{/rows}}</tbody>
+                        </table>
+                    </div>
+                    {{/hastable}}
+                    {{#haschart}}
+                    <p class="spp-context__intro">{{chartlabels}}</p>
+                    <ul class="spp-list">{{#series}}<li><span class="spp-list__label"><strong>{{name}}</strong></span><span class="spp-list__value">{{values}}</span></li>{{/series}}</ul>
+                    {{/haschart}}
+                    {{#code}}<figure class="sp-code"><pre><code>{{code}}</code></pre></figure>{{/code}}
+                </div>
+            </aside>
+            <div class="spp-block__questions">
+                {{#questions}}
+                <article class="spp-q is-reviewed">
+                    <header class="spp-q__head">
+                        <div class="spp-q__who">
+                            <div class="spp-q__tile" aria-hidden="true">{{num}}</div>
+                            <div><p class="spp-q__title">{{evidencia}}</p></div>
+                        </div>
+                        {{#banda}}<span class="spp-q__pill">{{banda}}</span>{{/banda}}
+                    </header>
+                    <div class="spp-q__body">
+                        <h4 class="spp-q__stem">{{{stem}}}</h4>
+                        <div class="spp-q__options">
+                            {{#options}}
+                            <div class="spp-opt is-review{{#iscorrect}} is-correctanswer{{/iscorrect}}">
+                                <span class="spp-opt__key" aria-hidden="true">{{letter}}</span>
+                                <span class="spp-opt__text">{{{text}}}</span>
+                                {{#iscorrect}}<span class="spp-opt__tag"><span class="spp-opt__mark"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-check"></use></svg></span>{{#str}}correctanswer, mod_saberpro{{/str}}</span>{{/iscorrect}}
+                                {{#error}}<span class="spp-opt__tag spp-opt__tag--error">{{error}}</span>{{/error}}
+                            </div>
+                            {{/options}}
+                        </div>
+                        {{#feedback}}
+                        <div class="spp-feedback">
+                            <div class="spp-feedback__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-lightbulb"></use></svg></div>
+                            <div><p class="spp-feedback__title">{{#str}}whyfeedback, mod_saberpro{{/str}}</p><div class="spp-feedback__text">{{{feedback}}}</div></div>
+                        </div>
+                        {{/feedback}}
+                    </div>
+                </article>
+                {{/questions}}
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,66 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_exam_dock
+
+    Avance del examen o la practica en el celular (alli la barra de arriba no queda fija): un dock flotante abajo con
+    el anillo del porcentaje, la pregunta en pantalla, cuantas van y el reloj. Al tocarlo se abre una hoja con todos los
+    numeros (respondidas, pendientes y "estas aqui"), para saltar a cualquiera, y el boton de terminar el modulo. Usa
+    los mismos data-region y clases que la barra de arriba, asi simulator_ui.js actualiza ambos. Solo se ve en
+    pantallas angostas (plus/css/saberpro-plus.css). Lo incluye plus_questions_list.
+
+    Example context (json):
+    {"examopen": true, "section": {"id": 3, "label": "Lectura critica"}, "answeredcount": 2, "total": 35,
+     "progresspct": 6, "hastimer": true, "timertext": "59:12", "navgroups": []}
+}}
+<div class="spp-dock" data-region="dock">
+    <details class="spp-dock__sheet">
+        <summary class="spp-dock__bar">
+            <span class="spp-pring spp-pring--sm"{{#examopen}} data-region="answered-ring"{{/examopen}} style="--p: {{progresspct}}" aria-hidden="true"><span{{#examopen}} data-region="answered-pct"{{/examopen}}>{{progresspct}}%</span></span>
+            <span class="spp-dock__text">
+                <strong>{{#str}}plus_dock_question, mod_saberpro{{/str}} <span data-region="current">1</span> <em>{{#str}}plus_dock_of, mod_saberpro, {{total}}{{/str}}</em></strong>
+                <small>{{#examopen}}<span data-region="answered">{{answeredcount}}</span> {{#str}}plus_dock_answered, mod_saberpro{{/str}}{{/examopen}}{{#practiceopen}}{{#str}}correctsofar, mod_saberpro, {{correctcount}}{{/str}}{{/practiceopen}}</small>
+            </span>
+            {{#examopen}}{{#hastimer}}<span class="spp-timer spp-timer--dock sp-timer"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-clock"></use></svg><span data-region="timer">{{timertext}}</span></span>{{/hastimer}}{{/examopen}}
+            <span class="spp-dock__toggle" aria-hidden="true"><svg class="inc-icon inc-icon--sm"><use href="#inc-i-chevron-up"></use></svg></span>
+            <span class="visually-hidden sr-only">{{#str}}plus_dock_open, mod_saberpro{{/str}}</span>
+        </summary>
+        <div class="spp-dock__panel">
+            <div class="spp-dock__head">
+                <strong>{{#examopen}}{{section.label}}{{/examopen}}{{#practiceopen}}{{#competencylabel}}{{competencylabel}}{{/competencylabel}}{{^competencylabel}}{{modelabel}}{{/competencylabel}}{{/practiceopen}}</strong>
+                <span class="spp-dock__legend">
+                    <span><i class="is-done"></i>{{#examopen}}{{#str}}plus_dock_legend_done, mod_saberpro{{/str}}{{/examopen}}{{#practiceopen}}{{#str}}statuscorrect, mod_saberpro{{/str}}{{/practiceopen}}</span>
+                    {{#practiceopen}}<span><i class="is-bad"></i>{{#str}}statusincorrect, mod_saberpro{{/str}}</span>{{/practiceopen}}
+                    <span><i class="is-here"></i>{{#str}}plus_dock_here, mod_saberpro{{/str}}</span>
+                </span>
+            </div>
+            <ul class="spp-dock__grid">
+                {{#navgroups}}{{#chips}}
+                <li><a class="spp-chip sp-chip-nav{{#isanswered}} is-answered{{/isanswered}}{{#iscorrect}} is-correct{{/iscorrect}}{{#isincorrect}} is-incorrect{{/isincorrect}}" href="#saberpro-q-{{id}}">{{number}}</a></li>
+                {{/chips}}{{/navgroups}}
+            </ul>
+            {{#examopen}}
+            <button type="button" class="inc-btn inc-btn--cta spp-dock__finish" data-action="finish-section" data-sectionid="{{section.id}}"
+                    data-confirm="{{#str}}finishsectionconfirm, mod_saberpro{{/str}}"
+                    data-confirm-pending="{{#str}}finishsectionpending, mod_saberpro{{/str}}">
+                <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-flag"></use></svg> {{#str}}finishsection, mod_saberpro{{/str}}
+            </button>
+            {{/examopen}}
+        </div>
+    </details>
+    <span class="spp-dock__progress" aria-hidden="true"><i{{#examopen}} data-region="answered-fill"{{/examopen}} style="width: {{progresspct}}%"></i></span>
+</div>

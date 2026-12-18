@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/hub_teacher
+
+    Tablero del docente en la pagina del curso y en view.php: cifras del curso, una tarjeta por competencia (promedio
+    del diagnostico y del final, dominio, estudiantes en riesgo, si el banco alcanza) y accesos al panel de
+    resultados. Los datos vienen de saberpro_user_comp (cache de 5 minutos).
+
+    Example context (json):
+    {
+        "name": "Simulacro Saber TyT", "levelbadge": "Saber TyT · Estandar", "students": 40, "diagdone": 35,
+        "finaldone": 4, "risk": 9, "hascards": true,
+        "cards": [{"label": "Lectura critica", "color": "sp-c1", "students": 35, "hasdiag": true, "diag": 52,
+            "hasfinal": false, "final": 0, "hasmastery": true, "mastery": 58, "masteryband": "progress", "risk": 6,
+            "banked": 140, "banklow": false, "needed": 70, "url": "#"}],
+        "reporturl": "#", "studentsurl": "#", "editurl": "#", "showportadahint": false, "portadaurl": "#"
+    }
+}}
+<div class="saberpro-app sp-hub sp-hub-teacher">
+    <section class="sp-hub-hero" aria-labelledby="saberpro-hubt-title">
+        <div class="sp-hub-hero-main">
+            <span class="sp-eyebrow">{{#pix}}chartcolumn, mod_saberpro{{/pix}} {{#str}}teacherhub, mod_saberpro{{/str}} · {{levelbadge}}</span>
+            <h2 class="sp-hub-title" id="saberpro-hubt-title">{{name}}</h2>
+            <p class="sp-hub-greeting">{{#str}}teacherhubintro, mod_saberpro{{/str}}</p>
+            <div class="sp-hero-actions">
+                <a class="sp-btn sp-btn-light" href="{{reporturl}}">{{#pix}}chartcolumn, mod_saberpro{{/pix}} {{#str}}openresults, mod_saberpro{{/str}}</a>
+                <a class="sp-btn sp-btn-onDark" href="{{studentsurl}}">{{#pix}}users, mod_saberpro{{/pix}} {{#str}}tab_estudiantes, mod_saberpro{{/str}}</a>
+                {{#editurl}}<a class="sp-btn sp-btn-onDark" href="{{editurl}}">{{#pix}}shield, mod_saberpro{{/pix}} {{#str}}configure, mod_saberpro{{/str}}</a>{{/editurl}}
+            </div>
+        </div>
+        <div class="sp-hub-hero-side sp-hub-kpis">
+            <div class="sp-hub-kpi"><span class="sp-hub-kpi-value">{{students}}</span><span class="sp-hub-kpi-label">{{#str}}kpiparticipants, mod_saberpro{{/str}}</span></div>
+            <div class="sp-hub-kpi"><span class="sp-hub-kpi-value">{{diagdone}}</span><span class="sp-hub-kpi-label">{{#str}}kpidiagdone, mod_saberpro{{/str}}</span></div>
+            <div class="sp-hub-kpi"><span class="sp-hub-kpi-value">{{finaldone}}</span><span class="sp-hub-kpi-label">{{#str}}kpifinaldone, mod_saberpro{{/str}}</span></div>
+            <div class="sp-hub-kpi is-risk"><span class="sp-hub-kpi-value">{{risk}}</span><span class="sp-hub-kpi-label">{{#str}}kpineedsupport, mod_saberpro{{/str}}</span></div>
+        </div>
+    </section>
+
+    {{#showportadahint}}
+    <div class="sp-notice">
+        {{#pix}}triangle, mod_saberpro{{/pix}} <span>{{#str}}portadahint, mod_saberpro{{/str}}</span>
+        <a class="sp-btn sp-btn-sm sp-btn-primary" href="{{portadaurl}}">{{#str}}useasportada, mod_saberpro{{/str}}</a>
+    </div>
+    {{/showportadahint}}
+
+    {{#hascards}}
+    <h3 class="sp-section-title">
+        <span class="sp-icon-badge" aria-hidden="true">{{#pix}}bullseye, mod_saberpro{{/pix}}</span>
+        {{#str}}bycompetency, mod_saberpro{{/str}}
+    </h3>
+    <div class="sp-compgrid">
+        {{#cards}}
+        <article class="sp-compcard {{color}}">
+            <header class="sp-compcard-head">
+                <h4 class="sp-compcard-title">{{label}}</h4>
+                <div class="sp-ring sp-band-{{masteryband}}" style="--sp-ring: {{mastery}};" role="img"
+                     aria-label="{{#str}}avgmastery, mod_saberpro{{/str}} {{#hasmastery}}{{mastery}}%{{/hasmastery}}">
+                    <span class="sp-ring-value">{{#hasmastery}}{{mastery}}<small>%</small>{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</span>
+                </div>
+            </header>
+            <dl class="sp-compcard-stats">
+                <div><dt>{{#str}}avgdiag, mod_saberpro{{/str}}</dt><dd>{{#hasdiag}}{{diag}}%{{/hasdiag}}{{^hasdiag}}&mdash;{{/hasdiag}}</dd></div>
+                <div><dt>{{#str}}avgfinal, mod_saberpro{{/str}}</dt><dd>{{#hasfinal}}{{final}}%{{/hasfinal}}{{^hasfinal}}&mdash;{{/hasfinal}}</dd></div>
+                <div><dt>{{#str}}kpineedsupport, mod_saberpro{{/str}}</dt><dd>{{risk}}</dd></div>
+            </dl>
+            {{#banklow}}<p class="sp-compcard-weak">{{#pix}}triangle, mod_saberpro{{/pix}} <span>{{#str}}banklow, mod_saberpro, {"banked": "{{banked}}", "needed": "{{needed}}"}{{/str}}</span></p>{{/banklow}}
+            <a class="sp-compcard-link" href="{{url}}">{{#str}}viewdetails, mod_saberpro{{/str}} {{#pix}}arrowright, mod_saberpro{{/pix}}</a>
+        </article>
+        {{/cards}}
+    </div>
+    {{/hascards}}
+</div>

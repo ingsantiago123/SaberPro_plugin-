@@ -1,0 +1,78 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/question_block
+
+    Un bloque del examen: el estimulo UNA sola vez (texto, tabla, grafico...)
+    y las tarjetas de las preguntas que lo comparten, sin repetirlo. Es la
+    estructura de los cuadernillos reales del ICFES ("responde las preguntas
+    3 a 6 de acuerdo con el siguiente texto"). En escritorio el estimulo queda
+    fijo al hacer scroll junto a las preguntas (dos columnas); en movil se
+    apila arriba. Un bloque autocontenido no lleva estimulo: solo la tarjeta.
+
+    simulator_ui.js depende de: .sp-block con data-blockid y data-firstitem
+    (plan B de los graficos: si el estimulo no dibuja se omite el bloque).
+
+    Context variables (ver blockContext() en simulator_ui.js):
+    * id, orden, first, last, isgroup, hasstimulus
+    * kindtext / kindtable / kindchart / kindother - que tipo de material es (rotulo del encabezado)
+    * estimulo - ver mod_saberpro/stimulus
+    * items - preguntas del bloque, cada una con mod_saberpro/question_card
+
+    Example context (json):
+    {
+        "id": 3, "orden": 2, "first": 3, "last": 4, "isgroup": true, "hasstimulus": true, "kind": "text",
+        "kindtext": true, "firstitemid": 11,
+        "estimulo": {"contenido": "<p>Texto</p>", "istext": true},
+        "items": []
+    }
+}}
+<section class="sp-block{{#hasstimulus}} has-stimulus{{/hasstimulus}}{{#isgroup}} is-group{{/isgroup}} kind-{{kind}} sp-fadein"
+         id="saberpro-b-{{orden}}" data-blockid="{{id}}" data-firstitem="{{firstitemid}}"{{#hasstimulus}} aria-labelledby="saberpro-b-{{orden}}-title"{{/hasstimulus}}>
+    {{#hasstimulus}}
+    <header class="sp-block-head">
+        <span class="sp-block-headicon" aria-hidden="true">{{#kindtext}}{{#pix}}book, mod_saberpro{{/pix}}{{/kindtext}}{{#kindtable}}{{#pix}}table, mod_saberpro{{/pix}}{{/kindtable}}{{#kindchart}}{{#pix}}chartcolumn, mod_saberpro{{/pix}}{{/kindchart}}{{#kindother}}{{#pix}}layers, mod_saberpro{{/pix}}{{/kindother}}</span>
+        <h3 class="sp-block-title" id="saberpro-b-{{orden}}-title">
+            {{#isgroup}}
+            {{#kindtext}}{{#str}}blockgroup_text, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindtext}}
+            {{#kindtable}}{{#str}}blockgroup_table, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindtable}}
+            {{#kindchart}}{{#str}}blockgroup_chart, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindchart}}
+            {{#kindother}}{{#str}}blockgroup_other, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}{{/kindother}}
+            {{/isgroup}}
+            {{^isgroup}}
+            {{#kindtext}}{{#str}}readfirst, mod_saberpro{{/str}}{{/kindtext}}
+            {{#kindtable}}{{#str}}readtable, mod_saberpro{{/str}}{{/kindtable}}
+            {{#kindchart}}{{#str}}readchart, mod_saberpro{{/str}}{{/kindchart}}
+            {{#kindother}}{{#str}}readother, mod_saberpro{{/str}}{{/kindother}}
+            {{/isgroup}}
+        </h3>
+    </header>
+    {{/hasstimulus}}
+
+    <div class="sp-block-body">
+        {{#hasstimulus}}
+        <aside class="sp-block-stimulus sp-stimulus" aria-label="{{#str}}stimulusregion, mod_saberpro{{/str}}">
+            {{#estimulo}}{{> mod_saberpro/stimulus }}{{/estimulo}}
+        </aside>
+        {{/hasstimulus}}
+        <div class="sp-block-questions">
+            {{#items}}
+            {{> mod_saberpro/question_card }}
+            {{/items}}
+        </div>
+    </div>
+</section>

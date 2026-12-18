@@ -1,0 +1,115 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/stimulus
+
+    El estimulo de un bloque (se pinta UNA vez, el bloque lo comparten todas
+    sus preguntas), segun la familia de su recurso: texto, tabla, grafico
+    (canvas que dibuja Chart.js), linea de tiempo, fragmento de codigo o
+    diagrama de Venn (SVG). Los textos llegan ya escapados y con las formulas
+    marcadas para MathJax (ver text_formatter), por eso se pintan con triple
+    llave; el codigo NO pasa por formato y se escapa aqui dentro de pre/code.
+
+    Context variables (ver blockContext() en simulator_ui.js):
+    * titulo, contenido - HTML
+    * istext / istable / ischart / istimeline / iscode / isvenn - familia
+    * tabla{columnas[], filas[{celdas[]}]}, eventos[{fecha, descripcion}], codigo{lenguaje, codigo}
+    * chartid, chartheight, chartaria - canvas del grafico
+    * charttable{corner, columns[], rows[{label, cells[]}]} - los mismos datos del grafico o del Venn como
+      tabla (relevo del contraste: los colores claros de la paleta no alcanzan 3:1 sobre blanco)
+    * vennsvg{width, height, circles[], names[{x, lines[{x, y, text}]}], labels[]} - geometria del diagrama de Venn
+      (un nombre largo de conjunto va en dos lineas)
+
+    Example context (json):
+    {
+        "titulo": "", "contenido": "<p>Texto del estimulo.</p>", "istext": true,
+        "istable": false, "ischart": false, "istimeline": false, "iscode": false, "isvenn": false
+    }
+}}
+<div class="sp-stimulus-inner">
+    {{#titulo}}<h4 class="sp-stimulus-title">{{{titulo}}}</h4>{{/titulo}}
+
+    {{#istext}}
+    <div class="sp-stimulus-text">{{{contenido}}}</div>
+    {{/istext}}
+    {{^istext}}
+    {{#contenido}}<div class="sp-stimulus-intro">{{{contenido}}}</div>{{/contenido}}
+    {{/istext}}
+
+    {{#istable}}
+    <div class="sp-data-table">
+        <table>
+            <thead>
+                <tr>{{#tabla.columnas}}<th scope="col">{{{.}}}</th>{{/tabla.columnas}}</tr>
+            </thead>
+            <tbody>
+                {{#tabla.filas}}
+                <tr>{{#celdas}}<td>{{{.}}}</td>{{/celdas}}</tr>
+                {{/tabla.filas}}
+            </tbody>
+        </table>
+    </div>
+    <p class="sp-scrollhint" aria-hidden="true">{{#pix}}arrowsleftright, mod_saberpro{{/pix}} {{#str}}scrollhinttable, mod_saberpro{{/str}}</p>
+    {{/istable}}
+
+    {{#ischart}}
+    <figure class="sp-chartfig">
+        <div class="sp-chart-wrap" style="height: {{chartheight}}px;">
+            <canvas id="{{chartid}}" role="img" aria-label="{{chartaria}}"></canvas>
+        </div>
+        {{> mod_saberpro/stimulus_datatable }}
+    </figure>
+    {{/ischart}}
+
+    {{#istimeline}}
+    <ol class="sp-timeline">
+        {{#eventos}}
+        <li>
+            <span class="sp-timeline-date">{{{fecha}}}</span>
+            <span class="sp-timeline-text">{{{descripcion}}}</span>
+        </li>
+        {{/eventos}}
+    </ol>
+    {{/istimeline}}
+
+    {{#iscode}}
+    <figure class="sp-code">
+        {{#codigo.lenguaje}}<figcaption>{{#str}}codelanguage, mod_saberpro, {{codigo.lenguaje}}{{/str}}</figcaption>{{/codigo.lenguaje}}
+        <pre><code>{{codigo.codigo}}</code></pre>
+        <p class="sp-scrollhint" aria-hidden="true">{{#pix}}arrowsleftright, mod_saberpro{{/pix}} {{#str}}scrollhintcode, mod_saberpro{{/str}}</p>
+    </figure>
+    {{/iscode}}
+
+    {{#isvenn}}
+    <figure class="sp-venn">
+        {{#vennsvg}}
+        <svg viewBox="0 0 {{width}} {{height}}" role="img" aria-label="{{chartaria}}" focusable="false">
+            {{#circles}}
+            <circle cx="{{cx}}" cy="{{cy}}" r="{{r}}" fill="{{color}}" fill-opacity=".26" stroke="{{color}}" stroke-width="2"></circle>
+            {{/circles}}
+            {{#names}}
+            <text x="{{x}}" text-anchor="middle" class="sp-venn-name">{{#lines}}<tspan x="{{x}}" y="{{y}}">{{text}}</tspan>{{/lines}}</text>
+            {{/names}}
+            {{#labels}}
+            <text x="{{x}}" y="{{y}}" text-anchor="middle" dominant-baseline="middle" class="sp-venn-value">{{text}}</text>
+            {{/labels}}
+        </svg>
+        {{/vennsvg}}
+        {{> mod_saberpro/stimulus_datatable }}
+    </figure>
+    {{/isvenn}}
+</div>

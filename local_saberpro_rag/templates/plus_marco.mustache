@@ -1,0 +1,108 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_marco
+
+    Marco de referencia con el diseno INCConnection Plus: filtro por competencia y, por cada una, sus afirmaciones
+    con las evidencias numeradas. Mismo contexto y ganchos (data-spr-filter-root, data-spr-item) que marco.mustache.
+
+    Example context (json):
+    {"header": {"title": "Marco", "sectionicon": "network"}, "hasafirmaciones": false, "newurl": "#"}
+}}
+<div class="sprag-plus spp-admin inc-space-y-8 inc-pb-12">
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    {{#helppanel}}{{> local_saberpro_rag/plus_help_panel}}{{/helppanel}}
+
+    {{^hasafirmaciones}}
+    <div class="spp-message spp-message--card">
+        <div class="inc-icon-tile inc-icon-tile--xl inc-icon-tile--soft"><svg class="inc-icon inc-icon--2xl" aria-hidden="true"><use href="#inc-i-network"></use></svg></div>
+        <h3 class="spp-message__title">{{#str}}noafirmacionesyet_title, local_saberpro_rag{{/str}}</h3>
+        <p class="spp-message__text">{{#str}}noafirmacionesyet, local_saberpro_rag{{/str}}</p>
+        <a class="inc-btn inc-btn--cta" href="{{newurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-plus"></use></svg> {{#str}}newafirmacion, local_saberpro_rag{{/str}}</a>
+    </div>
+    {{/hasafirmaciones}}
+
+    {{#hasafirmaciones}}
+    <div class="inc-space-y-8" data-spr-filter-root>
+        <div class="inc-chip-row" role="group" aria-label="{{#str}}filterbycompetency, local_saberpro_rag{{/str}}">
+            {{#filters}}
+            <button type="button" class="inc-chip{{#active}} is-active{{/active}}" data-spr-filter="competency" data-value="{{value}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}} <span class="spp-count">{{count}}</span></button>
+            {{/filters}}
+        </div>
+
+        {{#sections}}
+        <section class="spp-marco" id="comp-{{tag}}" data-spr-item data-filter-competency="{{tag}}" aria-labelledby="spr-marco-{{tag}}">
+            <div class="spp-section-head">
+                <div>
+                    <h2 class="inc-section-title spp-section-title" id="spr-marco-{{tag}}"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-target"></use></svg> {{label}}</h2>
+                    <p class="spp-section-sub"><code class="spp-code">{{tag}}</code> {{summary}}</p>
+                </div>
+                <a class="inc-btn inc-btn--glass spp-btn-sm" href="{{addafirmacionurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-plus"></use></svg> {{#str}}addafirmacion, local_saberpro_rag{{/str}}</a>
+            </div>
+
+            <div class="spp-afirmgrid">
+                {{#afirmaciones}}
+                <article class="inc-card inc-card--sm spp-afirmcard" aria-labelledby="spr-afirm-{{id}}">
+                    <header class="spp-afirmcard__head">
+                        <span class="spp-afirmcard__num" aria-hidden="true">{{orden}}</span>
+                        <div class="spp-compcard__titles">
+                            <h3 class="spp-compcard__title" id="spr-afirm-{{id}}">{{title}}</h3>
+                            <p class="spp-afirmcard__desc">{{descripcion}}</p>
+                            {{#haspeso}}<p class="spp-meta">{{pesolabel}}</p>{{/haspeso}}
+                        </div>
+                        <div class="spp-iconbtns">
+                            <a class="inc-icon-btn spp-iconbtn" href="{{editurl}}" title="{{#str}}editafirmacion, local_saberpro_rag{{/str}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-pencil"></use></svg><span class="sr-only">{{#str}}editafirmacion, local_saberpro_rag{{/str}}</span></a>
+                            <a class="inc-icon-btn spp-iconbtn is-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                               data-confirmation="modal" data-confirmation-type="delete"
+                               data-confirmation-title-str='["deleteafirmacion", "local_saberpro_rag"]'
+                               data-confirmation-content="{{deleteconfirm}}"
+                               data-confirmation-yes-button-str='["delete", "core"]'><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trash-2"></use></svg><span class="sr-only">{{#str}}delete{{/str}}</span></a>
+                        </div>
+                    </header>
+
+                    <div class="spp-evids">
+                        <p class="spp-evids__heading"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-crosshair"></use></svg> {{evidenciascount}}</p>
+                        {{#hasevidencias}}
+                        <ol class="spp-evids__list">
+                            {{#evidencias}}
+                            <li class="spp-evid">
+                                <span class="spp-evid__num" aria-hidden="true">{{num}}</span>
+                                <div class="spp-evid__body"><span class="spp-evid__text">{{text}}</span>{{#descripcion}}<span class="spp-evid__desc">{{descripcion}}</span>{{/descripcion}}</div>
+                                <div class="spp-iconbtns spp-iconbtns--soft">
+                                    <a class="inc-icon-btn spp-iconbtn" href="{{editurl}}" title="{{#str}}editevidencia, local_saberpro_rag{{/str}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-pencil"></use></svg><span class="sr-only">{{#str}}editevidencia, local_saberpro_rag{{/str}}</span></a>
+                                    <a class="inc-icon-btn spp-iconbtn is-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                                       data-confirmation="modal" data-confirmation-type="delete"
+                                       data-confirmation-title-str='["deleteevidencia", "local_saberpro_rag"]'
+                                       data-confirmation-content="{{deleteconfirm}}"
+                                       data-confirmation-yes-button-str='["delete", "core"]'><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-trash-2"></use></svg><span class="sr-only">{{#str}}delete{{/str}}</span></a>
+                                </div>
+                            </li>
+                            {{/evidencias}}
+                        </ol>
+                        {{/hasevidencias}}
+                        {{^hasevidencias}}<p class="spp-evids__empty"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg> {{#str}}noevidenciasforafirmacion, local_saberpro_rag{{/str}}</p>{{/hasevidencias}}
+                        <a class="spp-link spp-addlink" href="{{addevidenciaurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-plus"></use></svg> {{#str}}addevidencia, local_saberpro_rag{{/str}}</a>
+                    </div>
+                </article>
+                {{/afirmaciones}}
+            </div>
+        </section>
+        {{/sections}}
+    </div>
+    {{/hasafirmaciones}}
+</div>

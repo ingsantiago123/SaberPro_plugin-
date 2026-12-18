@@ -1,0 +1,134 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/distractors
+
+    Taxonomia de distractores (manage_distractor_tipos.php) como matriz
+    tipo x competencia: de un vistazo se ve en que competencias aplica cada
+    tipo y cuantos tipos activos tiene cada competencia (pie de la tabla).
+    El estado se cambia con un interruptor.
+
+    Example context (json):
+    {
+        "header": {"eyebrow": "Paso 2 de 4", "title": "Distractores", "hastabs": false},
+        "helppanel": {"summary": "Que es", "open": false, "items": [], "seealso": ""},
+        "hastipos": true, "newurl": "#",
+        "statusfilters": [{"value": "", "label": "Todos", "count": 13, "active": true}],
+        "columns": [{"tag": "lectura-critica", "label": "Lectura critica", "count": 9, "zero": false}],
+        "rows": [{"id": 1, "nombre": "Sobregeneralizacion", "codigo": "sobregeneralizacion", "descripcion": "Texto",
+            "active": true, "status": "active", "searchtext": "sobregeneralizacion",
+            "cells": [{"applies": true, "label": "Aplica en Lectura critica"}], "nocompetencies": false,
+            "editurl": "#", "toggleurl": "#", "togglelabel": "Desactivar", "deleteurl": "#", "deleteconfirm": "Seguro?"}]
+    }
+}}
+<div class="sprag-app">
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    {{#helppanel}}{{> local_saberpro_rag/help_panel}}{{/helppanel}}
+
+    {{^hastipos}}
+    <div class="spr-card spr-empty">
+        <span class="spr-icon-badge spr-icon-badge-lg" aria-hidden="true">{{#pix}}distractor, local_saberpro_rag{{/pix}}</span>
+        <p class="spr-empty-title">{{#str}}nodistractorsyet, local_saberpro_rag{{/str}}</p>
+        <p class="spr-empty-text">{{#str}}nodistractorsyet_help, local_saberpro_rag{{/str}}</p>
+        <a class="spr-btn spr-btn-primary" href="{{newurl}}">{{#pix}}add, local_saberpro_rag{{/pix}} {{#str}}newdistractortipo, local_saberpro_rag{{/str}}</a>
+    </div>
+    {{/hastipos}}
+
+    {{#hastipos}}
+    <div class="spr-card spr-card-flush" data-spr-filter-root>
+        <div class="spr-toolbar">
+            <div class="spr-segmented" role="group" aria-label="{{#str}}filterbystatus, local_saberpro_rag{{/str}}">
+                {{#statusfilters}}
+                <button type="button" class="spr-seg{{#active}} is-active{{/active}}" data-spr-filter="status" data-value="{{value}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">
+                    {{label}} <span class="spr-seg-count">{{count}}</span>
+                </button>
+                {{/statusfilters}}
+            </div>
+            <div class="spr-toolbar-right">
+                <label class="spr-search">
+                    <span class="spr-sr-only">{{#str}}searchdistractors, local_saberpro_rag{{/str}}</span>
+                    {{#pix}}search, local_saberpro_rag{{/pix}}
+                    <input type="search" class="spr-input" data-spr-search placeholder="{{#str}}searchdistractors, local_saberpro_rag{{/str}}">
+                </label>
+            </div>
+        </div>
+
+        <div class="spr-table-scroll">
+            <table class="spr-table spr-matrix">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}distractortype, local_saberpro_rag{{/str}}</th>
+                        {{#columns}}<th scope="col" class="spr-matrix-col">{{label}}</th>{{/columns}}
+                        <th scope="col">{{#str}}status, local_saberpro_rag{{/str}}</th>
+                        <th scope="col"><span class="spr-sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#rows}}
+                    <tr class="{{^active}}is-inactive{{/active}}" data-spr-item data-search="{{searchtext}}" data-filter-status="{{status}}">
+                        <td class="spr-matrix-type">
+                            <span class="spr-matrix-name">{{nombre}}</span>
+                            <code class="spr-code">{{codigo}}</code>
+                            <span class="spr-matrix-desc">{{descripcion}}</span>
+                            {{#nocompetencies}}<span class="spr-inline-warn">{{#pix}}warning, local_saberpro_rag{{/pix}} {{#str}}noapplicablecompetencies, local_saberpro_rag{{/str}}</span>{{/nocompetencies}}
+                        </td>
+                        {{#cells}}
+                        <td class="spr-matrix-cell">
+                            {{#applies}}<span class="spr-matrix-yes" title="{{label}}">{{#pix}}check, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{label}}</span></span>{{/applies}}
+                            {{^applies}}<span class="spr-matrix-no" title="{{label}}" aria-hidden="true"></span><span class="spr-sr-only">{{label}}</span>{{/applies}}
+                        </td>
+                        {{/cells}}
+                        <td>
+                            <a class="spr-switch{{#active}} is-on{{/active}}" href="{{toggleurl}}" role="switch" aria-checked="{{#active}}true{{/active}}{{^active}}false{{/active}}" title="{{togglelabel}}">
+                                <span class="spr-switch-track" aria-hidden="true"><span class="spr-switch-thumb"></span></span>
+                                <span class="spr-switch-label">{{#active}}{{#str}}active, local_saberpro_rag{{/str}}{{/active}}{{^active}}{{#str}}inactive, local_saberpro_rag{{/str}}{{/active}}</span>
+                            </a>
+                        </td>
+                        <td class="spr-actions-cell">
+                            <div class="spr-iconbtns">
+                                <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-ghost" href="{{editurl}}" title="{{#str}}edit{{/str}}">{{#pix}}edit, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}edit{{/str}} {{nombre}}</span></a>
+                                <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                                   data-confirmation="modal" data-confirmation-type="delete"
+                                   data-confirmation-title-str='["deletedistractor", "local_saberpro_rag"]'
+                                   data-confirmation-content="{{deleteconfirm}}"
+                                   data-confirmation-yes-button-str='["delete", "core"]'>{{#pix}}delete, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}delete{{/str}} {{nombre}}</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">{{#str}}activetypesbycompetency, local_saberpro_rag{{/str}}</th>
+                        {{#columns}}
+                        <td class="spr-matrix-cell">
+                            {{#zero}}<span class="spr-pill spr-pill-bad">{{count}}</span>{{/zero}}
+                            {{^zero}}<span class="spr-pill spr-pill-ok">{{count}}</span>{{/zero}}
+                        </td>
+                        {{/columns}}
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="spr-empty spr-empty-inline" data-spr-empty hidden>
+            <p class="spr-empty-text">{{#str}}nofilterresults, local_saberpro_rag{{/str}}</p>
+        </div>
+    </div>
+    {{/hastipos}}
+</div>

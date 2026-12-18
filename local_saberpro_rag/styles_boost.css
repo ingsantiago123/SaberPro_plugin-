@@ -1,0 +1,1563 @@
+/**
+ * Modo preview del panel: interfaz minima con la MISMA estructura (ajuste "Modo preview", ver
+ * classes/local/preview.php).
+ *
+ * Con el ajuste encendido las pantallas salen con la raiz .sprag-lite en lugar de .sprag-app: el CSS completo del
+ * panel (styles.css, que no se toca) deja de aplicarse y este archivo pone una interfaz basica con las mismas
+ * rejillas, columnas y orden. Los colores, bordes y botones son los de Snap/Bootstrap tal como los pinta el tema
+ * (boton principal azul marino, alertas planas, insignias cuadradas, tarjetas con borde gris), sin degradados,
+ * sombras, animaciones ni identidad propia.
+ *
+ * Moodle junta los styles_<tema>.css de los plugins en el CSS del tema (el de Boost vale para Snap y los demas
+ * temas hijos). Todo esta acotado a .sprag-lite: con el ajuste apagado ningun elemento lleva esa clase y nada de
+ * esto se aplica.
+ */
+
+.sprag-lite {
+    --spl-line: #dee2e6;
+    --spl-muted: #6c757d;
+    margin-bottom: 2rem;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.sprag-lite p {
+    margin: 0;
+    font-size: inherit;
+}
+
+.sprag-lite .icon {
+    margin-right: 0;
+    width: auto;
+    height: auto;
+    font-size: inherit;
+    vertical-align: -.1em;
+}
+
+/* Texto solo para lectores de pantalla. */
+.sprag-lite .spr-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Encabezado (titulo, acciones y pestanas) ---------- */
+
+.sprag-lite .spr-shell {
+    margin-bottom: 1.25rem;
+}
+
+.sprag-lite .spr-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-bottom: .75rem;
+}
+
+.sprag-lite .spr-hero-main {
+    flex: 1 1 360px;
+    min-width: 0;
+}
+
+.sprag-lite .spr-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .75rem;
+    text-transform: uppercase;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-hero-title {
+    margin: .25rem 0 0;
+    font-size: 1.75rem;
+}
+
+.sprag-lite .spr-hero-compact .spr-hero-title {
+    font-size: 1.5rem;
+}
+
+.sprag-lite .spr-hero-text {
+    max-width: 62ch;
+    margin: .25rem 0 0;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.sprag-lite .spr-tabs-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--spl-line);
+}
+
+.sprag-lite .spr-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: -1px;
+    padding: .5rem 1rem;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.sprag-lite .spr-tab:hover {
+    border-color: #e9ecef #e9ecef var(--spl-line);
+}
+
+.sprag-lite .spr-tab.is-active {
+    border-color: var(--spl-line) var(--spl-line) #fff;
+    background: #fff;
+    font-weight: 700;
+}
+
+.sprag-lite .spr-tab-alert {
+    flex: 0 0 auto;
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: #dc3545;
+}
+
+/* Snap pinta todo enlace con !important (azul marino y cian al pasar el mouse): en las pestanas y en los botones
+   el texto conserva su color para que se lea sobre su fondo. */
+.theme-snap .sprag-lite a.spr-tab,
+.theme-snap .sprag-lite a.spr-tab:hover {
+    color: #040c38 !important;
+}
+
+/* ---------- Botones y enlaces ---------- */
+
+.sprag-lite .spr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .375rem .75rem;
+    border: 1px solid #040c38;
+    border-radius: .28rem;
+    background: #fff;
+    color: #040c38;
+    font-size: .9rem;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.sprag-lite .spr-btn:hover {
+    background: #e9ecef;
+    text-decoration: none;
+}
+
+.sprag-lite .spr-btn-primary,
+.sprag-lite .spr-btn-light {
+    background: #040c38;
+    color: #fff;
+}
+
+.sprag-lite .spr-btn-primary:hover,
+.sprag-lite .spr-btn-light:hover {
+    border-color: #010412;
+    background: #010412;
+}
+
+.sprag-lite .spr-btn-danger {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.sprag-lite .spr-btn-danger:hover {
+    background: #faf3f5;
+}
+
+.sprag-lite .spr-btn-sm {
+    padding: .25rem .5rem;
+    font-size: .8rem;
+}
+
+.sprag-lite .spr-btn-xs {
+    padding: .1rem .4rem;
+    font-size: .75rem;
+}
+
+.sprag-lite .spr-btn-block {
+    display: flex;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.sprag-lite .spr-btn-row,
+.sprag-lite .spr-iconbtns {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+
+.theme-snap .sprag-lite a.spr-btn-primary,
+.theme-snap .sprag-lite a.spr-btn-primary:hover,
+.theme-snap .sprag-lite a.spr-btn-light,
+.theme-snap .sprag-lite a.spr-btn-light:hover {
+    color: #fff !important;
+}
+
+.theme-snap .sprag-lite a.spr-btn-ghost,
+.theme-snap .sprag-lite a.spr-btn-ghost:hover,
+.theme-snap .sprag-lite a.spr-btn-onDark,
+.theme-snap .sprag-lite a.spr-btn-onDark:hover {
+    color: #040c38 !important;
+}
+
+.theme-snap .sprag-lite a.spr-btn-danger,
+.theme-snap .sprag-lite a.spr-btn-danger:hover {
+    color: #dc3545 !important;
+}
+
+.sprag-lite .spr-link,
+.sprag-lite .spr-addlink,
+.sprag-lite .spr-check-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    text-decoration: underline;
+}
+
+/* ---------- Superficies y columnas ---------- */
+
+.sprag-lite .spr-card {
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border: 1px solid rgba(0, 0, 0, .125);
+    background: #fff;
+}
+
+.sprag-lite .spr-card-flush {
+    padding: 0;
+    overflow: hidden;
+}
+
+.sprag-lite .spr-card-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .75rem;
+    font-size: 1.1rem;
+}
+
+.sprag-lite .spr-card-subtitle {
+    margin: -.25rem 0 .75rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-section-head {
+    margin-bottom: .75rem;
+}
+
+.sprag-lite .spr-section-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.sprag-lite .spr-section-sub {
+    margin: .25rem 0 0;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.sprag-lite .spr-layout-form {
+    grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+/* ---------- Insignias, etiquetas y avisos (los colores de Snap) ---------- */
+
+.sprag-lite .spr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .25em .5em;
+    background: #6c757d;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.sprag-lite .spr-pill-ok {
+    background: #28a745;
+}
+
+.sprag-lite .spr-pill-bad {
+    background: #dc3545;
+}
+
+.sprag-lite .spr-pill-warn {
+    background: #ffc107;
+    color: #212529;
+}
+
+.sprag-lite .spr-pill-info {
+    background: #17a2b8;
+}
+
+.sprag-lite .spr-chip {
+    display: inline-block;
+    padding: .1rem .5rem;
+    border: 1px solid var(--spl-line);
+    background: #f8f9fa;
+    color: #212529;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.sprag-lite .spr-code {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.sprag-lite .spr-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-attention,
+.sprag-lite .spr-banner,
+.sprag-lite .spr-inline-note,
+.sprag-lite .spr-warnlist {
+    background: #e6eef2;
+    color: #02567e;
+}
+
+.sprag-lite .spr-attention {
+    margin-bottom: 1rem;
+    padding: .75rem 1.25rem;
+    border-left: 4px solid #990f3d;
+    background: #faf3f5;
+    color: #990f3d;
+}
+
+.sprag-lite .spr-attention-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .5rem;
+    font-size: 1.1rem;
+}
+
+.sprag-lite .spr-attention-list,
+.sprag-lite .spr-warnlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sprag-lite .spr-attention-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .4rem 0;
+    border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.sprag-lite .spr-attention-item:first-child {
+    border-top: 0;
+}
+
+.sprag-lite .spr-attention-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 1.5rem;
+    justify-content: center;
+}
+
+.sprag-lite .spr-attention-text {
+    flex: 1 1 auto;
+}
+
+.sprag-lite .spr-banner {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1rem;
+    padding: .75rem 1.25rem;
+}
+
+.sprag-lite .spr-banner-ok {
+    background: #f5f7f4;
+    color: #3d5c1f;
+}
+
+.sprag-lite .spr-banner-title {
+    font-weight: 700;
+}
+
+.sprag-lite .spr-inline-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    padding: .6rem 1rem;
+}
+
+.sprag-lite .spr-inline-note > span {
+    flex: 1 1 auto;
+}
+
+.sprag-lite .spr-inline-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+    color: #dc3545;
+}
+
+.sprag-lite .spr-warnlist {
+    margin-bottom: 1rem;
+    padding: .5rem .75rem;
+    background: #fbf7f2;
+    color: #b55600;
+}
+
+.sprag-lite .spr-warnlist li {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+}
+
+/* ---------- Cifras, tarjetas por competencia y listas ---------- */
+
+.sprag-lite .spr-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.sprag-lite .spr-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    padding: .75rem 1rem;
+    border: 1px solid rgba(0, 0, 0, .125);
+    background: #fff;
+    text-decoration: none;
+}
+
+.theme-snap .sprag-lite a.spr-kpi,
+.theme-snap .sprag-lite a.spr-kpi:hover {
+    color: #565656 !important;
+}
+
+.sprag-lite .spr-kpi-label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-kpi-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.sprag-lite .spr-kpi-sub {
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-kpi-good .spr-kpi-value {
+    color: #3d5c1f;
+}
+
+.sprag-lite .spr-kpi-bad .spr-kpi-value {
+    color: #990f3d;
+}
+
+.sprag-lite .spr-comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.sprag-lite .spr-comp {
+    margin: 0;
+    border-top: 3px solid #dc3545;
+}
+
+.sprag-lite .spr-comp.is-ready {
+    border-top-color: #28a745;
+}
+
+.sprag-lite .spr-comp-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .25rem;
+}
+
+.sprag-lite .spr-comp-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.sprag-lite .spr-recent {
+    margin-top: 1.25rem;
+}
+
+.sprag-lite .spr-card-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--spl-line);
+}
+
+.sprag-lite .spr-card-bar .spr-card-title {
+    margin: 0;
+}
+
+.sprag-lite .spr-progress {
+    height: .5rem;
+    margin-top: .75rem;
+    overflow: hidden;
+    background: #e9ecef;
+}
+
+.sprag-lite .spr-progress-fill {
+    display: block;
+    height: 100%;
+    background: #040c38;
+}
+
+.sprag-lite .spr-comp.is-ready .spr-progress-fill {
+    background: #28a745;
+}
+
+.sprag-lite .spr-progress-label {
+    margin: .25rem 0 0;
+    font-size: .75rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-checks,
+.sprag-lite .spr-rows,
+.sprag-lite .spr-flow,
+.sprag-lite .spr-evid-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sprag-lite .spr-checks {
+    margin-top: .75rem;
+}
+
+.sprag-lite .spr-check {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .5rem 0;
+    border-top: 1px solid var(--spl-line);
+}
+
+.sprag-lite .spr-check-icon {
+    flex: 0 0 auto;
+    width: 1.5rem;
+    text-align: center;
+}
+
+.sprag-lite .spr-check.is-ok .spr-check-icon {
+    color: #28a745;
+}
+
+.sprag-lite .spr-check.is-bad .spr-check-icon,
+.sprag-lite .spr-check.is-bad .spr-check-detail {
+    color: #dc3545;
+}
+
+.sprag-lite .spr-check.is-warn .spr-check-icon {
+    color: #e0a800;
+}
+
+.sprag-lite .spr-check-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sprag-lite .spr-check-title {
+    font-weight: 700;
+}
+
+.sprag-lite .spr-check-detail {
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-check-action {
+    align-self: flex-start;
+    font-size: .8rem;
+}
+
+.sprag-lite .spr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .5rem 0;
+    border-top: 1px solid var(--spl-line);
+}
+
+.sprag-lite .spr-row:first-child {
+    border-top: 0;
+}
+
+.sprag-lite .spr-rows-padded {
+    padding: .25rem 1rem .5rem;
+}
+
+.sprag-lite .spr-row-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sprag-lite .spr-row .spr-doc-icon + .spr-row-body {
+    flex: 1 1 auto;
+}
+
+.sprag-lite .spr-row-title {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sprag-lite .spr-row-sub,
+.sprag-lite .spr-doc-meta,
+.sprag-lite .spr-cell-sub {
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-flow-step {
+    display: flex;
+    gap: .7rem;
+    padding: .4rem 0;
+}
+
+.sprag-lite .spr-flow-num {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--spl-muted);
+    border-radius: 50%;
+    font-size: .8rem;
+}
+
+.sprag-lite .spr-flow-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sprag-lite .spr-flow-title {
+    font-weight: 700;
+}
+
+.sprag-lite .spr-flow-text {
+    font-size: .85rem;
+    color: var(--spl-muted);
+}
+
+/* ---------- Filtros, busqueda y campos ---------- */
+
+.sprag-lite .spr-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--spl-line);
+}
+
+.sprag-lite .spr-toolbar-right {
+    display: flex;
+    flex: 1 1 320px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+}
+
+.sprag-lite .spr-segmented,
+.sprag-lite .spr-chipbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.sprag-lite .spr-chipbar {
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.sprag-lite .spr-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .6rem;
+    border: 1px solid #040c38;
+    border-radius: .28rem;
+    background: #fff;
+    color: #040c38;
+    font-size: .85rem;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.sprag-lite .spr-seg.is-active {
+    background: #040c38;
+    color: #fff;
+}
+
+.sprag-lite .spr-seg-count {
+    opacity: .8;
+}
+
+.sprag-lite .spr-input {
+    padding: .375rem .75rem;
+    border: 1px solid #ced4da;
+    background: #fff;
+    color: #495057;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.sprag-lite .spr-search {
+    position: relative;
+    display: flex;
+    flex: 1 1 220px;
+    align-items: center;
+    max-width: 320px;
+}
+
+.sprag-lite .spr-search .icon {
+    position: absolute;
+    left: .7rem;
+    pointer-events: none;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-search .spr-input {
+    width: 100%;
+    padding-left: 2.1rem;
+}
+
+/* ---------- Tablas ---------- */
+
+.sprag-lite .spr-table-scroll {
+    position: relative;
+    overflow-x: auto;
+}
+
+.sprag-lite .spr-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.sprag-lite .spr-table th,
+.sprag-lite .spr-table td {
+    padding: .5rem .75rem;
+    border-top: 1px solid var(--spl-line);
+    vertical-align: middle;
+}
+
+.sprag-lite .spr-table th {
+    border-bottom: 2px solid var(--spl-line);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.sprag-lite .spr-table .spr-num {
+    text-align: right;
+}
+
+.sprag-lite .spr-actions-cell {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.sprag-lite .spr-actions-cell .spr-iconbtns {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+}
+
+.sprag-lite .spr-cell-sub {
+    display: block;
+}
+
+.sprag-lite .spr-cell-detail {
+    max-width: 38ch;
+}
+
+.sprag-lite .spr-doc {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-width: 220px;
+}
+
+.sprag-lite .spr-doc-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    width: 2rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-doc-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sprag-lite .spr-doc-name,
+.sprag-lite .spr-matrix-name {
+    font-weight: 700;
+}
+
+.sprag-lite .spr-matrix .spr-matrix-col,
+.sprag-lite .spr-matrix .spr-matrix-cell {
+    width: 1%;
+    text-align: center;
+}
+
+.sprag-lite .spr-matrix .spr-matrix-col {
+    min-width: 7rem;
+    white-space: normal;
+}
+
+.sprag-lite .spr-matrix-type {
+    min-width: 280px;
+}
+
+.sprag-lite .spr-matrix-name {
+    display: block;
+}
+
+.sprag-lite .spr-matrix-desc {
+    display: -webkit-box;
+    max-width: 60ch;
+    overflow: hidden;
+    font-size: .8rem;
+    color: var(--spl-muted);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.sprag-lite .spr-matrix-yes {
+    color: #28a745;
+}
+
+.sprag-lite .spr-matrix-no {
+    display: inline-block;
+    width: .4rem;
+    height: .4rem;
+    border-radius: 50%;
+    background: #ced4da;
+}
+
+.sprag-lite tr.is-inactive {
+    opacity: .6;
+}
+
+.sprag-lite .spr-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .1rem .5rem;
+    border: 1px solid #6c757d;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sprag-lite .spr-switch.is-on {
+    border-color: #3d5c1f;
+    background: #f5f7f4;
+}
+
+.sprag-lite .spr-switch-track {
+    display: none;
+}
+
+.theme-snap .sprag-lite a.spr-switch,
+.theme-snap .sprag-lite a.spr-switch:hover {
+    color: #565656 !important;
+}
+
+.theme-snap .sprag-lite a.spr-switch.is-on,
+.theme-snap .sprag-lite a.spr-switch.is-on:hover {
+    color: #3d5c1f !important;
+}
+
+.sprag-lite .spr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    text-align: center;
+}
+
+.sprag-lite .spr-empty-inline {
+    padding: 1.5rem 1rem;
+}
+
+.sprag-lite .spr-empty-title {
+    margin: 0;
+    font-weight: 700;
+}
+
+.sprag-lite .spr-empty-text {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-paging {
+    padding: .75rem 1rem;
+}
+
+/* ---------- Ayuda plegable ---------- */
+
+.sprag-lite .spr-help {
+    margin-bottom: 1rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--spl-line);
+    background: #f8f9fa;
+}
+
+.sprag-lite .spr-help-summary {
+    cursor: pointer;
+}
+
+.sprag-lite .spr-help-chevron {
+    display: none;
+}
+
+.sprag-lite .spr-help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: .75rem;
+}
+
+.sprag-lite .spr-help-label {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 700;
+}
+
+.sprag-lite .spr-help-text {
+    margin: .25rem 0 0;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-help-seealso {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    margin: .75rem 0 0;
+}
+
+/* ---------- Agentes ---------- */
+
+.sprag-lite .spr-agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+}
+
+.sprag-lite .spr-agent {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.sprag-lite .spr-agent.is-paused {
+    opacity: .75;
+}
+
+.sprag-lite .spr-agent-missing {
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+    border-style: dashed;
+    text-align: center;
+}
+
+.sprag-lite .spr-agent-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.sprag-lite .spr-agent-titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sprag-lite .spr-agent-title {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.sprag-lite .spr-agent-format {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    margin: .75rem 0;
+}
+
+.sprag-lite .spr-agent-format-label,
+.sprag-lite .spr-agent-format-help,
+.sprag-lite .spr-quote-label {
+    display: block;
+}
+
+.sprag-lite .spr-agent-format-help {
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-agent-chips,
+.sprag-lite .spr-bp-blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.sprag-lite .spr-rchip,
+.sprag-lite .spr-bp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .1rem .5rem;
+    border: 1px solid #adb5bd;
+    font-size: .75rem;
+}
+
+.sprag-lite .spr-bp-chip {
+    font-size: .72rem;
+    line-height: 1.4;
+}
+
+.sprag-lite .spr-rchip-high {
+    border-color: #040c38;
+    background: #040c38;
+    color: #fff;
+}
+
+.sprag-lite .spr-rchip-mid {
+    border-color: #ced4da;
+    background: #e9ecef;
+}
+
+.sprag-lite .spr-rchip-cap {
+    border-color: #28a745;
+    background: #f5f7f4;
+    color: #3d5c1f;
+}
+
+.sprag-lite .spr-rchip-more {
+    display: block;
+    padding: 0;
+    border: 0;
+}
+
+.sprag-lite .spr-rchip-dots {
+    font-size: .55rem;
+}
+
+.sprag-lite .spr-quote {
+    margin: .5rem 0;
+}
+
+.sprag-lite .spr-quote-label {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-quote-text {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: .85rem;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.sprag-lite .spr-agent-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: auto;
+    padding-top: .75rem;
+}
+
+/* ---------- Marco de referencia ---------- */
+
+.sprag-lite .spr-comp-section {
+    margin-bottom: 1.5rem;
+}
+
+.sprag-lite .spr-comp-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .75rem;
+}
+
+.sprag-lite .spr-comp-section-title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.sprag-lite .spr-comp-section-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-afirm-head,
+.sprag-lite .spr-evid {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+}
+
+.sprag-lite .spr-afirm-num,
+.sprag-lite .spr-evid-num {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    font-weight: 700;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-afirm-titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sprag-lite .spr-afirm-title {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.sprag-lite .spr-afirm-desc {
+    margin: .25rem 0 0;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-evid-block {
+    margin-top: 1rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--spl-line);
+}
+
+.sprag-lite .spr-evid-heading {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0 0 .5rem;
+    font-weight: 700;
+}
+
+.sprag-lite .spr-evid {
+    padding: .4rem 0;
+}
+
+.sprag-lite .spr-evid-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sprag-lite .spr-evid-desc {
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-iconbtns-soft {
+    flex-wrap: nowrap;
+}
+
+.sprag-lite .spr-evid-empty {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    color: #b55600;
+}
+
+/* ---------- Formularios (vista enfocada) ---------- */
+
+.sprag-lite .spr-formcard .mform > fieldset,
+.sprag-lite .spr-formcard .mform fieldset.hidden {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.sprag-lite .spr-formcard .fitem > .col-md-3,
+.sprag-lite .spr-formcard .fitem > .col-md-9 {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+.sprag-lite .spr-formcard input[type="text"],
+.sprag-lite .spr-formcard textarea,
+.sprag-lite .spr-formcard select.custom-select,
+.sprag-lite .spr-formcard select.form-select,
+.sprag-lite .spr-formcard select.form-control {
+    width: 100%;
+    max-width: 100%;
+}
+
+.sprag-lite .spr-formcard input#id_orden {
+    width: 6rem;
+}
+
+.sprag-lite .spr-formcard textarea {
+    min-height: 5rem;
+}
+
+.sprag-lite .spr-formcard .form-autocomplete-selection {
+    min-height: 0;
+}
+
+.sprag-lite .spr-formcard [id^="fgroup_id_buttonar"] .col-md-3 {
+    display: none;
+}
+
+.sprag-lite .spr-recursos {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.sprag-lite .spr-recursos-fam {
+    min-width: 0;
+    margin: 0;
+    padding: .25rem 1rem .4rem;
+    border: 1px solid var(--spl-line);
+}
+
+.sprag-lite .spr-recursos-famtitle {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    margin: 0;
+    padding: .5rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--spl-line);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.sprag-lite .spr-recursos-count {
+    font-size: .8rem;
+    font-weight: 400;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-recurso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "check prio" "guide guide";
+    gap: .15rem .9rem;
+    align-items: center;
+    padding: .5rem 0;
+}
+
+.sprag-lite .spr-recurso + .spr-recurso {
+    border-top: 1px dashed var(--spl-line);
+}
+
+.sprag-lite .spr-recurso.is-on {
+    background: #f1f8ff;
+}
+
+.sprag-lite .spr-recurso-check {
+    grid-area: check;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sprag-lite .spr-recurso-check input {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.sprag-lite .spr-recurso-prio {
+    grid-area: prio;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .35rem .5rem;
+}
+
+.sprag-lite .spr-recurso-prio-label {
+    margin: 0;
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-formcard select.spr-recurso-select {
+    width: auto;
+    min-width: 7rem;
+}
+
+.sprag-lite .spr-recurso-guide {
+    grid-area: guide;
+    margin: .1rem 0 0 1.5rem;
+    font-size: .8rem;
+    color: var(--spl-muted);
+}
+
+/* Vista previa del esqueleto del examen. */
+.sprag-lite .spr-bp-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .45rem;
+    margin: .7rem 0 .9rem;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+}
+
+.sprag-lite .spr-bp-stats strong,
+.sprag-lite .spr-bp-stats span {
+    display: block;
+    line-height: 1.2;
+}
+
+.sprag-lite .spr-bp-stats strong {
+    font-size: 1.25rem;
+}
+
+.sprag-lite .spr-bp-stats span {
+    font-size: .68rem;
+    color: var(--spl-muted);
+}
+
+.sprag-lite .spr-bp-chip.is-group {
+    font-weight: 700;
+}
+
+.sprag-lite .spr-bp-resources {
+    display: grid;
+    gap: .25rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    font-size: .8rem;
+    list-style: none;
+}
+
+.sprag-lite .spr-bp-resources li {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .2rem .55rem;
+}
+
+.sprag-lite .spr-bp-note {
+    font-size: .78rem;
+}
+
+/* Cada familia de recurso lleva su acento (borde izquierdo); el nombre va siempre en texto. */
+.sprag-lite .spr-bp-chip,
+.sprag-lite .spr-bp-resources li {
+    border-left: 4px solid #6c757d;
+}
+
+.sprag-lite .spr-bp-fam-texto {
+    border-left-color: #040c38;
+}
+
+.sprag-lite .spr-bp-fam-tabla {
+    border-left-color: #28a745;
+}
+
+.sprag-lite .spr-bp-fam-grafico {
+    border-left-color: #6f42c1;
+}
+
+.sprag-lite .spr-bp-fam-otros {
+    border-left-color: #fd7e14;
+}
+
+/* ---------- Banco: generacion automatica ---------- */
+
+.sprag-lite .spr-genform {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.sprag-lite .spr-genstatus {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+}
+
+.sprag-lite .spr-genfields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.5rem;
+}
+
+.sprag-lite .spr-genfield {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+
+.sprag-lite .spr-genfield-check {
+    flex-direction: row;
+    align-items: center;
+    gap: .5rem;
+}
+
+.sprag-lite .spr-numinput {
+    width: 7rem;
+    text-align: right;
+}
+
+.sprag-lite .spr-genprogress {
+    min-width: 11rem;
+}
+
+.sprag-lite .spr-genactions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* ---------- Pantallas angostas ---------- */
+
+@media (max-width: 1100px) {
+    .sprag-lite .spr-layout,
+    .sprag-lite .spr-layout-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .sprag-lite .spr-hero-actions,
+    .sprag-lite .spr-hero-actions .spr-btn {
+        width: 100%;
+    }
+
+    .sprag-lite .spr-comp-grid,
+    .sprag-lite .spr-agent-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sprag-lite .spr-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sprag-lite .spr-toolbar-right,
+    .sprag-lite .spr-search {
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .sprag-lite .spr-segmented {
+        width: 100%;
+    }
+
+    .sprag-lite .spr-attention-item {
+        flex-wrap: wrap;
+    }
+}
+
+.sprag-lite .spr-progress.spr-progress-row {
+    max-width: 14rem;
+    margin-top: .35rem;
+}

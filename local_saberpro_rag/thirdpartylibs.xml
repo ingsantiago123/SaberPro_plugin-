@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<libraries>
+  <library>
+    <location>classes/vendor/Smalot</location>
+    <name>PdfParser - lector de PDF en PHP puro (smalot/pdfparser, rama con descifrado de PDF protegidos de DenysMedvid: https://github.com/DenysMedvid/pdfparser)</name>
+    <description>Lee el texto de los PDF sin binarios ni configuracion del servidor, incluidos los protegidos con clave de usuario vacia (RC4 40/128 bits y AES). El unico cambio respecto al original es el namespace, prefijado con local_saberpro_rag\vendor para que no choque con otra copia de la libreria que traiga otro plugin.</description>
+    <version>2.13.2</version>
+    <license>LGPL-3.0-or-later</license>
+    <repository>https://github.com/DenysMedvid/pdfparser/releases/tag/v2.13.2</repository>
+    <copyrights>Sebastien MALOT y colaboradores de smalot/pdfparser; DenysMedvid (descifrado)</copyrights>
+  </library>
+</libraries>

@@ -1,0 +1,125 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/questions_list
+
+    Todo el examen de un intento (ready o completed), por BLOQUES. Mientras el
+    intento esta en curso hay una barra fija arriba con el progreso y un
+    navegador por pregunta (las preguntas de un mismo bloque van agrupadas en
+    un solo recuadro); al completarlo, el resumen de resultados
+    (mod_saberpro/attempt_summary) reemplaza esa barra y queda ARRIBA de la
+    revision de respuestas, para que el estudiante vea primero como le fue.
+
+    Context variables (ver buildQuestionsContext() en simulator_ui.js):
+    * blocks - bloques con preguntas visibles, cada uno con mod_saberpro/question_block
+    * navgroups - un grupo de chips por bloque: {isgroup, first, last, chips[{id, number, iscorrect, isincorrect}]}
+    * answeredcount, total, correctcount, progresspct - progreso del intento
+    * allanswered - true si el intento ya esta 'completed'
+    * anyskipped - true si algun bloque se oculto por el plan B de graficos
+    * summary - resultado del intento (solo si allanswered)
+
+    Example context (json):
+    {
+        "blocks": [], "navgroups": [], "answeredcount": 2, "total": 5, "correctcount": 1,
+        "progresspct": 40, "allanswered": false, "anyskipped": false
+    }
+}}
+{{#examopen}}
+<div class="sp-examheader is-exam" data-region="examheader">
+    <div class="sp-examheader-progress">
+        <div class="sp-progress-meta">
+            <span><strong>{{section.label}}</strong> · {{#str}}examanswered, mod_saberpro{{/str}} <span data-region="answered">{{answeredcount}}</span>/{{total}}</span>
+            {{#hastimer}}<span class="sp-timer" role="timer" aria-live="off">{{#pix}}clock, mod_saberpro{{/pix}} <span data-region="timer">{{timertext}}</span></span>{{/hastimer}}
+        </div>
+        <div class="sp-meter" aria-hidden="true">
+            <div class="sp-meter-fill" data-region="answered-fill" style="width: {{progresspct}}%;"></div>
+        </div>
+    </div>
+    <nav aria-label="{{#str}}questionnavigation, mod_saberpro{{/str}}">
+        <ul class="sp-nav">
+            {{#navgroups}}
+            <li class="sp-nav-group{{^isgroup}} is-single{{/isgroup}}">
+                <ul class="sp-nav-chips">
+                    {{#chips}}
+                    <li><a class="sp-chip-nav{{#isanswered}} is-answered{{/isanswered}}" href="#saberpro-q-{{id}}">{{number}}</a></li>
+                    {{/chips}}
+                </ul>
+            </li>
+            {{/navgroups}}
+        </ul>
+    </nav>
+    <div class="sp-examheader-actions">
+        <button type="button" class="sp-btn sp-btn-primary sp-btn-sm" data-action="finish-section" data-sectionid="{{section.id}}"
+                data-confirm="{{#str}}finishsectionconfirm, mod_saberpro{{/str}}"
+                data-confirm-pending="{{#str}}finishsectionpending, mod_saberpro{{/str}}">
+            {{#pix}}stop, mod_saberpro{{/pix}} {{#str}}finishsection, mod_saberpro{{/str}}
+        </button>
+    </div>
+</div>
+{{/examopen}}
+
+{{#practiceopen}}
+<div class="sp-examheader" data-region="examheader">
+    <div class="sp-examheader-progress">
+        <div class="sp-progress-meta">
+            <span>{{#str}}examprogress, mod_saberpro, {"answered": "{{answeredcount}}", "total": "{{total}}"}{{/str}}</span>
+            <strong>{{#str}}correctsofar, mod_saberpro, {{correctcount}}{{/str}}</strong>
+        </div>
+        <div class="sp-meter" role="progressbar" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuenow="{{answeredcount}}"
+             aria-label="{{#str}}examprogress, mod_saberpro, {"answered": "{{answeredcount}}", "total": "{{total}}"}{{/str}}">
+            <div class="sp-meter-fill" style="width: {{progresspct}}%;"></div>
+        </div>
+    </div>
+    <nav aria-label="{{#str}}questionnavigation, mod_saberpro{{/str}}">
+        <ul class="sp-nav">
+            {{#navgroups}}
+            <li class="sp-nav-group{{^isgroup}} is-single{{/isgroup}}"{{#isgroup}} role="group" aria-label="{{#str}}navblock, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}"{{/isgroup}}>
+                <ul class="sp-nav-chips">
+                    {{#chips}}
+                    <li>
+                        <a class="sp-chip-nav{{#iscorrect}} is-correct{{/iscorrect}}{{#isincorrect}} is-incorrect{{/isincorrect}}" href="#saberpro-q-{{id}}">
+                            {{number}}
+                            {{#iscorrect}}{{#pix}}check, mod_saberpro, {{#str}}statuscorrect, mod_saberpro{{/str}}{{/pix}}{{/iscorrect}}
+                            {{#isincorrect}}{{#pix}}xmark, mod_saberpro, {{#str}}statusincorrect, mod_saberpro{{/str}}{{/pix}}{{/isincorrect}}
+                        </a>
+                    </li>
+                    {{/chips}}
+                </ul>
+            </li>
+            {{/navgroups}}
+        </ul>
+    </nav>
+</div>
+{{/practiceopen}}
+
+{{#allanswered}}
+{{#summary}}{{> mod_saberpro/attempt_summary }}{{/summary}}
+{{/allanswered}}
+
+{{#anyskipped}}
+<div class="sp-notice">{{#pix}}triangle, mod_saberpro{{/pix}} {{#str}}questionsomittedmessage, mod_saberpro{{/str}}</div>
+{{/anyskipped}}
+
+<div class="saberpro-questions">
+    {{#blocks}}
+    {{> mod_saberpro/question_block }}
+    {{/blocks}}
+</div>
+
+<button type="button" class="sp-backtoquestion" data-action="back-to-question" hidden>
+    {{#pix}}arrowdown, mod_saberpro{{/pix}} {{#str}}backtoquestion, mod_saberpro{{/str}} <span data-region="backnumber"></span>
+</button>

@@ -1,0 +1,113 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_question_card
+
+    Pregunta con el diseno del examen de INCConnection Plus: tarjeta azul con encabezado (numero y estado), el
+    enunciado en su recuadro y las opciones con la letra en una caja; en revision la correcta brilla en verde y la
+    elegida incorrecta en rojo. Conserva las clases y data-* que usa amd/src/simulator_ui.js (saberpro-question,
+    sp-qcard, sp-option-input, data-action, data-region, ids saberpro-q-N).
+
+    Example context (json):
+    {
+        "id": 7, "number": 3, "total": 35, "iscurrent": true, "examopen": true, "saved": false, "answered": false,
+        "enunciado": "Cual es la tesis del texto?",
+        "opciones_list": [{"key": "A", "value": "Opcion A", "radioname": "option-7", "radioid": "option-7-A", "ischecked": false}]
+    }
+}}
+<article class="spp-q sp-qcard saberpro-question{{#iscurrent}} is-current{{/iscurrent}}{{#examopen}}{{#saved}} is-saved{{/saved}}{{/examopen}}{{#answered}} is-reviewed{{/answered}}" id="saberpro-q-{{id}}" data-itemid="{{id}}"
+         data-exam="{{#examopen}}1{{/examopen}}{{^examopen}}0{{/examopen}}"
+         aria-labelledby="saberpro-q-{{id}}-title">
+    <header class="spp-q__head">
+        <div class="spp-q__who">
+            <div class="spp-q__tile" aria-hidden="true">{{number}}</div>
+            <div>
+                <p class="spp-q__title">{{#str}}questionxofy, mod_saberpro, {"number": "{{number}}", "total": "{{total}}"}{{/str}}</p>
+                {{#competencylabel}}<p class="spp-q__sub">{{competencylabel}}</p>{{/competencylabel}}
+            </div>
+        </div>
+        {{^answered}}
+            {{^examopen}}<span class="spp-q__pill sp-status sp-status-pending"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-circle-dashed"></use></svg>{{#str}}statuspending, mod_saberpro{{/str}}</span>{{/examopen}}
+            {{#examopen}}<span class="spp-q__pill sp-status sp-status-pending sp-status-exam"><svg class="inc-icon inc-icon--sm spp-q__saved-icon" aria-hidden="true"><use href="#inc-i-circle-check"></use></svg><svg class="inc-icon inc-icon--sm spp-q__save-icon" aria-hidden="true"><use href="#inc-i-save"></use></svg>{{#str}}examautosave, mod_saberpro{{/str}}</span>{{/examopen}}
+        {{/answered}}
+        {{#answered}}
+            {{#iscorrect}}<span class="spp-q__pill is-correct sp-status sp-status-correct"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-circle-check"></use></svg>{{#str}}statuscorrect, mod_saberpro{{/str}}</span>{{/iscorrect}}
+            {{^iscorrect}}
+                {{#unanswered}}<span class="spp-q__pill is-incorrect sp-status sp-status-incorrect"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-clock"></use></svg>{{#str}}statusunanswered, mod_saberpro{{/str}}</span>{{/unanswered}}
+                {{^unanswered}}<span class="spp-q__pill is-incorrect sp-status sp-status-incorrect"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-circle-x"></use></svg>{{#str}}statusincorrect, mod_saberpro{{/str}}</span>{{/unanswered}}
+            {{/iscorrect}}
+        {{/answered}}
+    </header>
+
+    <div class="spp-q__body">
+        {{#stimulusref}}
+        <button type="button" class="spp-q__see sp-seestimulus" data-action="see-stimulus" data-target="{{stimulusref}}" data-itemid="{{id}}" data-number="{{number}}">
+            <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-arrow-up"></use></svg>
+            {{#seetext}}{{#str}}seestimulus_text, mod_saberpro{{/str}}{{/seetext}}
+            {{#seetable}}{{#str}}seestimulus_table, mod_saberpro{{/str}}{{/seetable}}
+            {{#seechart}}{{#str}}seestimulus_chart, mod_saberpro{{/str}}{{/seechart}}
+            {{#seeother}}{{#str}}seestimulus_other, mod_saberpro{{/str}}{{/seeother}}
+        </button>
+        {{/stimulusref}}
+
+        <h4 class="spp-q__stem sp-question-text" id="saberpro-q-{{id}}-title">{{{enunciado}}}</h4>
+
+        {{^answered}}
+        <fieldset class="spp-q__options sp-options" aria-labelledby="saberpro-q-{{id}}-title">
+            {{#opciones_list}}
+            <label class="spp-opt sp-option" for="{{radioid}}">
+                <input class="spp-opt__input sp-option-input" type="radio" name="{{radioname}}" id="{{radioid}}" value="{{key}}"{{#ischecked}} checked{{/ischecked}}>
+                <span class="spp-opt__key sp-option-letter" aria-hidden="true">{{key}}</span>
+                <span class="spp-opt__text sp-option-text">{{{value}}}</span>
+            </label>
+            {{/opciones_list}}
+        </fieldset>
+        {{^examopen}}
+        <div class="spp-q__foot">
+            <span class="spp-q__hint sp-hint" data-region="hint-{{id}}">{{#str}}selectoptionhint, mod_saberpro{{/str}}</span>
+            <button type="button" class="spp-check" data-action="submit-answer" data-itemid="{{id}}" disabled>
+                <svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-check"></use></svg> {{#str}}submitanswer, mod_saberpro{{/str}}
+            </button>
+        </div>
+        {{/examopen}}
+        {{/answered}}
+
+        {{#answered}}
+        <div class="spp-q__options sp-options">
+            {{#reviewoptions}}
+            <div class="spp-opt sp-option is-review{{#iscorrectanswer}} is-correctanswer{{/iscorrectanswer}}{{#iswronganswer}} is-wronganswer{{/iswronganswer}}{{#ismuted}} is-muted{{/ismuted}}">
+                <span class="spp-opt__key sp-option-letter" aria-hidden="true">{{key}}</span>
+                <span class="spp-opt__text sp-option-text">{{{value}}}</span>
+                {{#iscorrectanswer}}<span class="spp-opt__tag"><span class="spp-opt__mark"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-check"></use></svg></span>{{#ischosen}}{{#str}}youranswer, mod_saberpro{{/str}}{{/ischosen}}{{^ischosen}}{{#str}}correctanswer, mod_saberpro{{/str}}{{/ischosen}}</span>{{/iscorrectanswer}}
+                {{#iswronganswer}}<span class="spp-opt__tag"><span class="spp-opt__mark"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-x"></use></svg></span>{{#str}}youranswer, mod_saberpro{{/str}}</span>{{/iswronganswer}}
+            </div>
+            {{/reviewoptions}}
+        </div>
+
+        {{#retroalimentacion}}
+        <div class="spp-feedback sp-feedback">
+            <div class="spp-feedback__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-lightbulb"></use></svg></div>
+            <div>
+                <p class="spp-feedback__title sp-feedback-title">{{#str}}whyfeedback, mod_saberpro{{/str}}</p>
+                <div class="spp-feedback__text sp-feedback-text">{{{retroalimentacion}}}</div>
+                {{#evidencialabel}}<p class="spp-feedback__evidence">{{#str}}evidenceassessed, mod_saberpro, {{evidencialabel}}{{/str}}</p>{{/evidencialabel}}
+            </div>
+        </div>
+        {{/retroalimentacion}}
+        {{/answered}}
+    </div>
+</article>

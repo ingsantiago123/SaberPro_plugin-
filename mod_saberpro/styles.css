@@ -1,0 +1,3492 @@
+/**
+ * Interfaz del estudiante de mod_saberpro.
+ *
+ * Todo esta acotado bajo .saberpro-app para no tocar nada fuera del plugin.
+ * Los colores salen de la identidad de UNINCCA en el tema Snap (azul marino
+ * #040C38 + azul #2B8BFA del encabezado); los estados correcto/incorrecto
+ * siempre van con icono + texto, nunca solo color.
+ */
+
+.saberpro-app {
+    --sp-navy: #040c38;
+    --sp-navy-2: #133c80;
+    --sp-blue: #2b8bfa;
+    --sp-blue-600: #1f6fd6;
+    --sp-blue-50: #eef5ff;
+    --sp-blue-100: #dcebff;
+    --sp-cyan: #65cbe3;
+    --sp-ink: #0b1633;
+    --sp-ink-2: #46506a;
+    --sp-muted: #6f7890;
+    --sp-surface: #fff;
+    --sp-plane: #f5f7fb;
+    --sp-border: #e4e9f2;
+    --sp-border-strong: #cdd6e6;
+    --sp-good: #0f7a38;
+    --sp-good-bg: #eaf7ef;
+    --sp-good-border: #b3e0c4;
+    --sp-bad: #c02f2b;
+    --sp-bad-bg: #fdefee;
+    --sp-bad-border: #f1c3c1;
+    --sp-warn: #9a5b00;
+    --sp-warn-bg: #fff5e2;
+    --sp-radius: 14px;
+    --sp-radius-sm: 10px;
+    --sp-shadow: 0 1px 2px rgba(4, 12, 56, .05), 0 6px 18px rgba(4, 12, 56, .06);
+    --sp-shadow-lg: 0 12px 32px rgba(4, 12, 56, .14);
+    --sp-sticky-top: 0px;
+    color: var(--sp-ink);
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.saberpro-app *,
+.saberpro-app *::before,
+.saberpro-app *::after {
+    box-sizing: border-box;
+}
+
+.saberpro-app p {
+    margin-bottom: .75rem;
+}
+
+.saberpro-app .sp-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.saberpro-app .icon {
+    margin-right: 0;
+    width: auto;
+    height: auto;
+    font-size: inherit;
+    vertical-align: -.1em;
+}
+
+/* ---------- Botones ---------- */
+
+.saberpro-app .sp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding: .6rem 1.25rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: .95rem;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, opacity .15s ease;
+}
+
+.saberpro-app .sp-btn:focus-visible,
+.saberpro-app .sp-chip-nav:focus-visible,
+.saberpro-app .sp-link:focus-visible {
+    outline: 3px solid var(--sp-cyan);
+    outline-offset: 2px;
+}
+
+.saberpro-app .sp-btn-primary {
+    background: linear-gradient(90deg, var(--sp-navy-2), var(--sp-blue));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(43, 139, 250, .35);
+}
+
+.saberpro-app .sp-btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(43, 139, 250, .42);
+}
+
+.saberpro-app .sp-btn-primary:disabled {
+    background: var(--sp-border-strong);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: .85;
+}
+
+.saberpro-app .sp-btn-light {
+    background: #fff;
+    color: var(--sp-navy);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+
+.saberpro-app .sp-btn-light:hover {
+    transform: translateY(-1px);
+}
+
+.saberpro-app .sp-btn-ghost {
+    background: transparent;
+    color: var(--sp-navy);
+    border-color: var(--sp-border-strong);
+}
+
+.saberpro-app .sp-btn-ghost:hover {
+    background: var(--sp-blue-50);
+    border-color: var(--sp-blue);
+}
+
+.saberpro-app .sp-btn-onDark {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    border-color: rgba(255, 255, 255, .35);
+}
+
+.saberpro-app .sp-btn-onDark:hover {
+    background: rgba(255, 255, 255, .2);
+}
+
+/* El tema institucional pinta el texto de todo enlace (navy en reposo, cian
+   al pasar el mouse); dentro del plugin los botones conservan su color. */
+.theme-snap .saberpro-app a.sp-btn-primary,
+.theme-snap .saberpro-app a.sp-btn-primary:hover,
+.theme-snap .saberpro-app a.sp-btn-onDark,
+.theme-snap .saberpro-app a.sp-btn-onDark:hover {
+    color: #fff !important;
+}
+
+.theme-snap .saberpro-app a.sp-btn-light:hover,
+.theme-snap .saberpro-app a.sp-btn-ghost:hover {
+    color: var(--sp-navy) !important;
+}
+
+.saberpro-app .sp-link {
+    color: var(--sp-blue-600);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.saberpro-app .sp-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Superficies ---------- */
+
+.saberpro-app .sp-card {
+    background: var(--sp-surface);
+    border: 1px solid var(--sp-border);
+    border-radius: var(--sp-radius);
+    box-shadow: var(--sp-shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.saberpro-app .sp-card-title {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--sp-ink);
+    margin: 0 0 .25rem;
+}
+
+.saberpro-app .sp-card-subtitle {
+    color: var(--sp-muted);
+    font-size: .92rem;
+    margin: 0 0 1.25rem;
+}
+
+.saberpro-app .sp-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 10px;
+    background: var(--sp-blue-50);
+    color: var(--sp-blue-600);
+    font-size: .95rem;
+    flex: 0 0 auto;
+}
+
+.saberpro-app .sp-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* ---------- Hero (portada de la actividad) ---------- */
+
+.saberpro-app .sp-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 2.25rem 2.25rem 2rem;
+    margin-bottom: 1.5rem;
+    color: #fff;
+    background: linear-gradient(120deg, var(--sp-navy) 0%, var(--sp-navy-2) 55%, var(--sp-blue) 100%);
+    box-shadow: var(--sp-shadow-lg);
+}
+
+.saberpro-app .sp-hero::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: -80px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(101, 203, 227, .35), rgba(101, 203, 227, 0) 70%);
+    pointer-events: none;
+}
+
+.saberpro-app .sp-hero .sp-eyebrow {
+    color: var(--sp-cyan);
+}
+
+.saberpro-app .sp-hero-title {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: .5rem 0 .6rem;
+    color: #fff;
+}
+
+.saberpro-app .sp-hero-text {
+    max-width: 38rem;
+    color: rgba(255, 255, 255, .85);
+    margin-bottom: 1.25rem;
+}
+
+.saberpro-app .sp-hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-app .sp-hero-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .4rem .8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .2);
+    font-size: .85rem;
+    color: #fff;
+}
+
+.saberpro-app .sp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.saberpro-app .sp-hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .85rem;
+    color: rgba(255, 255, 255, .85);
+}
+
+.saberpro-app .sp-pulse-dot {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--sp-cyan);
+    box-shadow: 0 0 0 0 rgba(101, 203, 227, .7);
+    animation: sp-pulse 1.8s infinite;
+}
+
+/* ---------- Pasos "como funciona" ---------- */
+
+.saberpro-app .sp-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.saberpro-app .sp-step {
+    display: flex;
+    gap: .85rem;
+    align-items: flex-start;
+}
+
+.saberpro-app .sp-step-num {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--sp-blue-600);
+    background: var(--sp-blue-50);
+    border: 1px solid var(--sp-blue-100);
+}
+
+.saberpro-app .sp-step-title {
+    font-weight: 700;
+    margin: 0 0 .15rem;
+}
+
+.saberpro-app .sp-step-text {
+    color: var(--sp-muted);
+    font-size: .9rem;
+    margin: 0;
+}
+
+/* ---------- Tiles de metricas ---------- */
+
+.saberpro-app .sp-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.saberpro-app .sp-kpi {
+    background: var(--sp-surface);
+    border: 1px solid var(--sp-border);
+    border-radius: var(--sp-radius);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--sp-shadow);
+}
+
+.saberpro-app .sp-kpi-label {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    color: var(--sp-muted);
+    font-size: .85rem;
+    font-weight: 600;
+    margin: 0 0 .35rem;
+}
+
+.saberpro-app .sp-kpi-value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--sp-ink);
+    margin: 0;
+}
+
+.saberpro-app .sp-kpi-sub {
+    color: var(--sp-muted);
+    font-size: .8rem;
+    margin: .2rem 0 0;
+}
+
+.saberpro-app .sp-kpi-good .sp-kpi-label {
+    color: var(--sp-good);
+}
+
+.saberpro-app .sp-kpi-bad .sp-kpi-label {
+    color: var(--sp-bad);
+}
+
+/* ---------- Graficos ---------- */
+
+.saberpro-app .sp-chart-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.saberpro-app .sp-chart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.saberpro-app .sp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .9rem;
+}
+
+.saberpro-app .sp-table th {
+    text-align: left;
+    color: var(--sp-muted);
+    font-weight: 600;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: .45rem .6rem;
+    border-bottom: 1px solid var(--sp-border);
+}
+
+.saberpro-app .sp-table td {
+    padding: .6rem;
+    border-bottom: 1px solid var(--sp-border);
+    color: var(--sp-ink-2);
+}
+
+.saberpro-app .sp-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.saberpro-app .sp-num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-weight: 600;
+    color: var(--sp-ink);
+}
+
+/* ---------- Estado "construyendo" ---------- */
+
+.saberpro-app .sp-building {
+    text-align: center;
+    padding: 2.5rem 1.5rem 2rem;
+}
+
+.saberpro-app .sp-loader {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 1.25rem;
+}
+
+.saberpro-app .sp-loader-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--sp-blue-100);
+    border-top-color: var(--sp-blue);
+    animation: sp-spin 1.1s linear infinite;
+}
+
+.saberpro-app .sp-loader-core {
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.3rem;
+    background: linear-gradient(135deg, var(--sp-navy-2), var(--sp-blue));
+    box-shadow: 0 6px 18px rgba(43, 139, 250, .35);
+}
+
+.saberpro-app .sp-building-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 .35rem;
+}
+
+.saberpro-app .sp-building-text {
+    color: var(--sp-muted);
+    max-width: 30rem;
+    margin: 0 auto 1.5rem;
+}
+
+.saberpro-app .sp-progress {
+    max-width: 26rem;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.saberpro-app .sp-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: .85rem;
+    color: var(--sp-ink-2);
+    margin-bottom: .4rem;
+}
+
+.saberpro-app .sp-progress-meta strong {
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-meter {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--sp-blue-100);
+    overflow: hidden;
+}
+
+.saberpro-app .sp-meter-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--sp-navy-2), var(--sp-blue));
+    transition: width .6s ease;
+}
+
+.saberpro-app .sp-meter-indeterminate .sp-meter-fill {
+    width: 35%;
+    animation: sp-indeterminate 1.4s ease-in-out infinite;
+}
+
+.saberpro-app .sp-callout {
+    display: flex;
+    gap: .9rem;
+    align-items: flex-start;
+    text-align: left;
+    max-width: 34rem;
+    margin: 1.5rem auto 0;
+    padding: 1rem 1.1rem;
+    border-radius: var(--sp-radius-sm);
+    background: var(--sp-blue-50);
+    border: 1px solid var(--sp-blue-100);
+    color: var(--sp-ink-2);
+    font-size: .92rem;
+}
+
+.saberpro-app .sp-callout-title {
+    display: block;
+    font-weight: 700;
+    color: var(--sp-ink);
+    margin-bottom: .15rem;
+}
+
+.saberpro-app .sp-callout .sp-icon-badge {
+    background: #fff;
+}
+
+.saberpro-app .sp-skeleton {
+    max-width: 44rem;
+    margin: 2rem auto 0;
+    padding: 1.25rem;
+    border-radius: var(--sp-radius);
+    border: 1px dashed var(--sp-border-strong);
+    text-align: left;
+    opacity: .75;
+}
+
+.saberpro-app .sp-skel-line {
+    height: 12px;
+    border-radius: 6px;
+    margin-bottom: .6rem;
+    background: linear-gradient(90deg, #eef1f7 0%, #f7f9fc 50%, #eef1f7 100%);
+    background-size: 200% 100%;
+    animation: sp-shimmer 1.6s ease-in-out infinite;
+}
+
+.saberpro-app .sp-skel-option {
+    height: 38px;
+    border-radius: var(--sp-radius-sm);
+    margin-top: .55rem;
+    background: #f3f6fb;
+}
+
+/* ---------- Estado de error ---------- */
+
+.saberpro-app .sp-error {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.saberpro-app .sp-error-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    color: var(--sp-warn);
+    background: var(--sp-warn-bg);
+}
+
+.saberpro-app .sp-error details {
+    max-width: 34rem;
+    margin: 1rem auto 1.5rem;
+    text-align: left;
+    font-size: .85rem;
+    color: var(--sp-muted);
+}
+
+.saberpro-app .sp-error summary {
+    cursor: pointer;
+    color: var(--sp-ink-2);
+    font-weight: 600;
+}
+
+.saberpro-app .sp-error pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--sp-plane);
+    border-radius: 8px;
+    padding: .75rem;
+    margin-top: .5rem;
+    font-size: .8rem;
+}
+
+.saberpro-app .sp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: center;
+}
+
+/* ---------- Barra del examen (progreso + navegacion) ---------- */
+
+.saberpro-app .sp-examheader {
+    position: sticky;
+    top: var(--sp-sticky-top);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1.5rem;
+    padding: .9rem 1.25rem;
+    margin-bottom: 1.25rem;
+    border-radius: var(--sp-radius);
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: saturate(160%) blur(8px);
+    border: 1px solid var(--sp-border);
+    box-shadow: var(--sp-shadow);
+}
+
+.saberpro-app .sp-examheader-progress {
+    flex: 1 1 16rem;
+    min-width: 12rem;
+}
+
+.saberpro-app .sp-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-app .sp-chip-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .2rem;
+    min-width: 2.1rem;
+    height: 2.1rem;
+    padding: 0 .45rem;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--sp-ink-2);
+    background: #fff;
+    border: 1px solid var(--sp-border-strong);
+    transition: transform .12s ease;
+}
+
+.saberpro-app .sp-chip-nav:hover {
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+.saberpro-app .sp-chip-nav.is-correct {
+    color: var(--sp-good);
+    background: var(--sp-good-bg);
+    border-color: var(--sp-good-border);
+}
+
+.saberpro-app .sp-chip-nav.is-incorrect {
+    color: var(--sp-bad);
+    background: var(--sp-bad-bg);
+    border-color: var(--sp-bad-border);
+}
+
+.theme-snap .saberpro-app a.sp-chip-nav:hover {
+    color: var(--sp-ink) !important;
+}
+
+.saberpro-app .sp-chip-nav .icon {
+    font-size: .7rem;
+}
+
+/* ---------- Tarjeta de pregunta ---------- */
+
+.saberpro-app .sp-qcard {
+    scroll-margin-top: calc(var(--sp-sticky-top) + var(--sp-examheader-h, 98px) + 12px);
+    background: var(--sp-surface);
+    border: 1px solid var(--sp-border);
+    border-radius: var(--sp-radius);
+    box-shadow: var(--sp-shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.saberpro-app .sp-qcard.is-current {
+    border-color: var(--sp-blue);
+    box-shadow: 0 0 0 3px var(--sp-blue-100), var(--sp-shadow);
+}
+
+.saberpro-app .sp-qhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.saberpro-app .sp-qnum {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--sp-blue-600);
+}
+
+.saberpro-app .sp-qnum-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    color: #fff;
+    font-size: .85rem;
+    letter-spacing: 0;
+    background: linear-gradient(135deg, var(--sp-navy-2), var(--sp-blue));
+}
+
+.saberpro-app .sp-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.saberpro-app .sp-status-pending {
+    color: var(--sp-ink-2);
+    background: var(--sp-plane);
+    border: 1px solid var(--sp-border);
+}
+
+.saberpro-app .sp-status-correct {
+    color: var(--sp-good);
+    background: var(--sp-good-bg);
+    border: 1px solid var(--sp-good-border);
+}
+
+.saberpro-app .sp-status-incorrect {
+    color: var(--sp-bad);
+    background: var(--sp-bad-bg);
+    border: 1px solid var(--sp-bad-border);
+}
+
+/* ---------- Bloques del examen ----------
+   Un bloque es un grupo de preguntas que comparten UN estimulo (o una pregunta individual): el estimulo se
+   pinta una sola vez y las tarjetas de las preguntas no lo repiten. En escritorio el estimulo queda fijo al hacer
+   scroll junto a las preguntas (dos columnas); en movil se apila arriba. */
+
+.saberpro-app .sp-block {
+    margin-bottom: 1.75rem;
+    scroll-margin-top: calc(var(--sp-sticky-top) + var(--sp-examheader-h, 98px) + 12px);
+}
+
+.saberpro-app .sp-block-head {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 0 0 .8rem;
+}
+
+.saberpro-app .sp-block-headicon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--sp-blue-600);
+    background: var(--sp-blue-50);
+    border: 1px solid var(--sp-blue-100);
+}
+
+.saberpro-app .sp-block-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--sp-navy);
+}
+
+.saberpro-app .sp-block-body {
+    display: block;
+}
+
+.saberpro-app .sp-block.has-stimulus .sp-block-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.saberpro-app .sp-block-questions {
+    min-width: 0;
+}
+
+.saberpro-app .sp-block-questions > .sp-qcard:last-child {
+    margin-bottom: 0;
+}
+
+/* Estimulo compartido (texto / tabla / grafico / linea de tiempo / codigo / Venn) */
+.saberpro-app .sp-stimulus {
+    position: relative;
+    min-width: 0;
+    border-radius: var(--sp-radius-sm);
+    background: var(--sp-plane);
+    border: 1px solid var(--sp-border);
+    border-left: 4px solid var(--sp-blue);
+    padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.saberpro-app .sp-stimulus-title {
+    margin: 0 0 .65rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--sp-navy);
+}
+
+.saberpro-app .sp-stimulus-text,
+.saberpro-app .sp-stimulus-intro {
+    max-width: 72ch;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-stimulus-text {
+    font-size: 1.02rem;
+    line-height: 1.75;
+}
+
+.saberpro-app .sp-stimulus-intro {
+    margin-bottom: .9rem;
+    font-size: .95rem;
+    line-height: 1.6;
+    color: var(--sp-ink-2);
+}
+
+.saberpro-app .sp-stimulus-text p,
+.saberpro-app .sp-stimulus-intro p {
+    margin: 0 0 .85rem;
+}
+
+.saberpro-app .sp-stimulus-text p:last-child,
+.saberpro-app .sp-stimulus-intro p:last-child {
+    margin-bottom: 0;
+}
+
+.saberpro-app .sp-data-table {
+    overflow-x: auto;
+    border-radius: var(--sp-radius-sm);
+    border: 1px solid var(--sp-border);
+    background: #fff;
+}
+
+.saberpro-app .sp-data-table table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: .95rem;
+}
+
+.saberpro-app .sp-data-table th {
+    background: #eef3fb;
+    color: var(--sp-navy);
+    font-weight: 700;
+    text-align: left;
+    padding: .65rem .9rem;
+    border-bottom: 1px solid var(--sp-border-strong);
+}
+
+.saberpro-app .sp-data-table td {
+    padding: .6rem .9rem;
+    border-bottom: 1px solid var(--sp-border);
+    color: var(--sp-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.saberpro-app .sp-data-table tbody th[scope="row"] {
+    background: transparent;
+    font-weight: 600;
+    border-bottom: 1px solid var(--sp-border);
+}
+
+.saberpro-app .sp-data-table tbody tr:nth-child(even) td {
+    background: #fafbfd;
+}
+
+.saberpro-app .sp-data-table tbody tr:last-child td,
+.saberpro-app .sp-data-table tbody tr:last-child th {
+    border-bottom: 0;
+}
+
+/* Grafico con su tabla de datos plegable (relevo del contraste y vista alternativa) */
+.saberpro-app .sp-chartfig,
+.saberpro-app .sp-venn,
+.saberpro-app .sp-code {
+    margin: 0;
+}
+
+.saberpro-app .sp-chartfig {
+    background: #fff;
+    border-radius: var(--sp-radius-sm);
+    border: 1px solid var(--sp-border);
+    padding: 1rem;
+}
+
+.saberpro-app .sp-chart-datatable {
+    margin-top: .8rem;
+}
+
+.saberpro-app .sp-chart-datatable summary {
+    display: inline-block;
+    cursor: pointer;
+    padding: .2rem 0;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--sp-blue-600);
+}
+
+.saberpro-app .sp-chart-datatable summary:focus-visible {
+    outline: 3px solid var(--sp-cyan);
+    outline-offset: 2px;
+}
+
+.saberpro-app .sp-chart-datatable .sp-data-table {
+    margin-top: .5rem;
+}
+
+/* Linea de tiempo */
+.saberpro-app .sp-timeline {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    margin: .25rem 0 0 .35rem;
+    padding: 0 0 0 1.35rem;
+    list-style: none;
+    border-left: 2px solid var(--sp-border-strong);
+}
+
+.saberpro-app .sp-timeline li {
+    position: relative;
+    display: grid;
+    gap: .1rem;
+}
+
+.saberpro-app .sp-timeline li::before {
+    content: "";
+    position: absolute;
+    top: .35rem;
+    left: calc(-1.35rem - 7px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--sp-blue);
+    border: 2px solid var(--sp-plane);
+    box-sizing: content-box;
+}
+
+.saberpro-app .sp-timeline-date {
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    color: var(--sp-blue-600);
+}
+
+.saberpro-app .sp-timeline-text {
+    color: var(--sp-ink);
+    line-height: 1.55;
+}
+
+/* Fragmento de codigo */
+.saberpro-app .sp-code figcaption {
+    margin-bottom: .4rem;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--sp-muted);
+}
+
+.saberpro-app .sp-code pre {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    overflow-x: auto;
+    border-radius: var(--sp-radius-sm);
+    background: #0b1633;
+    color: #e6edfb;
+    font-size: .88rem;
+    line-height: 1.6;
+    tab-size: 4;
+}
+
+.saberpro-app .sp-code code {
+    color: inherit;
+    background: transparent;
+    padding: 0;
+    font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    white-space: pre;
+}
+
+/* Diagrama de Venn (SVG propio) */
+.saberpro-app .sp-venn {
+    background: #fff;
+    border-radius: var(--sp-radius-sm);
+    border: 1px solid var(--sp-border);
+    padding: 1rem;
+}
+
+.saberpro-app .sp-venn svg {
+    display: block;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    margin: 0 auto;
+}
+
+.saberpro-app .sp-venn-name {
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--sp-navy);
+}
+
+.saberpro-app .sp-venn-value {
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--sp-ink);
+}
+
+/* Formulas de MathJax: nunca ensanchan la tarjeta. MathJax no parte una formula en varias lineas, asi que una
+   formula mas ancha que la columna se desplaza en horizontal dentro de su propio renglon (en bloque o en linea) en
+   vez de salirse de la pantalla. */
+.saberpro-app .MathJax_Display,
+.saberpro-app .MathJax_SVG_Display {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.saberpro-app .MathJax,
+.saberpro-app .MathJax_CHTML,
+.saberpro-app .MathJax_SVG {
+    display: inline-block !important;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+    scrollbar-width: thin;
+}
+
+.saberpro-app .MathJax_Display .MathJax,
+.saberpro-app .MathJax_Display .MathJax_CHTML {
+    display: inline !important;
+    overflow: visible;
+}
+
+/* Formula que sigue sin caber despues de achicarla (simulator_ui.js fitFormulas): sombra en el borde derecho. */
+.saberpro-app .sp-math-scroll {
+    box-shadow: inset -14px 0 10px -10px rgba(11, 22, 51, .35);
+    padding-bottom: 4px;
+}
+
+/* Textos largos de la IA (palabras, URLs o cifras sin espacios) se parten antes de salirse de su caja. */
+.saberpro-app .sp-question-text,
+.saberpro-app .sp-option-text,
+.saberpro-app .sp-feedback-text,
+.saberpro-app .sp-stimulus-title,
+.saberpro-app .sp-stimulus-text,
+.saberpro-app .sp-stimulus-intro,
+.saberpro-app .sp-timeline-date,
+.saberpro-app .sp-timeline-text,
+.saberpro-app .sp-data-table th,
+.saberpro-app .sp-data-table td,
+.saberpro-app .sp-chart-datatable summary {
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: auto;
+}
+
+/* Tabla y codigo mas anchos que la pantalla: se desplazan en horizontal y un aviso lo dice (simulator_ui.js pone
+   is-scrollable cuando de verdad no caben). */
+.saberpro-app .sp-scrollhint {
+    display: none;
+    align-items: center;
+    gap: .35rem;
+    margin-top: .4rem;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--sp-muted);
+}
+
+.saberpro-app .is-scrollable + .sp-scrollhint {
+    display: flex;
+}
+
+/* Preguntas de un bloque en pantallas de una sola columna: el estimulo queda arriba, lejos de las ultimas preguntas.
+   "Ver el texto" lleva al estimulo y el boton flotante devuelve a la pregunta. En escritorio no hace falta (el
+   estimulo queda fijo al lado de las preguntas). */
+.saberpro-app .sp-seestimulus {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: -.35rem 0 .9rem;
+    padding: .35rem .75rem;
+    border-radius: 999px;
+    border: 1px solid var(--sp-blue-100);
+    background: var(--sp-blue-50);
+    color: var(--sp-blue-600);
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.saberpro-app .sp-seestimulus:hover {
+    border-color: var(--sp-blue);
+}
+
+.saberpro-app .sp-seestimulus:focus-visible,
+.saberpro-app .sp-backtoquestion:focus-visible {
+    outline: 3px solid var(--sp-cyan);
+    outline-offset: 2px;
+}
+
+.saberpro-app .sp-backtoquestion {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    max-width: calc(100vw - 32px);
+    padding: .7rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: linear-gradient(135deg, var(--sp-navy-2), var(--sp-blue));
+    box-shadow: 0 10px 28px rgba(11, 22, 51, .28);
+    transform: translateX(-50%);
+    cursor: pointer;
+}
+
+.saberpro-app .sp-backtoquestion[hidden] {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .saberpro-app .sp-seestimulus {
+        display: none;
+    }
+}
+
+/* Chips de navegacion agrupados por bloque */
+.saberpro-app .sp-nav-group {
+    list-style: none;
+}
+
+.saberpro-app .sp-nav-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-app .sp-nav-group:not(.is-single) {
+    padding: .2rem .3rem;
+    border-radius: 999px;
+    background: var(--sp-plane);
+    border: 1px solid var(--sp-border);
+}
+
+/* Barra del examen compacta: el estimulo fijo de cada bloque necesita todo el alto posible, asi que la barra fija
+   ocupa una sola fila (progreso a la izquierda) y los chips de navegacion se desplazan en horizontal en vez de
+   apilarse en varias lineas. En movil el progreso y la navegacion quedan en dos filas. */
+.saberpro-app .sp-examheader {
+    flex-wrap: nowrap;
+    gap: .5rem 1.25rem;
+    padding: .6rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.saberpro-app .sp-examheader-progress {
+    flex: 0 0 15rem;
+    min-width: 0;
+}
+
+.saberpro-app .sp-examheader nav {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.saberpro-app .sp-examheader .sp-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: .2rem .1rem .4rem;
+    scrollbar-width: thin;
+}
+
+.saberpro-app .sp-examheader .sp-nav > li {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 767.98px) {
+    /* En celular la barra NO queda fija: con el progreso y los chips ocupaba cerca de un tercio de la pantalla y
+       tapaba el texto que se esta leyendo. Para volver al estimulo de un grupo esta "Ver el texto". */
+    .saberpro-app .sp-examheader {
+        position: relative;
+        top: auto;
+        flex-wrap: wrap;
+    }
+
+    .saberpro-app .sp-examheader-progress,
+    .saberpro-app .sp-examheader nav {
+        flex: 1 1 100%;
+    }
+}
+
+@media (min-width: 992px) {
+    .saberpro-app .sp-block.has-stimulus .sp-block-body {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: 1.25rem;
+    }
+
+    /* Graficos, tablas y demas materiales visuales piden mas ancho que un texto. */
+    .saberpro-app .sp-block.has-stimulus.kind-chart .sp-block-body,
+    .saberpro-app .sp-block.has-stimulus.kind-table .sp-block-body,
+    .saberpro-app .sp-block.has-stimulus.kind-other .sp-block-body {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    /* El estimulo acompana a las preguntas al hacer scroll, debajo de la barra fija del examen. */
+    .saberpro-app .sp-block.has-stimulus .sp-block-stimulus {
+        position: sticky;
+        top: calc(var(--sp-sticky-top) + var(--sp-examheader-h, 0px) + 12px);
+        max-height: calc(100vh - var(--sp-sticky-top) - var(--sp-examheader-h, 0px) - 28px);
+        overflow-y: auto;
+    }
+}
+
+.saberpro-app .sp-question-text {
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--sp-ink);
+    margin: 0 0 1rem;
+}
+
+/* Opciones de respuesta. Es un <fieldset>: por defecto un fieldset crece hasta el ancho minimo de su contenido
+   (min-inline-size: min-content), asi que una palabra o una formula larga lo ensanchaba fuera de la tarjeta. */
+.saberpro-app .sp-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .6rem;
+    min-width: 0;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.saberpro-app .sp-option {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    padding: .85rem 1rem;
+    margin: 0;
+    border-radius: var(--sp-radius-sm);
+    border: 1.5px solid var(--sp-border);
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.saberpro-app label.sp-option:hover {
+    border-color: var(--sp-blue);
+    background: var(--sp-blue-50);
+}
+
+.saberpro-app .sp-option-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.saberpro-app .sp-option-letter {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--sp-ink-2);
+    background: var(--sp-plane);
+    border: 1px solid var(--sp-border-strong);
+    transition: all .15s ease;
+}
+
+/* min-width: 0 es lo que deja que la opcion se encoja dentro de la tarjeta: sin eso, una palabra, una URL o una
+   formula largas empujaban la opcion (y la pagina entera) fuera de la pantalla. */
+.saberpro-app .sp-option-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: .25rem;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-option-input:checked ~ .sp-option-letter {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--sp-navy-2), var(--sp-blue));
+}
+
+.saberpro-app .sp-option-input:focus-visible ~ .sp-option-letter {
+    outline: 3px solid var(--sp-cyan);
+    outline-offset: 2px;
+}
+
+.saberpro-app label.sp-option:has(.sp-option-input:checked) {
+    border-color: var(--sp-blue);
+    background: var(--sp-blue-50);
+    box-shadow: 0 0 0 3px var(--sp-blue-100);
+}
+
+/* Opciones en modo revision (despues de responder) */
+.saberpro-app .sp-option.is-review {
+    cursor: default;
+}
+
+.saberpro-app .sp-option.is-muted {
+    opacity: .6;
+}
+
+.saberpro-app .sp-option.is-correctanswer {
+    border-color: var(--sp-good-border);
+    background: var(--sp-good-bg);
+}
+
+.saberpro-app .sp-option.is-correctanswer .sp-option-letter {
+    color: #fff;
+    border-color: transparent;
+    background: var(--sp-good);
+}
+
+.saberpro-app .sp-option.is-wronganswer {
+    border-color: var(--sp-bad-border);
+    background: var(--sp-bad-bg);
+}
+
+.saberpro-app .sp-option.is-wronganswer .sp-option-letter {
+    color: #fff;
+    border-color: transparent;
+    background: var(--sp-bad);
+}
+
+.saberpro-app .sp-option-tag {
+    flex: 0 0 auto;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.saberpro-app .is-correctanswer .sp-option-tag {
+    color: var(--sp-good);
+}
+
+.saberpro-app .is-wronganswer .sp-option-tag {
+    color: var(--sp-bad);
+}
+
+.saberpro-app .sp-qfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .6rem 1rem;
+    margin-top: 1.1rem;
+}
+
+/* La tarjeta comparte la fila con el estimulo (columna angosta): el boton nunca parte su texto y, si no cabe junto
+   a la pista, baja a la linea siguiente. */
+.saberpro-app .sp-qfoot .sp-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.saberpro-app .sp-hint {
+    color: var(--sp-muted);
+    font-size: .85rem;
+}
+
+/* Retroalimentacion */
+.saberpro-app .sp-feedback {
+    display: flex;
+    gap: .9rem;
+    margin-top: 1.1rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--sp-radius-sm);
+    background: #fffaf0;
+    border: 1px solid #f4e2bd;
+}
+
+.saberpro-app .sp-feedback .sp-icon-badge {
+    background: #fff3d6;
+    color: #a86a00;
+}
+
+.saberpro-app .sp-feedback > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.saberpro-app .sp-feedback-title {
+    display: block;
+    font-weight: 700;
+    color: var(--sp-ink);
+    margin-bottom: .2rem;
+}
+
+.saberpro-app .sp-feedback p {
+    margin: 0;
+    color: var(--sp-ink-2);
+}
+
+.saberpro-app .sp-feedback-evidence {
+    margin-top: .5rem !important;
+    font-size: .82rem;
+    color: var(--sp-muted) !important;
+}
+
+/* ---------- Resumen final ---------- */
+
+.saberpro-app .sp-result {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: center;
+}
+
+.saberpro-app .sp-result-figure {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--sp-navy);
+    margin: 0;
+}
+
+.saberpro-app .sp-result-figure small {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--sp-muted);
+}
+
+.saberpro-app .sp-result-caption {
+    color: var(--sp-muted);
+    font-size: .85rem;
+    margin: .35rem 0 0;
+}
+
+.saberpro-app .sp-result-headline {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 .3rem;
+}
+
+.saberpro-app .sp-result-text {
+    color: var(--sp-ink-2);
+    margin: 0 0 .9rem;
+}
+
+.saberpro-app .sp-result .sp-meter {
+    height: 12px;
+    max-width: 28rem;
+}
+
+.saberpro-app .sp-lists {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.saberpro-app .sp-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.saberpro-app .sp-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .7rem 0;
+    border-bottom: 1px solid var(--sp-border);
+}
+
+.saberpro-app .sp-list li:last-child {
+    border-bottom: 0;
+}
+
+.saberpro-app .sp-list-icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    font-size: .75rem;
+}
+
+.saberpro-app .sp-list-weak .sp-list-icon {
+    color: var(--sp-bad);
+    background: var(--sp-bad-bg);
+}
+
+.saberpro-app .sp-list-strong .sp-list-icon {
+    color: var(--sp-good);
+    background: var(--sp-good-bg);
+}
+
+.saberpro-app .sp-list-label {
+    flex: 1 1 auto;
+    color: var(--sp-ink);
+    font-size: .92rem;
+}
+
+.saberpro-app .sp-list-value {
+    flex: 0 0 auto;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--sp-ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.saberpro-app .sp-empty {
+    color: var(--sp-muted);
+    font-size: .9rem;
+    margin: 0;
+}
+
+.saberpro-app .sp-section-title {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 2rem 0 1rem;
+}
+
+.saberpro-app .sp-notice {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+    padding: .75rem 1rem;
+    border-radius: var(--sp-radius-sm);
+    background: var(--sp-warn-bg);
+    color: var(--sp-warn);
+    font-size: .9rem;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Reporte docente ---------- */
+
+.saberpro-app .sp-hero-compact {
+    padding: 1.75rem 2rem 1.5rem;
+}
+
+.saberpro-app .sp-hero-compact .sp-hero-facts {
+    margin-bottom: 0;
+}
+
+.saberpro-app .sp-hero-person {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.saberpro-app .sp-hero-person .sp-hero-title {
+    margin-top: .35rem;
+}
+
+.saberpro-app .sp-back {
+    margin-bottom: 1rem;
+}
+
+.saberpro-app .sp-btn-sm {
+    white-space: nowrap;
+    min-height: 36px;
+    padding: .4rem .9rem;
+    font-size: .85rem;
+}
+
+.saberpro-app .sp-kpis-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.saberpro-app .sp-kpi .sp-meter-sm {
+    margin-top: .6rem;
+}
+
+.saberpro-app .sp-meter-sm {
+    height: 6px;
+}
+
+.saberpro-app .sp-meter-support .sp-meter-fill {
+    background: var(--sp-bad);
+}
+
+.saberpro-app .sp-meter-progress .sp-meter-fill {
+    background: #d98e04;
+}
+
+.saberpro-app .sp-meter-mastery .sp-meter-fill {
+    background: #1d8a4a;
+}
+
+.saberpro-app .sp-icon-badge-lg {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 16px;
+    font-size: 1.35rem;
+}
+
+.saberpro-app .sp-icon-badge-warn {
+    background: var(--sp-warn-bg);
+    color: var(--sp-warn);
+}
+
+.saberpro-app .sp-icon-badge-bad {
+    background: var(--sp-bad-bg);
+    color: var(--sp-bad);
+}
+
+.saberpro-app .sp-emptystate {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.saberpro-app .sp-emptystate-text {
+    color: var(--sp-ink-2);
+    margin: 1rem auto 0;
+    max-width: 30rem;
+}
+
+.saberpro-app .sp-avatar {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--sp-blue-600);
+    background: var(--sp-blue-50);
+    border: 1px solid var(--sp-blue-100);
+}
+
+.saberpro-app .sp-avatar-lg {
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 1.5rem;
+    color: #fff;
+    background: rgba(255, 255, 255, .14);
+    border: 2px solid rgba(255, 255, 255, .35);
+}
+
+/* Distribucion del curso: una barra segmentada + leyenda con icono de color
+   y conteo, nunca solo el color. */
+.saberpro-app .sp-segbar {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--sp-plane);
+    margin-bottom: 1rem;
+}
+
+.saberpro-app .sp-seg {
+    display: block;
+    height: 100%;
+    min-width: 6px;
+}
+
+.saberpro-app .sp-seg-support,
+.saberpro-app .sp-dot-support {
+    background: var(--sp-bad);
+}
+
+.saberpro-app .sp-seg-progress,
+.saberpro-app .sp-dot-progress {
+    background: #d98e04;
+}
+
+.saberpro-app .sp-seg-mastery,
+.saberpro-app .sp-dot-mastery {
+    background: #1d8a4a;
+}
+
+.saberpro-app .sp-seglegend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.saberpro-app .sp-seglegend li {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .7rem .9rem;
+    border: 1px solid var(--sp-border);
+    border-radius: var(--sp-radius-sm);
+}
+
+.saberpro-app .sp-dot {
+    flex: 0 0 auto;
+    display: inline-block;
+    width: .65rem;
+    height: .65rem;
+    border-radius: 50%;
+}
+
+.saberpro-app .sp-seglegend-label {
+    flex: 1 1 auto;
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-seglegend-label small {
+    display: block;
+    font-weight: 400;
+    color: var(--sp-muted);
+    font-size: .78rem;
+}
+
+.saberpro-app .sp-seglegend-count {
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tablas del reporte */
+.saberpro-app .sp-table-scroll {
+    overflow-x: auto;
+    margin-top: 1rem;
+}
+
+.saberpro-app .sp-chart-wrap + .sp-table-scroll {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--sp-border);
+    padding-top: .5rem;
+}
+
+.saberpro-app .sp-table td {
+    vertical-align: middle;
+}
+
+.saberpro-app .sp-cell-label {
+    color: var(--sp-ink);
+    min-width: 16rem;
+}
+
+.saberpro-app .sp-inline-meter {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 9rem;
+}
+
+.saberpro-app .sp-inline-meter .sp-meter {
+    flex: 1 1 auto;
+    max-width: 7rem;
+}
+
+.saberpro-app .sp-count-bad {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    color: var(--sp-bad);
+    font-weight: 700;
+}
+
+.saberpro-app .sp-count-none {
+    color: var(--sp-muted);
+    font-weight: 400;
+}
+
+.saberpro-app .sp-cell-sub {
+    display: block;
+    color: var(--sp-muted);
+    font-size: .8rem;
+    font-weight: 400;
+    margin-top: .15rem;
+}
+
+.saberpro-app .sp-tag {
+    display: inline-block;
+    padding: .2rem .6rem;
+    border-radius: 6px;
+    background: var(--sp-warn-bg);
+    color: var(--sp-warn);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.saberpro-app .sp-band {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.saberpro-app .sp-band-support {
+    color: var(--sp-bad);
+    background: var(--sp-bad-bg);
+    border-color: var(--sp-bad-border);
+}
+
+.saberpro-app .sp-band-progress {
+    color: var(--sp-warn);
+    background: var(--sp-warn-bg);
+    border-color: #f2d9a6;
+}
+
+.saberpro-app .sp-band-mastery {
+    color: var(--sp-good);
+    background: var(--sp-good-bg);
+    border-color: var(--sp-good-border);
+}
+
+/* Ranking de errores */
+.saberpro-app .sp-rank {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.saberpro-app .sp-rank li {
+    display: flex;
+    gap: .9rem;
+    align-items: center;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--sp-border);
+}
+
+.saberpro-app .sp-rank li:last-child {
+    border-bottom: 0;
+}
+
+.saberpro-app .sp-rank-num {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--sp-warn);
+    background: var(--sp-warn-bg);
+}
+
+.saberpro-app .sp-rank-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.saberpro-app .sp-rank-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .4rem;
+}
+
+.saberpro-app .sp-rank-label {
+    font-weight: 600;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-rank-value {
+    flex: 0 0 auto;
+    color: var(--sp-muted);
+    font-size: .85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.saberpro-app .sp-rank-value strong {
+    color: var(--sp-ink);
+    font-size: .95rem;
+}
+
+.saberpro-app .sp-rank-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--sp-plane);
+    overflow: hidden;
+}
+
+.saberpro-app .sp-rank-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e9a93a, #d98e04);
+}
+
+/* Lista de estudiantes: busqueda + filtro por nivel */
+.saberpro-app .sp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: .5rem;
+}
+
+.saberpro-app .sp-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 16rem;
+    max-width: 22rem;
+    margin: 0;
+}
+
+.saberpro-app .sp-search .icon {
+    position: absolute;
+    left: .85rem;
+    color: var(--sp-muted);
+    margin: 0;
+    pointer-events: none;
+}
+
+.saberpro-app .sp-search input {
+    width: 100%;
+    min-height: 42px;
+    padding: .5rem .9rem .5rem 2.4rem;
+    border: 1px solid var(--sp-border-strong);
+    border-radius: 999px;
+    background: var(--sp-surface);
+    color: var(--sp-ink);
+    font-size: .92rem;
+}
+
+.saberpro-app .sp-search input:focus {
+    outline: none;
+    border-color: var(--sp-blue);
+    box-shadow: 0 0 0 3px rgba(43, 139, 250, .2);
+}
+
+.saberpro-app .sp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.saberpro-app .sp-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 36px;
+    padding: .35rem .8rem;
+    border-radius: 999px;
+    border: 1px solid var(--sp-border-strong);
+    background: var(--sp-surface);
+    color: var(--sp-ink-2);
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.saberpro-app .sp-filter:hover {
+    border-color: var(--sp-blue);
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-filter:focus-visible {
+    outline: 3px solid rgba(43, 139, 250, .45);
+    outline-offset: 2px;
+}
+
+.saberpro-app .sp-filter[aria-pressed="true"] {
+    background: var(--sp-navy);
+    border-color: var(--sp-navy);
+    color: #fff;
+}
+
+.saberpro-app .sp-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding: 0 .35rem;
+    border-radius: 999px;
+    background: var(--sp-plane);
+    color: var(--sp-ink-2);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.saberpro-app .sp-filter[aria-pressed="true"] .sp-filter-count {
+    background: rgba(255, 255, 255, .18);
+    color: #fff;
+}
+
+.saberpro-app .sp-toolbar-count {
+    color: var(--sp-muted);
+    font-size: .85rem;
+    margin: 0;
+}
+
+.saberpro-app .sp-students tbody tr {
+    transition: background-color .15s ease;
+}
+
+.saberpro-app .sp-students tbody tr:hover {
+    background: var(--sp-plane);
+}
+
+.saberpro-app .sp-students tr[hidden] {
+    display: none;
+}
+
+.saberpro-app .sp-person {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-width: 13rem;
+}
+
+.saberpro-app .sp-person-name {
+    display: block;
+    font-weight: 700;
+    color: var(--sp-ink);
+    text-decoration: none;
+}
+
+.theme-snap .saberpro-app a.sp-person-name:hover {
+    color: var(--sp-blue-600) !important;
+    text-decoration: underline;
+}
+
+.saberpro-app .sp-person-meta {
+    display: block;
+    color: var(--sp-muted);
+    font-size: .8rem;
+}
+
+.saberpro-app .sp-cell-weakest {
+    max-width: 20rem;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.saberpro-app .sp-students-empty {
+    text-align: center;
+    padding: 1.5rem 0 .5rem;
+}
+
+/* ---------- Animaciones ---------- */
+
+@keyframes sp-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes sp-indeterminate {
+    0% {
+        left: -35%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+@keyframes sp-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes sp-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(101, 203, 227, .6);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(101, 203, 227, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(101, 203, 227, 0);
+    }
+}
+
+@keyframes sp-fadein {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.saberpro-app .sp-fadein {
+    animation: sp-fadein .35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saberpro-app *,
+    .saberpro-app *::before,
+    .saberpro-app *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+    }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 767.98px) {
+    .saberpro-app .sp-hero {
+        padding: 1.6rem 1.35rem;
+        border-radius: 16px;
+    }
+
+    .saberpro-app .sp-hero-title {
+        font-size: 1.55rem;
+    }
+
+    .saberpro-app .sp-steps,
+    .saberpro-app .sp-kpis,
+    .saberpro-app .sp-lists,
+    .saberpro-app .sp-chart-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .saberpro-app .sp-kpis {
+        gap: .6rem;
+    }
+
+    .saberpro-app .sp-result {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .saberpro-app .sp-card,
+    .saberpro-app .sp-qcard {
+        padding: 1.1rem;
+    }
+
+    .saberpro-app .sp-examheader {
+        padding: .75rem .9rem;
+    }
+
+    .saberpro-app .sp-qfoot {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .saberpro-app .sp-qfoot .sp-btn {
+        width: 100%;
+    }
+
+    .saberpro-app .sp-kpis-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .saberpro-app .sp-seglegend {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .5rem;
+    }
+
+    .saberpro-app .sp-hero-compact {
+        padding: 1.4rem 1.25rem;
+    }
+
+    .saberpro-app .sp-hero-person {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .75rem;
+    }
+
+    .saberpro-app .sp-avatar-lg {
+        width: 3.5rem;
+        height: 3.5rem;
+        font-size: 1.2rem;
+    }
+
+    .saberpro-app .sp-search {
+        max-width: none;
+    }
+
+    /* La lista de estudiantes pasa a tarjetas apiladas: sin scroll lateral. */
+    .saberpro-app .sp-students thead {
+        display: none;
+    }
+
+    .saberpro-app .sp-students tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .6rem 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--sp-border);
+    }
+
+    .saberpro-app .sp-students td {
+        padding: 0;
+        border: 0;
+    }
+
+    .saberpro-app .sp-students td:first-child,
+    .saberpro-app .sp-students .sp-cell-weakest,
+    .saberpro-app .sp-students td:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .saberpro-app .sp-students td:last-child {
+        text-align: left !important;
+    }
+
+    .saberpro-app .sp-students .sp-btn {
+        width: 100%;
+    }
+
+    .saberpro-app .sp-cell-label {
+        min-width: 12rem;
+    }
+
+    .saberpro-app .sp-rank-head {
+        flex-direction: column;
+        gap: .15rem;
+    }
+
+    /* Chips de navegacion con objetivo tactil suficiente. */
+    .saberpro-app .sp-chip-nav {
+        min-width: 2.5rem;
+        height: 2.5rem;
+    }
+}
+
+/* Celulares: el tema deja poco ancho a la actividad (en 360px quedan unos 270px), asi que se recortan los
+   margenes internos para que el texto de las opciones no quede en una columna de pocas palabras. */
+@media (max-width: 575.98px) {
+    .saberpro-app .sp-card,
+    .saberpro-app .sp-qcard {
+        padding: 1rem .85rem;
+    }
+
+    .saberpro-app .sp-qhead {
+        gap: .5rem;
+        margin-bottom: .8rem;
+    }
+
+    .saberpro-app .sp-qnum {
+        letter-spacing: .03em;
+    }
+
+    .saberpro-app .sp-question-text {
+        font-size: 1.02rem;
+    }
+
+    .saberpro-app .sp-option {
+        gap: .6rem;
+        padding: .7rem .75rem;
+    }
+
+    .saberpro-app .sp-option-letter {
+        width: 1.8rem;
+        height: 1.8rem;
+        font-size: .82rem;
+    }
+
+    .saberpro-app .sp-option-text {
+        padding-top: .15rem;
+    }
+
+    /* En revision la etiqueta "Tu respuesta" baja a su propia linea en vez de apretar el texto de la opcion. */
+    .saberpro-app .sp-option.is-review {
+        flex-wrap: wrap;
+    }
+
+    /* Base 0: con flex-wrap, una base "auto" (el ancho de todo el texto) mandaba el texto a la linea de abajo. */
+    .saberpro-app .sp-option.is-review .sp-option-text {
+        flex: 1 1 0;
+    }
+
+    .saberpro-app .sp-option.is-review .sp-option-tag {
+        flex: 1 1 100%;
+        padding-left: calc(1.8rem + .6rem);
+    }
+
+    .saberpro-app .sp-feedback {
+        gap: .65rem;
+        padding: .85rem .8rem;
+    }
+
+    .saberpro-app .sp-stimulus {
+        padding: .9rem .8rem 1rem;
+    }
+
+    .saberpro-app .sp-stimulus-text {
+        font-size: .98rem;
+        line-height: 1.65;
+    }
+
+    .saberpro-app .sp-chartfig,
+    .saberpro-app .sp-venn {
+        padding: .6rem;
+    }
+
+    .saberpro-app .sp-data-table th,
+    .saberpro-app .sp-data-table td {
+        padding: .5rem .6rem;
+    }
+
+    .saberpro-app .sp-data-table table {
+        font-size: .88rem;
+    }
+
+    .saberpro-app .sp-code pre {
+        padding: .75rem .8rem;
+        font-size: .8rem;
+    }
+
+    .saberpro-app .sp-timeline {
+        padding-left: 1.1rem;
+    }
+
+    .saberpro-app .sp-timeline li::before {
+        left: calc(-1.1rem - 7px);
+    }
+}
+
+/* Pagina del intento: MathJax mide las formulas con elementos ocultos fuera de la actividad y, mientras dibuja,
+   alguno puede quedar mas ancho que un celular; el navegador movil entonces abria la pagina alejada. Solo en esta
+   pagina se recorta el desborde horizontal (clip no crea un contenedor de scroll: la barra fija sigue funcionando). */
+body#page-mod-saberpro-attempt {
+    overflow-x: clip;
+}
+
+/* =====================================================================
+   V3: tablero del simulacro (portada del curso y view.php), ruta del
+   estudiante, tarjetas por competencia, examen por modulos y panel de
+   resultados. Misma identidad: navy + azul, estados con icono y texto.
+   ===================================================================== */
+
+.saberpro-app {
+    --sp-comp: var(--sp-blue);
+    --sp-tone-support: #d64541;
+    --sp-tone-progress: #e3a008;
+    --sp-tone-mastery: #1d8a4a;
+    --sp-ring-track: #e6ebf3;
+    --sp-ring-hole: #fff;
+}
+
+/* Colores por competencia (borde y acentos de su tarjeta). */
+.saberpro-app .sp-c1 { --sp-comp: #2b8bfa; }
+.saberpro-app .sp-c2 { --sp-comp: #7c4dff; }
+.saberpro-app .sp-c3 { --sp-comp: #00a3a3; }
+.saberpro-app .sp-c4 { --sp-comp: #f0803c; }
+.saberpro-app .sp-c5 { --sp-comp: #d6336c; }
+.saberpro-app .sp-c6 { --sp-comp: #5c7c2a; }
+
+.saberpro-app .sp-btn-lg {
+    min-height: 52px;
+    padding: .8rem 1.4rem;
+    font-size: 1.02rem;
+}
+
+/* ---------- Hero del tablero ---------- */
+
+.saberpro-app .sp-hub-hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2rem;
+    align-items: center;
+    border-radius: 22px;
+    padding: 2.25rem 2.5rem;
+    margin-bottom: 1.75rem;
+    color: #fff;
+    background: linear-gradient(120deg, var(--sp-navy) 0%, var(--sp-navy-2) 55%, var(--sp-blue) 100%);
+    box-shadow: var(--sp-shadow-lg);
+    --sp-ring-track: rgba(255, 255, 255, .18);
+    --sp-ring-hole: #0c2257;
+}
+
+.saberpro-app .sp-hub-hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -90px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(101, 203, 227, .32), rgba(101, 203, 227, 0) 70%);
+    pointer-events: none;
+}
+
+.saberpro-app .sp-hub-hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.saberpro-app .sp-hub-hero .sp-eyebrow {
+    color: var(--sp-cyan);
+}
+
+.saberpro-app .sp-hub-title {
+    font-size: 2.1rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: .5rem 0 .6rem;
+    color: #fff;
+}
+
+.saberpro-app .sp-hub-greeting {
+    max-width: 40rem;
+    color: rgba(255, 255, 255, .86);
+    margin-bottom: 1.25rem;
+}
+
+.saberpro-app .sp-hub-next {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+.saberpro-app .sp-hub-next-label {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--sp-cyan);
+}
+
+.saberpro-app .sp-hub-hero-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    min-width: 180px;
+}
+
+.saberpro-app .sp-hub-ringlabel {
+    margin: 0;
+    font-size: .85rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, .85);
+}
+
+.saberpro-app .sp-hub-facts {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    margin: .4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: .85rem;
+    color: rgba(255, 255, 255, .85);
+}
+
+.saberpro-app .sp-hub-facts li {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.saberpro-app .sp-hub-facts-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.saberpro-app .sp-hub-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    gap: .75rem;
+}
+
+.saberpro-app .sp-hub-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    padding: .85rem 1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .18);
+}
+
+.saberpro-app .sp-hub-kpi-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.saberpro-app .sp-hub-kpi-label {
+    font-size: .8rem;
+    color: rgba(255, 255, 255, .82);
+}
+
+.saberpro-app .sp-hub-kpi.is-risk .sp-hub-kpi-value {
+    color: #ffb4b0;
+}
+
+.saberpro-app .sp-on-dark {
+    color: rgba(255, 255, 255, .75);
+}
+
+/* ---------- Anillo de dominio (CSS puro) ---------- */
+
+.saberpro-app .sp-ring,
+.saberpro-app .sp-ring.sp-band-support,
+.saberpro-app .sp-ring.sp-band-progress,
+.saberpro-app .sp-ring.sp-band-mastery,
+.saberpro-app .sp-ring.sp-band-none {
+    --sp-tone: var(--sp-blue);
+    position: relative;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--sp-tone) calc(var(--sp-ring, 0) * 1%), var(--sp-ring-track) 0);
+}
+
+.saberpro-app .sp-ring.sp-band-support { --sp-tone: var(--sp-tone-support); }
+.saberpro-app .sp-ring.sp-band-progress { --sp-tone: var(--sp-tone-progress); }
+.saberpro-app .sp-ring.sp-band-mastery { --sp-tone: var(--sp-tone-mastery); }
+
+.saberpro-app .sp-ring::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--sp-ring-hole);
+}
+
+.saberpro-app .sp-ring-value {
+    position: relative;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-hub-hero .sp-ring-value {
+    color: #fff;
+}
+
+.saberpro-app .sp-ring-value small {
+    font-size: .65em;
+    font-weight: 600;
+}
+
+.saberpro-app .sp-ring-lg,
+.saberpro-app .sp-ring.sp-ring-lg {
+    width: 128px;
+    height: 128px;
+}
+
+.saberpro-app .sp-ring-lg::before {
+    inset: 12px;
+}
+
+.saberpro-app .sp-ring-lg .sp-ring-value {
+    font-size: 2rem;
+}
+
+/* ---------- Ruta (4 pasos) ---------- */
+
+.saberpro-app .sp-route {
+    margin-bottom: 1.75rem;
+}
+
+.saberpro-app .sp-route-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+}
+
+.saberpro-app .sp-route-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding: 1.1rem 1.1rem 1.2rem;
+    border-radius: var(--sp-radius);
+    background: var(--sp-surface);
+    border: 1px solid var(--sp-border);
+    box-shadow: var(--sp-shadow);
+}
+
+.saberpro-app .sp-route-num {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-weight: 700;
+    background: var(--sp-blue-50);
+    color: var(--sp-blue-600);
+}
+
+.saberpro-app .sp-route-body {
+    min-width: 0;
+}
+
+.saberpro-app .sp-route-title {
+    margin: 0 0 .3rem;
+    font-weight: 700;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-route-state {
+    display: inline-block;
+    margin-left: .25rem;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    background: var(--sp-blue-50);
+    color: var(--sp-blue-600);
+    vertical-align: middle;
+}
+
+.saberpro-app .sp-route-text {
+    margin: 0 0 .7rem;
+    font-size: .88rem;
+    color: var(--sp-ink-2);
+}
+
+.saberpro-app .sp-route-step.is-done {
+    border-color: var(--sp-good-border);
+}
+
+.saberpro-app .sp-route-step.is-done .sp-route-num {
+    background: var(--sp-good);
+    color: #fff;
+}
+
+.saberpro-app .sp-route-step.is-done .sp-route-state {
+    background: var(--sp-good-bg);
+    color: var(--sp-good);
+}
+
+.saberpro-app .sp-route-step.is-active,
+.saberpro-app .sp-route-step.is-open {
+    border-color: var(--sp-blue);
+    box-shadow: 0 0 0 3px rgba(43, 139, 250, .15), var(--sp-shadow);
+}
+
+.saberpro-app .sp-route-step.is-active .sp-route-num,
+.saberpro-app .sp-route-step.is-open .sp-route-num {
+    background: var(--sp-blue);
+    color: #fff;
+}
+
+.saberpro-app .sp-route-step.is-locked,
+.saberpro-app .sp-route-step.is-off {
+    background: var(--sp-plane);
+    box-shadow: none;
+}
+
+.saberpro-app .sp-route-step.is-locked .sp-route-num,
+.saberpro-app .sp-route-step.is-off .sp-route-num {
+    background: #e7ebf2;
+    color: var(--sp-muted);
+}
+
+.saberpro-app .sp-route-step.is-locked .sp-route-state,
+.saberpro-app .sp-route-step.is-off .sp-route-state {
+    background: #e7ebf2;
+    color: var(--sp-muted);
+}
+
+/* ---------- Tarjetas por competencia ---------- */
+
+.saberpro-app .sp-compgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.saberpro-app .sp-compcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    padding: 1.2rem 1.2rem 1rem;
+    border-radius: var(--sp-radius);
+    background: var(--sp-surface);
+    border: 1px solid var(--sp-border);
+    border-top: 5px solid var(--sp-comp);
+    box-shadow: var(--sp-shadow);
+}
+
+.saberpro-app .sp-compcard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.saberpro-app .sp-compcard-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-compcard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+    margin: 0;
+}
+
+.saberpro-app .sp-compcard-stats > div {
+    padding: .5rem .6rem;
+    border-radius: 10px;
+    background: var(--sp-plane);
+}
+
+.saberpro-app .sp-compcard-stats dt {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--sp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.saberpro-app .sp-compcard-stats dd {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-compcard-weak {
+    display: flex;
+    gap: .45rem;
+    margin: 0;
+    font-size: .85rem;
+    color: var(--sp-ink-2);
+}
+
+.saberpro-app .sp-compcard-weak .icon {
+    color: var(--sp-comp);
+}
+
+.saberpro-app .sp-compcard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.saberpro-app .sp-compcard-lock {
+    display: flex;
+    gap: .4rem;
+    font-size: .8rem;
+    color: var(--sp-muted);
+}
+
+.saberpro-app .sp-compcard-link {
+    margin-top: auto;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--sp-blue-600);
+}
+
+.saberpro-app .sp-compdot {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    border-radius: 50%;
+    background: var(--sp-comp);
+    vertical-align: middle;
+}
+
+.saberpro-app .sp-hub-real {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+/* Listas de porcentaje (evidencias, afirmaciones, competencias). */
+.saberpro-app .sp-complist {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-app .sp-complist-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 30%) auto;
+    align-items: center;
+    gap: .75rem;
+}
+
+.saberpro-app .sp-complist-label {
+    font-size: .9rem;
+    color: var(--sp-ink);
+}
+
+.saberpro-app .sp-complist-label small,
+.saberpro-app .sp-complist-value small {
+    color: var(--sp-muted);
+}
+
+.saberpro-app .sp-complist-value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.saberpro-app .sp-complist-compact .sp-complist-item {
+    grid-template-columns: minmax(0, 1fr) 70px auto;
+    font-size: .82rem;
+}
+
+/* Barras coloreadas por banda (la pista toma el tono claro de la banda). */
+.saberpro-app .sp-meter.sp-band-support .sp-meter-fill { background: var(--sp-tone-support); }
+.saberpro-app .sp-meter.sp-band-progress .sp-meter-fill { background: var(--sp-tone-progress); }
+.saberpro-app .sp-meter.sp-band-mastery .sp-meter-fill { background: var(--sp-tone-mastery); }
+
+.saberpro-app .sp-meter.sp-band-support,
+.saberpro-app .sp-meter.sp-band-progress,
+.saberpro-app .sp-meter.sp-band-mastery,
+.saberpro-app .sp-meter.sp-band-none {
+    border: 0;
+    padding: 0;
+}
+
+.saberpro-app .sp-gain-up {
+    color: var(--sp-good);
+    font-weight: 700;
+}
+
+.saberpro-app .sp-gain-down {
+    color: var(--sp-bad);
+    font-weight: 700;
+}
+
+/* Detalle de competencia: afirmaciones plegables. */
+.saberpro-app .sp-afirmaciones {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.saberpro-app .sp-afirmacion {
+    border: 1px solid var(--sp-border);
+    border-radius: 12px;
+    padding: .75rem 1rem;
+}
+
+.saberpro-app .sp-afirmacion summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    font-weight: 700;
+    margin-bottom: .5rem;
+}
+
+.saberpro-app .sp-afirmacion-pct {
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    font-size: .85rem;
+}
+
+/* ---------- Examen por modulos ---------- */
+
+.saberpro-app .sp-examheader.is-exam {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem 1rem;
+    align-items: center;
+}
+
+.saberpro-app .sp-examheader.is-exam nav {
+    grid-column: 1 / -1;
+}
+
+.saberpro-app .sp-examheader-actions {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.saberpro-app .sp-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .25rem .75rem;
+    border-radius: 999px;
+    background: var(--sp-navy);
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.saberpro-app .sp-timer.is-low {
+    background: #9a5b00;
+}
+
+.saberpro-app .sp-timer.is-critical {
+    background: var(--sp-bad);
+}
+
+.saberpro-app .sp-chip-nav.is-answered {
+    background: var(--sp-blue-50);
+    border-color: var(--sp-blue);
+    color: var(--sp-blue-600);
+}
+
+.saberpro-app .sp-status-exam {
+    background: var(--sp-blue-50);
+    color: var(--sp-blue-600);
+}
+
+.saberpro-app .sp-qcard.is-saved .sp-status-exam::before {
+    content: "\2713  ";
+}
+
+.saberpro-app .sp-pause .sp-callout {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+}
+
+.saberpro-app .sp-pause .sp-callout p {
+    margin-bottom: .75rem;
+}
+
+.saberpro-app .sp-modules {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.saberpro-app .sp-module {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem .9rem;
+    border-radius: 12px;
+    border: 1px solid var(--sp-border);
+}
+
+.saberpro-app .sp-module-num {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--sp-blue-50);
+    color: var(--sp-blue-600);
+    font-weight: 700;
+}
+
+.saberpro-app .sp-module-label {
+    font-weight: 700;
+}
+
+.saberpro-app .sp-module-meta {
+    font-size: .85rem;
+    color: var(--sp-muted);
+}
+
+.saberpro-app .sp-module.is-done .sp-module-num {
+    background: var(--sp-good);
+    color: #fff;
+}
+
+.saberpro-app .sp-module.is-next {
+    border-color: var(--sp-blue);
+    box-shadow: 0 0 0 3px rgba(43, 139, 250, .12);
+}
+
+/* ---------- Panel de resultados ---------- */
+
+.saberpro-app .sp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--sp-border);
+}
+
+.saberpro-app .sp-tab {
+    padding: .6rem 1rem;
+    margin-bottom: -2px;
+    border-bottom: 3px solid transparent;
+    font-weight: 600;
+    color: var(--sp-ink-2);
+    text-decoration: none;
+}
+
+.saberpro-app .sp-tab.is-active {
+    border-bottom-color: var(--sp-blue);
+    color: var(--sp-navy);
+}
+
+.theme-snap .saberpro-app a.sp-tab:hover {
+    color: var(--sp-navy) !important;
+}
+
+.saberpro-app .sp-report-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+}
+
+.saberpro-app .sp-report-group .groupselector {
+    margin: 0;
+}
+
+.saberpro-app .sp-comptabs {
+    margin-bottom: 1.25rem;
+}
+
+.saberpro-app .sp-heat {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.saberpro-app .sp-heat-row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+}
+
+.saberpro-app .sp-heat-label {
+    font-weight: 700;
+}
+
+.saberpro-app .sp-heat-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: .5rem;
+}
+
+.saberpro-app .sp-heat-cell {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    padding: .55rem .7rem;
+    border-radius: 10px;
+    border: 1px solid var(--sp-border);
+    background: var(--sp-plane);
+    font-size: .8rem;
+}
+
+.saberpro-app .sp-heat-name {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.saberpro-app .sp-heat-cell strong {
+    font-size: 1.05rem;
+}
+
+.saberpro-app .sp-students-table th {
+    min-width: 7rem;
+    white-space: normal;
+}
+
+.saberpro-app .sp-students-table td {
+    white-space: nowrap;
+}
+
+/* Filtros activos: el tema pinta el texto de todo enlace en navy; sobre el fondo navy debe ir en blanco. */
+.theme-snap .saberpro-app a.sp-filter[aria-pressed="true"],
+.theme-snap .saberpro-app a.sp-filter[aria-pressed="true"]:hover {
+    color: #fff !important;
+}
+
+.saberpro-app .sp-chiplist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- Responsive del tablero ---------- */
+
+@media (max-width: 991.98px) {
+    .saberpro-app .sp-route-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .saberpro-app .sp-hub-hero {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1.6rem 1.35rem;
+        border-radius: 16px;
+        gap: 1.25rem;
+    }
+
+    .saberpro-app .sp-hub-title {
+        font-size: 1.55rem;
+    }
+
+    .saberpro-app .sp-hub-hero-side {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        min-width: 0;
+    }
+
+    .saberpro-app .sp-ring-lg,
+    .saberpro-app .sp-ring.sp-ring-lg {
+        width: 96px;
+        height: 96px;
+    }
+
+    .saberpro-app .sp-ring-lg .sp-ring-value {
+        font-size: 1.5rem;
+    }
+
+    .saberpro-app .sp-route-steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .saberpro-app .sp-hub-real {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .saberpro-app .sp-heat-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .4rem;
+    }
+
+    .saberpro-app .sp-complist-item {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .saberpro-app .sp-complist-item .sp-meter {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .saberpro-app .sp-examheader.is-exam {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .saberpro-app .sp-examheader-actions {
+        grid-row: auto;
+        grid-column: auto;
+    }
+
+    .saberpro-app .sp-module {
+        grid-template-columns: 32px minmax(0, 1fr);
+    }
+
+    .saberpro-app .sp-module-meta {
+        grid-column: 2;
+    }
+}
+
+/* =====================================================================
+   Portada: el tablero como contenido de la actividad en la pagina del
+   curso. Con "Secciones personalizadas" (format_topics) y Snap ocupa todo
+   el ancho de la seccion y se oculta la tarjeta de la actividad (icono,
+   nombre, enlaces): solo queda el tablero. Todo acotado a
+   body.format-topics:not(.editing) y al <li> que contiene el tablero (los
+   cursos de mosaicos comparten las clases de Snap). En edicion se ve la
+   tarjeta normal con una nota.
+   ===================================================================== */
+
+.saberpro-portada .sp-hub-editnote {
+    display: none;
+}
+
+body.editing .saberpro-portada .sp-hub {
+    display: none;
+}
+
+body.editing .saberpro-portada .sp-hub-editnote {
+    display: block;
+    padding: .5rem .75rem;
+    border-radius: 8px;
+    background: #eef5ff;
+    color: #133c80;
+    font-size: .9rem;
+}
+
+/* Cadena de contenedores de Snap hasta el tablero (medida en el DOM real): .row con margen, .col-lg-12 con
+   relleno de Bootstrap, #region-main con margen, .course-content con max-width 864px y ul.sections con 40px de
+   relleno. Se anulan solo en la pagina que contiene el tablero. */
+body.format-topics:not(.editing) #region-main:has(.saberpro-portada),
+body.format-topics:not(.editing) #region-main-box:has(.saberpro-portada),
+body.format-topics:not(.editing) .course-content:has(.saberpro-portada),
+body.format-topics:not(.editing) ul.sections:has(.saberpro-portada) {
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+body.format-topics:not(.editing) #snap-course-wrapper > .row:has(.saberpro-portada) {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+body.format-topics:not(.editing) .col-lg-12:has(.saberpro-portada) {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+}
+
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) .sectionname,
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) .course-section-header,
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) .section-navigation,
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) .edit-summary,
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) .section_footer,
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) .snap-buttons {
+    display: none !important;
+}
+
+/* Todo lo que esta dentro de la tarjeta y no lleva al tablero (icono, nombre, chevron de Snap, fechas) se oculta. */
+body.format-topics:not(.editing) li.saberpro-dashboard :not(.saberpro-portada):not(:has(.saberpro-portada)):not(.saberpro-portada *) {
+    display: none !important;
+}
+
+/* El camino hasta el tablero queda sin caja: sin borde, fondo, sombra ni relleno. */
+body.format-topics:not(.editing) li.saberpro-dashboard,
+body.format-topics:not(.editing) li.saberpro-dashboard :has(.saberpro-portada) {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard),
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) > .content,
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) ul[data-for="cmlist"] {
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.saberpro-portada {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 .25rem 1rem;
+}
+
+.saberpro-portada .saberpro-app {
+    text-align: left;
+}
+
+/* La seccion de la portada es solo del tablero: las demas actividades de esa seccion (por ejemplo el foro de avisos
+   que Moodle crea en la seccion General) no se muestran fuera del modo edicion. */
+body.format-topics:not(.editing) li.section:has(li.saberpro-dashboard) li.activity:not(.saberpro-dashboard) {
+    display: none !important;
+}
+
+/* El contenido de actividad de Snap parte palabras largas en cualquier letra; el tablero corta solo entre palabras. */
+.saberpro-app.sp-hub,
+.saberpro-app.sp-hub * {
+    word-break: normal !important;
+    overflow-wrap: break-word;
+    hyphens: manual;
+}
+
+.saberpro-app .sp-hub-real {
+    max-width: none;
+}
+
+/* =====================================================================
+   Formato Una sola actividad (format_singleactivity) con Snap: el
+   simulacro es lo unico del curso, asi que sus paginas (tablero,
+   intento, competencia, reportes) ocupan todo el ancho disponible.
+   Medido en el DOM real: #region-main tenia max-width 1198px centrado,
+   margen de 89px y relleno de 55px (el tablero quedaba en 1088 de 1425px;
+   en movil 294 de 390px). Se quitan margen, tope y relleno, se deja una
+   franja pequena a cada lado, y se oculta el titulo del curso (queda solo
+   para lectores de pantalla) y el nombre de la actividad (el tablero ya
+   lo muestra). El riel lateral de Snap (margen derecho de #page) se
+   respeta. Todo acotado a body.format-singleactivity.path-mod-saberpro.
+   ===================================================================== */
+
+body.format-singleactivity.path-mod-saberpro #region-main-box,
+body.format-singleactivity.path-mod-saberpro #region-main {
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+body.format-singleactivity.path-mod-saberpro #region-main {
+    padding: 8px clamp(8px, 1.6vw, 24px) 32px !important;
+    background: transparent !important;
+}
+
+body.format-singleactivity.path-mod-saberpro[class*="cmid-"] #region-main > h2 {
+    display: none !important;
+}
+
+body.format-singleactivity.path-mod-saberpro #page-header {
+    min-height: 0 !important;
+    padding: 12px clamp(8px, 1.6vw, 24px) 0 !important;
+    border-bottom: 0 !important;
+}
+
+body.format-singleactivity.path-mod-saberpro #page-mast {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+body.format-singleactivity.path-mod-saberpro #page-header .breadcrumb-nav {
+    margin: 0 !important;
+}
+
+body.format-singleactivity.path-mod-saberpro #region-main .saberpro-app {
+    max-width: 1800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+body.format-singleactivity.path-mod-saberpro #region-main > .page-context-header {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.format-singleactivity.path-mod-saberpro #region-main > .activity-header {
+    margin-bottom: 8px !important;
+}
+
+/* Red y guardado (simulator_ui: cola de guardado del examen). */
+.sp-netbanner {
+    position: fixed;
+    left: 50%;
+    top: 70px;
+    z-index: 1100;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #7c2d12;
+    color: #fff;
+    font-weight: 600;
+}
+.sp-netbanner[hidden] {
+    display: none;
+}
+.saberpro-question.is-unsaved {
+    outline: 2px dashed #f97316;
+}
+.sp-chip-nav.is-unsaved {
+    border-color: #f97316 !important;
+}

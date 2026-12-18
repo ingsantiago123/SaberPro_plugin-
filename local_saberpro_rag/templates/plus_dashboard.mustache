@@ -1,0 +1,171 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_dashboard
+
+    Centro de control del motor con el diseno INCConnection Plus: avisos que requieren atencion, cifras, estado por
+    competencia (tarjetas de modulo con sus requisitos), ultimos documentos, conexiones y "como funciona" en pasos.
+    Mismo contexto que dashboard.mustache (con licon de plus::lucidify).
+
+    Example context (json):
+    {"header": {"title": "Panel", "sectionicon": "layout-dashboard"}, "hasattention": false, "allgood": true,
+     "allgoodtext": "Todo listo", "kpis": [], "hascompetencies": false, "competencies": [], "connections": [], "flow": []}
+}}
+<div class="sprag-plus spp-admin inc-space-y-8 inc-pb-12">
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    {{#hasattention}}
+    <section class="spp-attention" aria-labelledby="spp-attention-title">
+        <div class="spp-attention__head">
+            <div class="inc-icon-tile inc-icon-tile--md inc-icon-tile--orange"><svg class="inc-icon inc-icon--lg" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg></div>
+            <h2 class="spp-attention__title" id="spp-attention-title">{{#str}}attentiontitle, local_saberpro_rag{{/str}}</h2>
+        </div>
+        <ul class="spp-attention__list">
+            {{#attention}}
+            <li class="spp-attention__item is-{{level}}">
+                <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-{{licon}}"></use></svg>
+                <span class="spp-attention__text">{{{text}}}</span>
+                {{#url}}<a class="inc-btn inc-btn--soft spp-btn-sm" href="{{url}}">{{linklabel}} <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg></a>{{/url}}
+            </li>
+            {{/attention}}
+        </ul>
+    </section>
+    {{/hasattention}}
+    {{#allgood}}
+    <div class="inc-banner inc-banner--cyan" role="status">
+        <div class="inc-icon-tile inc-icon-tile--md inc-icon-tile--cyan"><svg class="inc-icon inc-icon--lg" aria-hidden="true"><use href="#inc-i-circle-check"></use></svg></div>
+        <div class="inc-banner__body"><h3 class="inc-banner__title">{{#str}}allgoodtitle, local_saberpro_rag{{/str}}</h3><p class="inc-banner__text">{{allgoodtext}}</p></div>
+    </div>
+    {{/allgood}}
+
+    <div class="spp-statgrid inc-stagger">
+        {{#kpis}}
+        <a class="spp-statcard{{#tone}} is-{{tone}}{{/tone}}" href="{{url}}">
+            <span class="spp-statcard__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-{{licon}}"></use></svg></span>
+            <span class="spp-statcard__label">{{label}}</span>
+            <span class="spp-statcard__value">{{value}}</span>
+            <span class="spp-statcard__sub">{{sub}}</span>
+        </a>
+        {{/kpis}}
+    </div>
+
+    <div class="inc-split">
+        <div class="inc-split__main">
+            <div class="spp-section-head">
+                <h2 class="inc-section-title spp-section-title"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-target"></use></svg> {{#str}}statusbycompetency, local_saberpro_rag{{/str}}</h2>
+                <p class="spp-section-sub">{{#str}}statusbycompetency_help, local_saberpro_rag{{/str}}</p>
+            </div>
+
+            {{^hascompetencies}}
+            <div class="spp-message spp-message--card">
+                <div class="inc-icon-tile inc-icon-tile--xl inc-icon-tile--soft"><svg class="inc-icon inc-icon--2xl" aria-hidden="true"><use href="#inc-i-network"></use></svg></div>
+                <h3 class="spp-message__title">{{#str}}nocompetenciesyet_title, local_saberpro_rag{{/str}}</h3>
+                <p class="spp-message__text">{{#str}}nocompetenciesyet, local_saberpro_rag{{/str}}</p>
+                {{#canmarco}}<a class="inc-btn inc-btn--cta" href="{{emptyurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-plus"></use></svg> {{#str}}newafirmacion, local_saberpro_rag{{/str}}</a>{{/canmarco}}
+            </div>
+            {{/hascompetencies}}
+
+            <div class="spp-compgrid spp-compgrid--2" id="spr-comp-grid">
+                {{#competencies}}
+                <article class="inc-card inc-card--sm spp-compcard spp-enginecard{{#ready}} is-ready{{/ready}}" aria-labelledby="spr-comp-{{tag}}">
+                    <header class="spp-compcard__head">
+                        <div class="spp-tile" aria-hidden="true"><svg class="inc-icon inc-icon--lg"><use href="#inc-i-{{#ready}}circle-check{{/ready}}{{^ready}}triangle-alert{{/ready}}"></use></svg></div>
+                        <div class="spp-compcard__titles">
+                            <h3 class="spp-compcard__title" id="spr-comp-{{tag}}">{{label}}</h3>
+                            <p class="spp-compcard__sub"><code class="spp-code">{{tag}}</code></p>
+                        </div>
+                        <span class="inc-badge {{#ready}}inc-badge--success{{/ready}}{{^ready}}inc-badge--warning{{/ready}}">{{pilllabel}}</span>
+                    </header>
+                    <div>
+                        <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar {{#ready}}spp-bar-ok{{/ready}}{{^ready}}inc-progress__bar--gradient{{/ready}}" style="width: {{progress}}%;"></div></div>
+                        <p class="spp-compcard__sub spp-mt-6">{{progresslabel}}</p>
+                    </div>
+                    <ul class="spp-checks">
+                        {{#checks}}
+                        <li class="spp-req is-{{state}}">
+                            <span class="spp-req__icon" aria-hidden="true"><svg class="inc-icon inc-icon--sm"><use href="#inc-i-{{licon}}"></use></svg></span>
+                            <span class="spp-req__body">
+                                <span class="spp-req__title">{{title}}</span>
+                                <span class="spp-req__detail">{{detail}}</span>
+                                {{#hasaction}}<a class="spp-link spp-req__action" href="{{url}}">{{linklabel}} <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg></a>{{/hasaction}}
+                            </span>
+                        </li>
+                        {{/checks}}
+                    </ul>
+                </article>
+                {{/competencies}}
+            </div>
+
+            {{#hasrecentdocs}}
+            <section class="inc-card inc-card--sm spp-panel" aria-labelledby="spr-recent-title">
+                <div class="spp-section-head spp-section-head--tight">
+                    <h2 class="spp-panel__title" id="spr-recent-title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-files"></use></svg></span>{{#str}}recentdocuments, local_saberpro_rag{{/str}}</h2>
+                    <a class="spp-link" href="{{documentsurl}}">{{#str}}viewalldocuments, local_saberpro_rag{{/str}} <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg></a>
+                </div>
+                <ul class="spp-rows">
+                    {{#recentdocs}}
+                    <li class="spp-row">
+                        <span class="spp-row__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-{{ltypeicon}}"></use></svg></span>
+                        <span class="spp-row__body"><span class="spp-row__title">{{name}}</span><span class="spp-row__sub">{{competency}} · {{date}}</span></span>
+                        <span class="spp-pill is-{{state}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-{{licon}}"></use></svg> {{statelabel}}</span>
+                    </li>
+                    {{/recentdocs}}
+                </ul>
+            </section>
+            {{/hasrecentdocs}}
+        </div>
+
+        <aside class="inc-space-y-6">
+            <section class="inc-card inc-card--sm spp-panel" aria-labelledby="spr-connections-title">
+                <h2 class="spp-panel__title" id="spr-connections-title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-plug"></use></svg></span>{{#str}}connections, local_saberpro_rag{{/str}}</h2>
+                <ul class="spp-rows">
+                    {{#connections}}
+                    <li class="spp-row">
+                        <span class="spp-row__body"><span class="spp-row__title">{{label}}</span><span class="spp-row__sub">{{detail}}</span></span>
+                        <span class="spp-pill is-{{state}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-{{licon}}"></use></svg> {{statelabel}}</span>
+                    </li>
+                    {{/connections}}
+                </ul>
+                {{#settingsurl}}<a class="inc-btn inc-btn--glass spp-btn-wide" href="{{settingsurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-settings"></use></svg> {{#str}}opensettings, local_saberpro_rag{{/str}}</a>{{/settingsurl}}
+            </section>
+
+            <section class="inc-card inc-card--sm spp-panel" aria-labelledby="spr-flow-title">
+                <h2 class="spp-panel__title" id="spr-flow-title"><span class="spp-panel__icon spp-panel__icon--orange" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-lightbulb"></use></svg></span>{{#str}}flowtitle, local_saberpro_rag{{/str}}</h2>
+                <p class="spp-panel__sub">{{#str}}flowintro, local_saberpro_rag{{/str}}</p>
+                <ol class="spp-flow">
+                    {{#flow}}
+                    <li class="spp-flow__step">
+                        <span class="spp-flow__num" aria-hidden="true">{{num}}</span>
+                        <div class="spp-flow__body">
+                            {{#url}}<a class="spp-flow__title" href="{{url}}">{{title}}</a>{{/url}}
+                            {{^url}}<span class="spp-flow__title">{{title}}</span>{{/url}}
+                            <span class="spp-flow__text">{{text}}</span>
+                        </div>
+                    </li>
+                    {{/flow}}
+                    <li class="spp-flow__step is-end">
+                        <span class="spp-flow__num" aria-hidden="true"><svg class="inc-icon inc-icon--sm"><use href="#inc-i-rocket"></use></svg></span>
+                        <div class="spp-flow__body">
+                            <span class="spp-flow__title">{{#str}}flowend_title, local_saberpro_rag{{/str}}</span>
+                            <span class="spp-flow__text">{{#str}}flowend_text, local_saberpro_rag{{/str}}</span>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+        </aside>
+    </div>
+</div>

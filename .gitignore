@@ -1,0 +1,17 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Backups / temporales / paquetes exportados con datos o secretos
+*.bak
+*.tmp
+*.log
+*.zip
+.env
+local_saberpro_rag/paquete/

@@ -1,0 +1,139 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_scene
+
+    Escena del inicio del estudiante: el emblema de la Universidad INCCA (mod_saberpro/plus_emblem, sus engranajes
+    giran) como el motor del simulador, sobre una plataforma con la ruta en orbita (diagnostico, entrenamiento, reto IA,
+    simulacro final, en los colores del logo). Un cometa recorre la orbita y enciende cada estacion al pasar, los haces
+    llevan preguntas al motor y de el salen ondas. Las estaciones muestran el estado real de la ruta del estudiante
+    (scene.s1..s4 de output\hub::plus_student: hecha, actual con "estas aqui", bloqueada). Decorativa (aria-hidden).
+    Generada con scratchpad/logo/scene.js; animaciones en plus/css/saberpro-plus.css (.spp-sc-*), sin movimiento si el
+    sistema pide reducirlo.
+
+    Example context (json):
+    {"levelname": "Saber Pro", "routepct": 25, "scene": {"s1": {"isdone": true}, "s2": {"iscurrent": true} } }
+}}
+<div class="spp-scene" aria-hidden="true">
+    <div class="spp-scene__aura"></div>
+    <svg class="spp-scene__svg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet" focusable="false">
+        <defs>
+            <radialGradient id="spp-sc-pool"><stop offset="0" stop-color="#f3d27a" stop-opacity=".55"/><stop offset=".45" stop-color="#65cbe3" stop-opacity=".16"/><stop offset="1" stop-color="#65cbe3" stop-opacity="0"/></radialGradient>
+            <linearGradient id="spp-sc-ringfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".42"/></linearGradient>
+            <linearGradient id="spp-sc-scan" gradientUnits="userSpaceOnUse" x1="0" y1="-150" x2="150" y2="0"><stop offset="0" stop-color="#f3d27a" stop-opacity="0"/><stop offset="1" stop-color="#f3d27a" stop-opacity=".85"/></linearGradient>
+            <radialGradient id="spp-sc-comet"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f3d27a" stop-opacity="0"/></radialGradient>
+        </defs>
+
+        <g class="spp-sc-hud" transform="translate(300 174.5)">
+            <circle class="spp-sc-hud__line" r="148"/>
+            <g class="spp-sc-hud__ticks"><circle r="160"/></g>
+            <g class="spp-sc-hud__scan"><path d="M0.0,-148.0A148,148 0 0 1 139.1,-50.6"/></g>
+        </g>
+
+        <ellipse class="spp-sc-pool" cx="300" cy="294" rx="185" ry="44" fill="url(#spp-sc-pool)"/>
+        <ellipse class="spp-sc-ring" cx="300" cy="300" rx="240" ry="58"/>
+        <ellipse class="spp-sc-ring spp-sc-ring--inner" cx="300" cy="300" rx="173" ry="42"/>
+        <g class="spp-sc-waves">
+            <ellipse class="spp-sc-wave" cx="300" cy="300" rx="240" ry="58"/>
+            <ellipse class="spp-sc-wave" style="--w:1" cx="300" cy="300" rx="240" ry="58"/>
+        </g>
+
+        <g class="spp-sc-beams">
+        <line class="spp-sc-beam spp-sc-beam--base" style="--c:#4f7cff" x1="92.2" y1="329" x2="302" y2="224.4"/><line class="spp-sc-beam" style="--c:#4f7cff;--i:0" x1="92.2" y1="329" x2="302" y2="224.4"/>
+        <line class="spp-sc-beam spp-sc-beam--base" style="--c:#5cc133" x1="180" y1="249.8" x2="302" y2="224.4"/><line class="spp-sc-beam" style="--c:#5cc133;--i:1" x1="180" y1="249.8" x2="302" y2="224.4"/>
+        <line class="spp-sc-beam spp-sc-beam--base" style="--c:#d04bb5" x1="420" y1="249.8" x2="302" y2="224.4"/><line class="spp-sc-beam" style="--c:#d04bb5;--i:2" x1="420" y1="249.8" x2="302" y2="224.4"/>
+        <line class="spp-sc-beam spp-sc-beam--base" style="--c:#e2c06a" x1="507.8" y1="329" x2="302" y2="224.4"/><line class="spp-sc-beam" style="--c:#e2c06a;--i:3" x1="507.8" y1="329" x2="302" y2="224.4"/>
+        </g>
+
+        <g transform="translate(300 300) scale(1 0.2417)">
+            <g class="spp-sc-orbit" style="--dur:12s;--start:150deg">
+                <path class="spp-sc-tail" style="--o:.12" d="M166.7,-172.6A240,240 0 0 1 240.0,0.0"/>
+                <path class="spp-sc-tail" style="--o:.22" d="M215.7,-105.2A240,240 0 0 1 240.0,0.0"/>
+                <path class="spp-sc-tail" style="--o:.4" d="M235.6,-45.8A240,240 0 0 1 240.0,0.0"/>
+                <g transform="translate(240 0)"><g class="spp-sc-comet" style="--k:4.1379">
+                    <circle r="13" fill="url(#spp-sc-comet)"/>
+                    <circle r="3.2" fill="#fff"/>
+                </g></g>
+            </g>
+        </g>
+
+        <g transform="translate(211.3 70) scale(0.95)">
+            <g class="spp-sc-float">
+                {{> mod_saberpro/plus_emblem }}
+            </g>
+        </g>
+
+        <g transform="translate(92.2 329)">
+        <g class="spp-sc-st{{#scene.s1.isdone}} is-done{{/scene.s1.isdone}}{{#scene.s1.iscurrent}} is-current{{/scene.s1.iscurrent}}{{#scene.s1.islocked}} is-locked{{/scene.s1.islocked}}" style="--c:#4f7cff;--d:0s">
+            <ellipse class="spp-sc-st__floor" cx="0" cy="12" rx="30" ry="7"/>
+            <circle class="spp-sc-st__pulse" r="19"/>
+            <circle class="spp-sc-st__halo" r="19"/>
+            <circle class="spp-sc-st__disc" r="17"/>
+            <use class="spp-sc-st__icon" href="#inc-i-clipboard-check" x="-8.5" y="-8.5" width="17" height="17"/>
+            <g class="spp-sc-st__done" transform="translate(13 -13)"><circle r="7.5"/><path d="M-3.4,0.2l2.3,2.3l4.5-4.6"/></g>
+            <text class="spp-sc-st__label" y="35" text-anchor="middle">{{#str}}step_diag, mod_saberpro{{/str}}</text>
+            <g class="spp-sc-st__here" transform="translate(0 -31)"><path d="M-5,-6h10l-5,6z"/></g>
+        </g>
+    </g>
+        <g transform="translate(180 249.8)">
+        <g class="spp-sc-st{{#scene.s2.isdone}} is-done{{/scene.s2.isdone}}{{#scene.s2.iscurrent}} is-current{{/scene.s2.iscurrent}}{{#scene.s2.islocked}} is-locked{{/scene.s2.islocked}}" style="--c:#5cc133;--d:3s">
+            <ellipse class="spp-sc-st__floor" cx="0" cy="12" rx="30" ry="7"/>
+            <circle class="spp-sc-st__pulse" r="19"/>
+            <circle class="spp-sc-st__halo" r="19"/>
+            <circle class="spp-sc-st__disc" r="17"/>
+            <use class="spp-sc-st__icon" href="#inc-i-dumbbell" x="-8.5" y="-8.5" width="17" height="17"/>
+            <g class="spp-sc-st__done" transform="translate(13 -13)"><circle r="7.5"/><path d="M-3.4,0.2l2.3,2.3l4.5-4.6"/></g>
+            <text class="spp-sc-st__label" y="35" text-anchor="middle">{{#str}}step_train, mod_saberpro{{/str}}</text>
+            <g class="spp-sc-st__here" transform="translate(0 -31)"><path d="M-5,-6h10l-5,6z"/></g>
+        </g>
+    </g>
+        <g transform="translate(420 249.8)">
+        <g class="spp-sc-st{{#scene.s3.isdone}} is-done{{/scene.s3.isdone}}{{#scene.s3.iscurrent}} is-current{{/scene.s3.iscurrent}}{{#scene.s3.islocked}} is-locked{{/scene.s3.islocked}}" style="--c:#d04bb5;--d:5s">
+            <ellipse class="spp-sc-st__floor" cx="0" cy="12" rx="30" ry="7"/>
+            <circle class="spp-sc-st__pulse" r="19"/>
+            <circle class="spp-sc-st__halo" r="19"/>
+            <circle class="spp-sc-st__disc" r="17"/>
+            <use class="spp-sc-st__icon" href="#inc-i-brain" x="-8.5" y="-8.5" width="17" height="17"/>
+            <g class="spp-sc-st__done" transform="translate(13 -13)"><circle r="7.5"/><path d="M-3.4,0.2l2.3,2.3l4.5-4.6"/></g>
+            <text class="spp-sc-st__label" y="35" text-anchor="middle">{{#str}}plus_scene_reto, mod_saberpro{{/str}}</text>
+            <g class="spp-sc-st__here" transform="translate(0 -31)"><path d="M-5,-6h10l-5,6z"/></g>
+        </g>
+    </g>
+        <g transform="translate(507.8 329)">
+        <g class="spp-sc-st{{#scene.s4.isdone}} is-done{{/scene.s4.isdone}}{{#scene.s4.iscurrent}} is-current{{/scene.s4.iscurrent}}{{#scene.s4.islocked}} is-locked{{/scene.s4.islocked}}" style="--c:#e2c06a;--d:8s">
+            <ellipse class="spp-sc-st__floor" cx="0" cy="12" rx="30" ry="7"/>
+            <circle class="spp-sc-st__pulse" r="19"/>
+            <circle class="spp-sc-st__halo" r="19"/>
+            <circle class="spp-sc-st__disc" r="17"/>
+            <use class="spp-sc-st__icon" href="#inc-i-trophy" x="-8.5" y="-8.5" width="17" height="17"/>
+            <g class="spp-sc-st__done" transform="translate(13 -13)"><circle r="7.5"/><path d="M-3.4,0.2l2.3,2.3l4.5-4.6"/></g>
+            <text class="spp-sc-st__label" y="35" text-anchor="middle">{{#str}}step_final, mod_saberpro{{/str}}</text>
+            <g class="spp-sc-st__here" transform="translate(0 -31)"><path d="M-5,-6h10l-5,6z"/></g>
+        </g>
+    </g>
+    </svg>
+
+    <div class="spp-scene__card spp-scene__card--ai">
+        <span class="spp-scene__cardicon"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-sparkles"></use></svg></span>
+        <span class="spp-scene__cardtext"><strong>{{#str}}plus_scene_ai, mod_saberpro{{/str}}</strong><small>{{#str}}plus_scene_ai_sub, mod_saberpro{{/str}}<span class="spp-scene__dots"><i></i><i></i><i></i></span></small></span>
+    </div>
+    <div class="spp-scene__card spp-scene__card--route">
+        <span class="spp-scene__eyebrow"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-graduation-cap"></use></svg> {{levelname}}</span>
+        <strong>{{#str}}plus_scene_route, mod_saberpro, {{routepct}}{{/str}}</strong>
+        <span class="spp-scene__bar"><i style="width: {{routepct}}%"></i></span>
+    </div>
+</div>

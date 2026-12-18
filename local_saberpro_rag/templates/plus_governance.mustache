@@ -1,0 +1,205 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_governance
+
+    Gobernanza con el diseno INCConnection Plus (governance.php): indicadores, y tres pestanas: el mapa (areas por
+    publico, el permiso de cada una, sus funciones, los roles que la tienen con dar/quitar y las personas), los riesgos
+    con su correccion y la cobertura del codigo, y el registro de auditoria con filtros.
+
+    Example context (json):
+    {"header": {"title": "Gobernanza", "sectionicon": "shield-check"}, "kpis": [], "tabs": [], "ismap": true, "groups": []}
+}}
+<div class="sprag-plus spp-admin spp-gov inc-space-y-8 inc-pb-12">
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    <div class="spp-statgrid spp-gov__kpis inc-stagger">
+        {{#kpis}}
+        <a class="spp-statcard{{#tone}} is-{{tone}}{{/tone}}" href="{{url}}">
+            <span class="spp-statcard__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-{{glyph}}"></use></svg></span>
+            <span class="spp-statcard__label">{{label}}</span>
+            <span class="spp-statcard__value">{{value}}</span>
+            <span class="spp-statcard__sub">{{sub}}</span>
+        </a>
+        {{/kpis}}
+    </div>
+
+    <nav class="spp-segment spp-gov__tabs" aria-label="{{#str}}nav_governance, local_saberpro_rag{{/str}}">
+        {{#tabs}}
+        <a class="spp-segment__item{{#active}} is-active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>
+            <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-{{glyph}}"></use></svg> {{label}}{{#hascount}} <span class="spp-count">{{count}}</span>{{/hascount}}
+        </a>
+        {{/tabs}}
+    </nav>
+
+    {{#ismap}}
+    <p class="spp-gov__intro">{{#str}}gov_map_intro, local_saberpro_rag{{/str}}</p>
+    {{#groups}}
+    <section class="spp-gov__group is-{{tone}}">
+        <div class="spp-section-head">
+            <h2 class="inc-section-title spp-section-title">{{label}}</h2>
+            <p class="spp-section-sub">{{desc}}</p>
+        </div>
+        <div class="spp-gov__areas">
+            {{#areas}}
+            <article class="spp-govarea">
+                <header class="spp-govarea__head">
+                    <span class="spp-govarea__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-{{glyph}}"></use></svg></span>
+                    <div class="spp-govarea__title">
+                        <h3 class="spp-govarea__name">{{name}}</h3>
+                        <code class="spp-code">{{cap}}</code>
+                    </div>
+                </header>
+                <p class="spp-govarea__desc">{{desc}}</p>
+
+                <p class="spp-govarea__label">{{#str}}gov_functions, local_saberpro_rag{{/str}}</p>
+                <div class="spp-govarea__chips">{{#functions}}<span class="spp-govchip">{{label}}</span>{{/functions}}</div>
+
+                <p class="spp-govarea__label">{{#str}}gov_roles, local_saberpro_rag{{/str}}</p>
+                <div class="spp-govarea__roles">
+                    {{#roles}}
+                    <span class="spp-rolechip{{#isstudent}} is-bad{{/isstudent}}">
+                        {{#isstudent}}<svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg>{{/isstudent}}
+                        {{name}}
+                        {{#editable}}
+                        <form method="post" action="{{actionurl}}" class="spp-rolechip__form">
+                            <input type="hidden" name="sesskey" value="{{sesskey}}">
+                            <input type="hidden" name="action" value="revoke">
+                            <input type="hidden" name="area" value="{{area}}">
+                            <input type="hidden" name="roleid" value="{{roleid}}">
+                            <button type="submit" class="spp-rolechip__x" title="{{#str}}gov_revoke, local_saberpro_rag{{/str}}" aria-label="{{#str}}gov_revoke, local_saberpro_rag{{/str}}: {{name}}"
+                                    onclick="return confirm('{{#str}}gov_revoke_confirm, local_saberpro_rag{{/str}}');"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-x"></use></svg></button>
+                        </form>
+                        {{/editable}}
+                    </span>
+                    {{/roles}}
+                    {{^hasroles}}<span class="spp-govarea__none">{{#core}}{{#str}}gov_core_roles, local_saberpro_rag{{/str}}{{/core}}{{^core}}{{#str}}gov_noroles, local_saberpro_rag{{/str}}{{/core}}</span>{{/hasroles}}
+                </div>
+                {{#hasgrantroles}}
+                <form class="spp-govarea__grant" method="post" action="{{actionurl}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="action" value="grant">
+                    <input type="hidden" name="area" value="{{key}}">
+                    <label class="sr-only" for="spp-grant-{{key}}">{{#str}}gov_grant_to, local_saberpro_rag{{/str}}</label>
+                    <select id="spp-grant-{{key}}" name="roleid">{{#grantroles}}<option value="{{id}}">{{name}}</option>{{/grantroles}}</select>
+                    <button type="submit" class="inc-btn inc-btn--glass inc-btn--sm"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-plus"></use></svg> {{#str}}gov_grant, local_saberpro_rag{{/str}}</button>
+                </form>
+                {{/hasgrantroles}}
+                {{#haspeople}}
+                <p class="spp-govarea__people"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-users"></use></svg>
+                    <span>{{#str}}gov_people, local_saberpro_rag, {{peoplecount}}{{/str}}{{#peoplenames}}: {{peoplenames}}{{/peoplenames}}{{#peoplemore}} (+{{peoplemore}}){{/peoplemore}}</span></p>
+                {{/haspeople}}
+                {{#note}}<p class="spp-govarea__note"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-info"></use></svg> <span>{{note}}</span></p>{{/note}}
+            </article>
+            {{/areas}}
+        </div>
+    </section>
+    {{/groups}}
+    {{^canchange}}<p class="spp-gov__intro">{{#str}}gov_readonly, local_saberpro_rag{{/str}}</p>{{/canchange}}
+    {{/ismap}}
+
+    {{#isrisks}}
+    {{^hasrisks}}
+    <div class="spp-alert spp-alert--success"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-shield-check"></use></svg><div>{{#str}}gov_norisks, local_saberpro_rag{{/str}}</div></div>
+    {{/hasrisks}}
+    {{#hasrisks}}
+    <section class="spp-govrisks">
+        {{#risks}}
+        <div class="spp-govrisk is-{{severity}}">
+            <span class="spp-govrisk__icon" aria-hidden="true"><svg class="inc-icon inc-icon--sm"><use href="#inc-i-{{#ishigh}}octagon-alert{{/ishigh}}{{^ishigh}}triangle-alert{{/ishigh}}"></use></svg></span>
+            <div class="spp-govrisk__body">
+                <p class="spp-govrisk__title"><span class="spp-govrisk__sev">{{severitylabel}}</span> {{title}}</p>
+                <p class="spp-govrisk__help">{{help}}</p>
+            </div>
+            {{#canfix}}
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="revoke">
+                <input type="hidden" name="area" value="{{area}}">
+                <input type="hidden" name="roleid" value="{{roleid}}">
+                <input type="hidden" name="contextid" value="{{contextid}}">
+                <button type="submit" class="inc-btn inc-btn--cta inc-btn--sm">{{#str}}gov_fix, local_saberpro_rag{{/str}}</button>
+            </form>
+            {{/canfix}}
+        </div>
+        {{/risks}}
+    </section>
+    {{/hasrisks}}
+
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-shield-check"></use></svg> {{#str}}gov_coverage, local_saberpro_rag{{/str}}</h2>
+        <p class="spp-section-sub">{{#str}}gov_coverage_help, local_saberpro_rag{{/str}}</p>
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead><tr><th scope="col">{{#str}}gov_cov_file, local_saberpro_rag{{/str}}</th><th scope="col">{{#str}}gov_functions, local_saberpro_rag{{/str}}</th><th scope="col">{{#str}}status, local_saberpro_rag{{/str}}</th></tr></thead>
+                <tbody>
+                    {{#coverage}}
+                    <tr><td><code class="spp-code">{{file}}</code></td><td>{{functions}}</td><td><span class="spp-govstatus{{#ok}} is-ok{{/ok}}{{^ok}} is-bad{{/ok}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-{{#ok}}check{{/ok}}{{^ok}}x{{/ok}}"></use></svg> {{status}}</span></td></tr>
+                    {{/coverage}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {{/isrisks}}
+
+    {{#islog}}
+    {{#log}}
+    <section class="inc-card inc-card--sm spp-panel">
+        <form class="spp-govfilters" method="get" action="{{formurl}}">
+            <input type="hidden" name="tab" value="log">
+            <label><span>{{#str}}gov_filter_outcome, local_saberpro_rag{{/str}}</span>
+                <select name="outcome">{{#outcomes}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/outcomes}}</select></label>
+            <label><span>{{#str}}gov_filter_area, local_saberpro_rag{{/str}}</span>
+                <select name="area">{{#areas}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/areas}}</select></label>
+            <label><span>{{#str}}gov_filter_period, local_saberpro_rag{{/str}}</span>
+                <select name="days">{{#days}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/days}}</select></label>
+            <button type="submit" class="inc-btn inc-btn--glass inc-btn--sm"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-list-filter"></use></svg> {{#str}}gov_filter, local_saberpro_rag{{/str}}</button>
+            <span class="spp-govfilters__total">{{#str}}gov_log_total, local_saberpro_rag, {{total}}{{/str}}</span>
+        </form>
+        {{#hasrows}}
+        <div class="spp-table-wrap">
+            <table class="spp-table spp-govlog">
+                <thead><tr>
+                    <th scope="col">{{#str}}gov_log_when, local_saberpro_rag{{/str}}</th>
+                    <th scope="col">{{#str}}gov_log_who, local_saberpro_rag{{/str}}</th>
+                    <th scope="col">{{#str}}gov_log_what, local_saberpro_rag{{/str}}</th>
+                    <th scope="col">{{#str}}gov_log_outcome, local_saberpro_rag{{/str}}</th>
+                    <th scope="col">{{#str}}gov_log_detail, local_saberpro_rag{{/str}}</th>
+                    <th scope="col">IP</th>
+                </tr></thead>
+                <tbody>
+                    {{#rows}}
+                    <tr class="{{#denied}}is-denied{{/denied}}">
+                        <td class="spp-govlog__time">{{time}}</td>
+                        <td>{{#userurl}}<a class="spp-govlog__user" href="{{userurl}}">{{user}}</a>{{/userurl}}{{^userurl}}{{user}}{{/userurl}}{{#loginas}} <span class="spp-govchip">{{#str}}gov_loginas, local_saberpro_rag{{/str}}</span>{{/loginas}}</td>
+                        <td><span class="spp-table__strong">{{function}}</span><span class="spp-table__sub">{{area}}</span></td>
+                        <td><span class="spp-govstatus{{#denied}} is-bad{{/denied}}{{^denied}} is-ok{{/denied}}">{{outcomelabel}}</span></td>
+                        <td><span class="spp-govlog__detail"><code class="spp-code">{{script}}</code> {{detail}}</span></td>
+                        <td class="spp-govlog__ip">{{ip}}</td>
+                    </tr>
+                    {{/rows}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasrows}}
+        {{^hasrows}}<p class="spp-govarea__none">{{#str}}gov_log_empty, local_saberpro_rag{{/str}}</p>{{/hasrows}}
+        {{{paging}}}
+        <p class="spp-govarea__note"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-info"></use></svg> <span>{{#str}}gov_log_note, local_saberpro_rag, {{retention}}{{/str}}</span></p>
+    </section>
+    {{/log}}
+    {{/islog}}
+</div>

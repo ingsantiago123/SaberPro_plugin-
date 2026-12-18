@@ -1,0 +1,99 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_stimulus
+
+    Material de un bloque (texto, tabla, grafico, linea de tiempo, codigo, Venn) dentro del recuadro de contexto del
+    diseno INCConnection Plus. Mismas clases funcionales que stimulus.mustache (sp-data-table, sp-code, sp-chart-wrap:
+    las usa amd/src/simulator_ui.js).
+
+    Example context (json):
+    {"istext": true, "titulo": "El agua", "contenido": "<p>Texto</p>"}
+}}
+<div class="spp-context__inner sp-stimulus-inner">
+    {{#titulo}}<h4 class="spp-context__title sp-stimulus-title">{{{titulo}}}</h4>{{/titulo}}
+
+    {{#istext}}
+    <div class="spp-context__text sp-stimulus-text">{{{contenido}}}</div>
+    {{/istext}}
+    {{^istext}}
+    {{#contenido}}<div class="spp-context__intro sp-stimulus-intro">{{{contenido}}}</div>{{/contenido}}
+    {{/istext}}
+
+    {{#istable}}
+    <div class="sp-data-table">
+        <table>
+            <thead>
+                <tr>{{#tabla.columnas}}<th scope="col">{{{.}}}</th>{{/tabla.columnas}}</tr>
+            </thead>
+            <tbody>
+                {{#tabla.filas}}
+                <tr>{{#celdas}}<td>{{{.}}}</td>{{/celdas}}</tr>
+                {{/tabla.filas}}
+            </tbody>
+        </table>
+    </div>
+    <p class="sp-scrollhint" aria-hidden="true"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-move"></use></svg> {{#str}}scrollhinttable, mod_saberpro{{/str}}</p>
+    {{/istable}}
+
+    {{#ischart}}
+    <figure class="sp-chartfig">
+        <div class="sp-chart-wrap" style="height: {{chartheight}}px;">
+            <canvas id="{{chartid}}" role="img" aria-label="{{chartaria}}"></canvas>
+        </div>
+        {{> mod_saberpro/plus_stimulus_datatable }}
+    </figure>
+    {{/ischart}}
+
+    {{#istimeline}}
+    <ol class="sp-timeline">
+        {{#eventos}}
+        <li>
+            <span class="sp-timeline-date">{{{fecha}}}</span>
+            <span class="sp-timeline-text">{{{descripcion}}}</span>
+        </li>
+        {{/eventos}}
+    </ol>
+    {{/istimeline}}
+
+    {{#iscode}}
+    <figure class="sp-code">
+        {{#codigo.lenguaje}}<figcaption>{{#str}}codelanguage, mod_saberpro, {{codigo.lenguaje}}{{/str}}</figcaption>{{/codigo.lenguaje}}
+        <pre><code>{{codigo.codigo}}</code></pre>
+        <p class="sp-scrollhint" aria-hidden="true"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-move"></use></svg> {{#str}}scrollhintcode, mod_saberpro{{/str}}</p>
+    </figure>
+    {{/iscode}}
+
+    {{#isvenn}}
+    <figure class="sp-venn">
+        {{#vennsvg}}
+        <svg viewBox="0 0 {{width}} {{height}}" role="img" aria-label="{{chartaria}}" focusable="false">
+            {{#circles}}
+            <circle cx="{{cx}}" cy="{{cy}}" r="{{r}}" fill="{{color}}" fill-opacity=".26" stroke="{{color}}" stroke-width="2"></circle>
+            {{/circles}}
+            {{#names}}
+            <text x="{{x}}" text-anchor="middle" class="sp-venn-name">{{#lines}}<tspan x="{{x}}" y="{{y}}">{{text}}</tspan>{{/lines}}</text>
+            {{/names}}
+            {{#labels}}
+            <text x="{{x}}" y="{{y}}" text-anchor="middle" dominant-baseline="middle" class="sp-venn-value">{{text}}</text>
+            {{/labels}}
+        </svg>
+        {{/vennsvg}}
+        {{> mod_saberpro/plus_stimulus_datatable }}
+    </figure>
+    {{/isvenn}}
+</div>

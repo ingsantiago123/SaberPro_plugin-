@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/form_page
+
+    Vista enfocada de un formulario (crear/editar/subir): el formulario en
+    su tarjeta y, al lado, grupos de ayuda con lo que conviene saber antes
+    de guardar. Los textos de ayuda vienen de las cadenas del plugin y
+    pueden traer <strong>.
+
+    Example context (json):
+    {
+        "header": {"eyebrow": "Paso 3 de 4", "title": "Nuevo agente", "hastabs": false},
+        "notice": "",
+        "form": "<form></form>",
+        "hashelp": true,
+        "help": [{"title": "Antes de guardar", "items": [{"num": 1, "icon": "info", "title": "Instrucciones", "text": "El rol del agente"}]}]
+    }
+}}
+<div class="sprag-app">
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    {{#notice}}
+    <div class="spr-banner spr-banner-info" role="status">
+        <span class="spr-icon-badge" aria-hidden="true">{{#pix}}info, local_saberpro_rag{{/pix}}</span>
+        <div><p class="spr-banner-text">{{{notice}}}</p></div>
+    </div>
+    {{/notice}}
+
+    <div class="spr-layout spr-layout-form">
+        <div class="spr-layout-main">
+            <div class="spr-card spr-formcard">
+                {{{form}}}
+            </div>
+        </div>
+        {{#hashelp}}
+        <aside class="spr-layout-aside">
+            {{{aside}}}
+            {{#help}}
+            <section class="spr-card spr-card-tight">
+                <h3 class="spr-card-title"><span class="spr-icon-badge" aria-hidden="true">{{#pix}}lightbulb, local_saberpro_rag{{/pix}}</span> {{title}}</h3>
+                <ol class="spr-flow spr-helplist">
+                    {{#items}}
+                    <li class="spr-flow-step">
+                        <span class="spr-flow-num{{^num}} spr-flow-num-icon{{/num}}" aria-hidden="true">{{#num}}{{num}}{{/num}}{{^num}}{{#pix}}{{icon}}, local_saberpro_rag{{/pix}}{{/num}}</span>
+                        <div class="spr-flow-body">
+                            <span class="spr-flow-title">{{title}}</span>
+                            <span class="spr-flow-text">{{{text}}}</span>
+                        </div>
+                    </li>
+                    {{/items}}
+                </ol>
+            </section>
+            {{/help}}
+        </aside>
+        {{/hashelp}}
+    </div>
+</div>

@@ -1,0 +1,2543 @@
+/**
+ * Panel de administracion del motor RAG SaberPro.
+ *
+ * Todo acotado bajo .sprag-app para no tocar nada fuera del plugin (styles.css
+ * de todos los plugins se carga en todas las paginas). Misma identidad visual
+ * que la interfaz del estudiante de mod_saberpro (azul marino #040C38 + azul
+ * #2B8BFA del encabezado de UNINCCA en el tema Snap), para que docentes y
+ * administradores sientan que es un solo producto. Los estados siempre van
+ * con icono + texto, nunca solo color.
+ */
+
+.sprag-app {
+    --spr-navy: #040c38;
+    --spr-navy-2: #133c80;
+    --spr-blue: #2b8bfa;
+    --spr-blue-600: #1f6fd6;
+    --spr-blue-700: #1858ad;
+    --spr-blue-50: #eef5ff;
+    --spr-blue-100: #dcebff;
+    --spr-cyan: #65cbe3;
+    --spr-ink: #0b1633;
+    --spr-ink-2: #46506a;
+    --spr-muted: #6f7890;
+    --spr-surface: #fff;
+    --spr-plane: #f5f7fb;
+    --spr-border: #e4e9f2;
+    --spr-border-strong: #cdd6e6;
+    --spr-good: #0f7a38;
+    --spr-good-bg: #eaf7ef;
+    --spr-good-border: #b3e0c4;
+    --spr-bad: #c02f2b;
+    --spr-bad-bg: #fdefee;
+    --spr-bad-border: #f1c3c1;
+    --spr-warn: #9a5b00;
+    --spr-warn-bg: #fff5e2;
+    --spr-warn-border: #f3d9a6;
+    --spr-radius: 14px;
+    --spr-radius-sm: 10px;
+    --spr-shadow: 0 1px 2px rgba(4, 12, 56, .05), 0 6px 18px rgba(4, 12, 56, .06);
+    --spr-shadow-lg: 0 12px 32px rgba(4, 12, 56, .14);
+    --spr-mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color: var(--spr-ink);
+    font-size: 1rem;
+    line-height: 1.55;
+    margin-bottom: 2rem;
+}
+
+.sprag-app *,
+.sprag-app *::before,
+.sprag-app *::after {
+    box-sizing: border-box;
+}
+
+.sprag-app p {
+    margin: 0;
+}
+
+.sprag-app .spr-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.sprag-app .icon {
+    color: inherit;
+    margin-right: 0;
+    width: auto;
+    height: auto;
+    font-size: inherit;
+    vertical-align: -.1em;
+}
+
+.sprag-app [hidden] {
+    display: none !important;
+}
+
+.sprag-app a:focus-visible,
+.sprag-app button:focus-visible,
+.sprag-app summary:focus-visible,
+.sprag-app .spr-input:focus-visible {
+    outline: 3px solid var(--spr-cyan);
+    outline-offset: 2px;
+}
+
+/* ---------- Encabezado (franja + pestañas) ---------- */
+
+.sprag-app .spr-shell {
+    border-radius: 20px;
+    background: var(--spr-surface);
+    border: 1px solid var(--spr-border);
+    box-shadow: var(--spr-shadow);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.sprag-app .spr-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding: 2.25rem 2.25rem 2rem;
+    color: #fff;
+    background: linear-gradient(120deg, var(--spr-navy) 0%, var(--spr-navy-2) 55%, var(--spr-blue) 100%);
+}
+
+.sprag-app .spr-hero::after {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: -90px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(101, 203, 227, .35), rgba(101, 203, 227, 0) 70%);
+    pointer-events: none;
+}
+
+.sprag-app .spr-hero-compact {
+    padding: 1.5rem 2rem 1.4rem;
+}
+
+.sprag-app .spr-hero-main {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 360px;
+    min-width: 0;
+}
+
+.sprag-app .spr-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--spr-cyan);
+}
+
+.sprag-app .spr-hero-title {
+    margin: .35rem 0 0;
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fff;
+}
+
+.sprag-app .spr-hero-compact .spr-hero-title {
+    font-size: 1.5rem;
+}
+
+.sprag-app .spr-hero-text {
+    margin-top: .5rem;
+    max-width: 62ch;
+    color: rgba(255, 255, 255, .86);
+    font-size: .98rem;
+}
+
+.sprag-app .spr-hero-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.sprag-app .spr-tabs {
+    border-top: 1px solid var(--spr-border);
+    background: var(--spr-surface);
+}
+
+.sprag-app .spr-tabs-list {
+    display: flex;
+    gap: .25rem;
+    margin: 0;
+    padding: .45rem .75rem;
+    list-style: none;
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.sprag-app .spr-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem .95rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: .92rem;
+    color: var(--spr-ink-2);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.sprag-app .spr-tab:hover {
+    background: var(--spr-plane);
+    color: var(--spr-navy);
+    text-decoration: none;
+}
+
+.sprag-app .spr-tab.is-active {
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+}
+
+.sprag-app .spr-tab.is-active::after {
+    content: "";
+    position: absolute;
+    left: .95rem;
+    right: .95rem;
+    bottom: -.45rem;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--spr-blue);
+}
+
+.sprag-app .spr-tab-alert {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--spr-bad);
+    box-shadow: 0 0 0 3px var(--spr-bad-bg);
+    flex: 0 0 auto;
+}
+
+/* El tema institucional pinta el texto de todo enlace (navy en reposo, cian
+   al pasar el mouse) con !important; dentro del panel cada tipo de enlace
+   conserva su propio color. */
+.theme-snap .sprag-app a.spr-tab {
+    color: var(--spr-ink-2) !important;
+}
+
+.theme-snap .sprag-app a.spr-tab:hover {
+    color: var(--spr-navy) !important;
+}
+
+.theme-snap .sprag-app a.spr-tab.is-active {
+    color: var(--spr-blue-600) !important;
+}
+
+/* ---------- Botones ---------- */
+
+.sprag-app .spr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 42px;
+    padding: .55rem 1.15rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: .93rem;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease;
+}
+
+.sprag-app .spr-btn:hover {
+    text-decoration: none;
+}
+
+.sprag-app .spr-btn-primary {
+    background: linear-gradient(90deg, var(--spr-navy-2), var(--spr-blue));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(43, 139, 250, .3);
+}
+
+.sprag-app .spr-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(43, 139, 250, .4);
+}
+
+.sprag-app .spr-btn-light {
+    background: #fff;
+    color: var(--spr-navy);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+
+.sprag-app .spr-btn-light:hover {
+    transform: translateY(-1px);
+}
+
+.sprag-app .spr-btn-onDark {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    border-color: rgba(255, 255, 255, .35);
+}
+
+.sprag-app .spr-btn-onDark:hover {
+    background: rgba(255, 255, 255, .22);
+}
+
+.sprag-app .spr-btn-ghost {
+    background: var(--spr-surface);
+    color: var(--spr-navy);
+    border-color: var(--spr-border-strong);
+}
+
+.sprag-app .spr-btn-ghost:hover {
+    background: var(--spr-blue-50);
+    border-color: var(--spr-blue);
+}
+
+.sprag-app .spr-btn-danger {
+    background: var(--spr-surface);
+    color: var(--spr-bad);
+    border-color: var(--spr-bad-border);
+}
+
+.sprag-app .spr-btn-danger:hover {
+    background: var(--spr-bad-bg);
+    border-color: var(--spr-bad);
+}
+
+.sprag-app .spr-btn-sm {
+    min-height: 34px;
+    padding: .35rem .85rem;
+    font-size: .85rem;
+}
+
+.sprag-app .spr-btn-xs {
+    min-height: 28px;
+    padding: .2rem .55rem;
+    font-size: .8rem;
+}
+
+.sprag-app .spr-btn-icon {
+    padding-left: 0;
+    padding-right: 0;
+    width: 34px;
+}
+
+.sprag-app .spr-btn-xs.spr-btn-icon {
+    width: 28px;
+}
+
+.sprag-app .spr-btn-block {
+    display: flex;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.sprag-app .spr-btn-row,
+.sprag-app .spr-iconbtns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+}
+
+.theme-snap .sprag-app a.spr-btn-primary,
+.theme-snap .sprag-app a.spr-btn-primary:hover,
+.theme-snap .sprag-app a.spr-btn-onDark,
+.theme-snap .sprag-app a.spr-btn-onDark:hover {
+    color: #fff !important;
+}
+
+.theme-snap .sprag-app a.spr-btn-light,
+.theme-snap .sprag-app a.spr-btn-light:hover,
+.theme-snap .sprag-app a.spr-btn-ghost,
+.theme-snap .sprag-app a.spr-btn-ghost:hover {
+    color: var(--spr-navy) !important;
+}
+
+.theme-snap .sprag-app a.spr-btn-danger,
+.theme-snap .sprag-app a.spr-btn-danger:hover {
+    color: var(--spr-bad) !important;
+}
+
+.sprag-app .spr-link,
+.sprag-app .spr-addlink {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--spr-blue-600);
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+}
+
+.sprag-app .spr-link:hover,
+.sprag-app .spr-addlink:hover {
+    text-decoration: underline;
+}
+
+.theme-snap .sprag-app .spr-help-seealso a,
+.theme-snap .sprag-app .spr-help-text a,
+.theme-snap .sprag-app a.spr-link,
+.theme-snap .sprag-app a.spr-addlink,
+.theme-snap .sprag-app a.spr-check-action,
+.theme-snap .sprag-app a.spr-flow-title {
+    color: var(--spr-blue-600) !important;
+}
+
+/* ---------- Superficies ---------- */
+
+.sprag-app .spr-card {
+    background: var(--spr-surface);
+    border: 1px solid var(--spr-border);
+    border-radius: var(--spr-radius);
+    box-shadow: var(--spr-shadow);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.sprag-app .spr-card-tight {
+    padding: 1.25rem;
+}
+
+.sprag-app .spr-card-flush {
+    padding: 0;
+    overflow: hidden;
+}
+
+.sprag-app .spr-card-title {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--spr-ink);
+    margin: 0 0 1rem;
+}
+
+.sprag-app .spr-card-subtitle {
+    color: var(--spr-muted);
+    font-size: .88rem;
+    margin: -.5rem 0 1rem;
+}
+
+.sprag-app .spr-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 10px;
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+    font-size: .95rem;
+    flex: 0 0 auto;
+}
+
+.sprag-app .spr-icon-badge-lg {
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: 14px;
+    font-size: 1.2rem;
+}
+
+.sprag-app .spr-icon-badge-ok {
+    background: var(--spr-good-bg);
+    color: var(--spr-good);
+}
+
+.sprag-app .spr-section-head {
+    margin: 0 0 1rem;
+}
+
+.sprag-app .spr-section-title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--spr-ink);
+    margin: 0;
+}
+
+.sprag-app .spr-section-title .icon {
+    color: var(--spr-blue);
+}
+
+.sprag-app .spr-section-sub {
+    color: var(--spr-muted);
+    font-size: .9rem;
+    margin-top: .25rem;
+}
+
+.sprag-app .spr-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.sprag-app .spr-layout-aside {
+    position: sticky;
+    top: 90px;
+}
+
+.sprag-app .spr-layout-form {
+    grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+/* ---------- Pildoras, chips, codigo ---------- */
+
+.sprag-app .spr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.sprag-app .spr-pill-ok {
+    background: var(--spr-good-bg);
+    border-color: var(--spr-good-border);
+    color: var(--spr-good);
+}
+
+.sprag-app .spr-pill-bad {
+    background: var(--spr-bad-bg);
+    border-color: var(--spr-bad-border);
+    color: var(--spr-bad);
+}
+
+.sprag-app .spr-pill-warn {
+    background: var(--spr-warn-bg);
+    border-color: var(--spr-warn-border);
+    color: var(--spr-warn);
+}
+
+.sprag-app .spr-pill-info {
+    background: var(--spr-blue-50);
+    border-color: var(--spr-blue-100);
+    color: var(--spr-blue-700);
+}
+
+.sprag-app .spr-pill-muted {
+    background: var(--spr-plane);
+    border-color: var(--spr-border);
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-chip {
+    display: inline-block;
+    padding: .2rem .6rem;
+    border-radius: 8px;
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-700);
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sprag-app .spr-code {
+    display: inline-block;
+    padding: .08rem .45rem;
+    border-radius: 6px;
+    background: var(--spr-plane);
+    border: 1px solid var(--spr-border);
+    color: var(--spr-ink-2);
+    font-family: var(--spr-mono);
+    font-size: .76rem;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.sprag-app .spr-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--spr-muted);
+    font-size: .82rem;
+}
+
+/* ---------- Avisos ---------- */
+
+.sprag-app .spr-attention {
+    background: var(--spr-surface);
+    border: 1px solid var(--spr-border);
+    border-left: 4px solid var(--spr-bad);
+    border-radius: var(--spr-radius);
+    box-shadow: var(--spr-shadow);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.sprag-app .spr-attention-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .75rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--spr-bad);
+}
+
+.sprag-app .spr-attention-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sprag-app .spr-attention-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem 0;
+    border-top: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-attention-item:first-child {
+    border-top: 0;
+}
+
+.sprag-app .spr-attention-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    flex: 0 0 auto;
+}
+
+.sprag-app .spr-attention-item.is-bad .spr-attention-icon {
+    background: var(--spr-bad-bg);
+    color: var(--spr-bad);
+}
+
+.sprag-app .spr-attention-item.is-warn .spr-attention-icon {
+    background: var(--spr-warn-bg);
+    color: var(--spr-warn);
+}
+
+.sprag-app .spr-attention-item.is-info .spr-attention-icon {
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+}
+
+.sprag-app .spr-attention-text {
+    flex: 1 1 auto;
+    font-size: .93rem;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-banner {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--spr-radius);
+    border: 1px solid var(--spr-border);
+    margin-bottom: 1.25rem;
+}
+
+.sprag-app .spr-banner-ok {
+    background: var(--spr-good-bg);
+    border-color: var(--spr-good-border);
+}
+
+.sprag-app .spr-banner-ok .spr-icon-badge-ok {
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--spr-good-border);
+}
+
+.sprag-app .spr-banner-info .spr-icon-badge {
+    background: #fff;
+}
+
+.sprag-app .spr-banner-info {
+    background: var(--spr-blue-50);
+    border-color: var(--spr-blue-100);
+}
+
+.sprag-app .spr-banner-title {
+    font-weight: 800;
+    color: var(--spr-good);
+}
+
+.sprag-app .spr-banner-text {
+    color: var(--spr-ink-2);
+    font-size: .93rem;
+}
+
+.sprag-app .spr-inline-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    padding: .7rem 1.25rem;
+    background: var(--spr-blue-50);
+    border-bottom: 1px solid var(--spr-blue-100);
+    color: var(--spr-blue-700);
+    font-size: .88rem;
+}
+
+.sprag-app .spr-inline-note > span {
+    flex: 1 1 auto;
+}
+
+.sprag-app .spr-inline-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin-top: .35rem;
+    color: var(--spr-bad);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.sprag-app .spr-warnlist {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: .65rem .85rem;
+    border-radius: var(--spr-radius-sm);
+    background: var(--spr-warn-bg);
+    border: 1px solid var(--spr-warn-border);
+    color: var(--spr-warn);
+    font-size: .85rem;
+}
+
+.sprag-app .spr-warnlist li {
+    display: flex;
+    gap: .5rem;
+    align-items: baseline;
+}
+
+/* ---------- Cifras (KPI) ---------- */
+
+.sprag-app .spr-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.sprag-app .spr-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    padding: 1rem 1.15rem;
+    background: var(--spr-surface);
+    border: 1px solid var(--spr-border);
+    border-radius: var(--spr-radius);
+    box-shadow: var(--spr-shadow);
+    color: var(--spr-ink);
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+
+.sprag-app a.spr-kpi:hover {
+    transform: translateY(-2px);
+    border-color: var(--spr-blue-100);
+    box-shadow: var(--spr-shadow-lg);
+    text-decoration: none;
+}
+
+.theme-snap .sprag-app a.spr-kpi,
+.theme-snap .sprag-app a.spr-kpi:hover {
+    color: var(--spr-ink) !important;
+}
+
+.sprag-app .spr-kpi-label {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .86rem;
+    font-weight: 700;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 8px;
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+    font-size: .8rem;
+}
+
+.sprag-app .spr-kpi-good .spr-kpi-icon {
+    background: var(--spr-good-bg);
+    color: var(--spr-good);
+}
+
+.sprag-app .spr-kpi-bad .spr-kpi-icon {
+    background: var(--spr-bad-bg);
+    color: var(--spr-bad);
+}
+
+.sprag-app .spr-kpi-value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-top: .3rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.sprag-app .spr-kpi-sub {
+    font-size: .82rem;
+    color: var(--spr-muted);
+}
+
+/* ---------- Tarjetas por competencia (tablero) ---------- */
+
+.sprag-app .spr-comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+}
+
+.sprag-app .spr-comp {
+    margin: 0;
+    border-top: 4px solid var(--spr-bad);
+}
+
+.sprag-app .spr-comp.is-ready {
+    border-top-color: var(--spr-good);
+}
+
+.sprag-app .spr-comp-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .3rem;
+}
+
+.sprag-app .spr-comp-head .spr-pill {
+    margin-bottom: .35rem;
+}
+
+.sprag-app .spr-comp-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--spr-ink);
+}
+
+.sprag-app .spr-recent {
+    margin-top: 1.5rem;
+}
+
+.sprag-app .spr-card-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-card-bar .spr-card-title {
+    margin: 0;
+}
+
+.sprag-app .spr-rows.spr-rows-padded {
+    padding: .35rem 1.25rem .6rem;
+}
+
+.sprag-app .spr-rows.spr-rows-padded .spr-row:first-child {
+    padding-top: .6rem;
+}
+
+.sprag-app .spr-row .spr-doc-icon {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: .9rem;
+}
+
+.sprag-app .spr-row .spr-doc-icon + .spr-row-body {
+    flex: 1 1 auto;
+}
+
+.sprag-app .spr-progress {
+    height: 6px;
+    border-radius: 6px;
+    background: var(--spr-plane);
+    margin-top: 1rem;
+    overflow: hidden;
+}
+
+.sprag-app .spr-progress-fill {
+    display: block;
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--spr-navy-2), var(--spr-blue));
+}
+
+.sprag-app .spr-comp.is-ready .spr-progress-fill {
+    background: linear-gradient(90deg, #1b9a50, var(--spr-good));
+}
+
+.sprag-app .spr-progress-label {
+    margin-top: .35rem;
+    font-size: .78rem;
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-checks {
+    list-style: none;
+    margin: .9rem 0 0;
+    padding: 0;
+}
+
+.sprag-app .spr-check {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .6rem 0;
+    border-top: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-check-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    font-size: .9rem;
+}
+
+.sprag-app .spr-check.is-ok .spr-check-icon {
+    background: var(--spr-good-bg);
+    color: var(--spr-good);
+}
+
+.sprag-app .spr-check.is-bad .spr-check-icon {
+    background: var(--spr-bad-bg);
+    color: var(--spr-bad);
+}
+
+.sprag-app .spr-check.is-warn .spr-check-icon {
+    background: var(--spr-warn-bg);
+    color: var(--spr-warn);
+}
+
+.sprag-app .spr-check.is-optional .spr-check-icon {
+    background: var(--spr-plane);
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-check-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.sprag-app .spr-check-title {
+    font-weight: 700;
+    font-size: .9rem;
+}
+
+.sprag-app .spr-check-detail {
+    font-size: .82rem;
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-check.is-bad .spr-check-detail {
+    color: var(--spr-bad);
+}
+
+.sprag-app .spr-check-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    align-self: flex-start;
+    margin-top: .35rem;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--spr-blue-600);
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    background: var(--spr-blue-50);
+    text-decoration: none;
+}
+
+.sprag-app .spr-check-action:hover {
+    background: var(--spr-blue-100);
+    text-decoration: none;
+}
+
+/* ---------- Filas simples (conexiones, ultimos documentos) ---------- */
+
+.sprag-app .spr-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sprag-app .spr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .6rem 0;
+    border-top: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-row:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.sprag-app .spr-rows + .spr-link {
+    margin-top: .9rem;
+}
+
+.sprag-app .spr-row-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sprag-app .spr-row-title {
+    font-weight: 700;
+    font-size: .9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sprag-app .spr-row-sub {
+    font-size: .8rem;
+    color: var(--spr-muted);
+}
+
+/* ---------- Flujo de pasos (tablero y ayuda de formularios) ---------- */
+
+.sprag-app .spr-flow {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+}
+
+.sprag-app .spr-flow-step {
+    position: relative;
+    display: flex;
+    gap: .8rem;
+    padding-bottom: 1rem;
+}
+
+.sprag-app .spr-flow-step:last-child {
+    padding-bottom: 0;
+}
+
+.sprag-app .spr-flow-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: calc(.95rem - 1px);
+    top: 2rem;
+    bottom: .15rem;
+    width: 2px;
+    background: var(--spr-border);
+}
+
+.sprag-app .spr-flow-num {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--spr-navy);
+    color: #fff;
+    font-weight: 800;
+    font-size: .85rem;
+    flex: 0 0 auto;
+}
+
+.sprag-app .spr-flow-num-icon {
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+}
+
+.sprag-app .spr-flow-end .spr-flow-num {
+    background: linear-gradient(135deg, var(--spr-blue), var(--spr-cyan));
+}
+
+.sprag-app .spr-flow-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-top: .15rem;
+}
+
+.sprag-app .spr-flow-title {
+    font-weight: 700;
+    font-size: .92rem;
+    color: var(--spr-ink);
+    text-decoration: none;
+}
+
+.sprag-app a.spr-flow-title:hover {
+    text-decoration: underline;
+}
+
+.sprag-app .spr-flow-text {
+    font-size: .84rem;
+    color: var(--spr-muted);
+}
+
+/* ---------- Barra de filtros ---------- */
+
+.sprag-app .spr-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--spr-border);
+    background: var(--spr-surface);
+}
+
+.sprag-app .spr-toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    flex: 1 1 320px;
+    justify-content: flex-end;
+}
+
+.sprag-app .spr-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    padding: .25rem;
+    border-radius: 12px;
+    background: var(--spr-plane);
+    border: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .4rem .8rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--spr-ink-2);
+    font-weight: 600;
+    font-size: .86rem;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.sprag-app .spr-seg:hover {
+    color: var(--spr-navy);
+}
+
+.sprag-app .spr-seg.is-active {
+    background: var(--spr-surface);
+    color: var(--spr-blue-600);
+    box-shadow: 0 1px 3px rgba(4, 12, 56, .12);
+}
+
+.sprag-app .spr-seg-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    padding: 0 .4rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background: var(--spr-border);
+    color: var(--spr-ink-2);
+    font-size: .74rem;
+    font-weight: 700;
+}
+
+.sprag-app .spr-seg.is-active .spr-seg-count {
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+}
+
+.sprag-app .spr-chipbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.25rem;
+}
+
+.sprag-app .spr-seg-chip {
+    border: 1px solid var(--spr-border-strong);
+    background: var(--spr-surface);
+    border-radius: 999px;
+    padding: .45rem .95rem;
+}
+
+.sprag-app .spr-seg-chip.is-active {
+    border-color: var(--spr-blue);
+    background: var(--spr-blue-50);
+    box-shadow: none;
+}
+
+.sprag-app .spr-input {
+    min-height: 40px;
+    padding: .45rem .8rem;
+    border: 1px solid var(--spr-border-strong);
+    border-radius: 10px;
+    background: var(--spr-surface);
+    color: var(--spr-ink);
+    font-size: .9rem;
+}
+
+.sprag-app .spr-input:focus {
+    border-color: var(--spr-blue);
+    box-shadow: 0 0 0 3px var(--spr-blue-100);
+    outline: 0;
+}
+
+.sprag-app .spr-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    flex: 1 1 220px;
+    max-width: 320px;
+}
+
+.sprag-app .spr-search .icon {
+    position: absolute;
+    left: .8rem;
+    color: var(--spr-muted);
+    pointer-events: none;
+}
+
+.sprag-app .spr-search .spr-input {
+    width: 100%;
+    padding-left: 2.2rem;
+}
+
+.sprag-app .spr-select-wrap {
+    margin: 0;
+}
+
+.sprag-app .spr-select {
+    padding-right: 2rem;
+}
+
+/* ---------- Tablas ---------- */
+
+/* position: relative para que los .spr-sr-only (absolutos) queden
+   recortados por el contenedor con scroll y no ensanchen la pagina. */
+.sprag-app .spr-table-scroll {
+    position: relative;
+    overflow-x: auto;
+}
+
+.sprag-app .spr-table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: .9rem;
+}
+
+.sprag-app .spr-table th {
+    padding: .75rem 1.25rem;
+    background: var(--spr-plane);
+    color: var(--spr-muted);
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid var(--spr-border);
+    white-space: nowrap;
+}
+
+.sprag-app .spr-table td {
+    padding: .9rem 1.25rem;
+    border-bottom: 1px solid var(--spr-border);
+    vertical-align: middle;
+}
+
+.sprag-app .spr-table tbody tr {
+    transition: background-color .12s ease;
+}
+
+.sprag-app .spr-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.sprag-app .spr-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.sprag-app .spr-table .spr-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.sprag-app .spr-actions-cell {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.sprag-app .spr-actions-cell .spr-iconbtns {
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+}
+
+.sprag-app .spr-cell-sub {
+    display: block;
+    margin-top: .3rem;
+    color: var(--spr-muted);
+    font-size: .8rem;
+}
+
+.sprag-app .spr-cell-detail {
+    max-width: 38ch;
+    line-height: 1.4;
+}
+
+.sprag-app .spr-doc {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    min-width: 220px;
+}
+
+.sprag-app .spr-doc-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 10px;
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+    font-size: 1.05rem;
+    flex: 0 0 auto;
+}
+
+.sprag-app .spr-doc-icon.is-filepdf {
+    background: var(--spr-bad-bg);
+    color: var(--spr-bad);
+}
+
+.sprag-app .spr-doc-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sprag-app .spr-doc-name {
+    font-weight: 700;
+    color: var(--spr-ink);
+}
+
+.sprag-app .spr-doc-meta {
+    font-size: .8rem;
+    color: var(--spr-muted);
+}
+
+/* ---------- Estado vacio ---------- */
+
+.sprag-app .spr-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+}
+
+.sprag-app .spr-empty-inline {
+    padding: 2rem 1rem;
+}
+
+.sprag-app .spr-empty-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--spr-ink);
+    margin-top: .3rem;
+}
+
+.sprag-app .spr-empty-text {
+    color: var(--spr-muted);
+    font-size: .92rem;
+    max-width: 52ch;
+    margin-bottom: .5rem;
+}
+
+/* ---------- Ayuda plegable (marco / distractores) ---------- */
+
+.sprag-app .spr-help {
+    background: var(--spr-surface);
+    border: 1px solid var(--spr-border);
+    border-radius: var(--spr-radius);
+    box-shadow: var(--spr-shadow);
+    margin-bottom: 1.25rem;
+}
+
+.sprag-app .spr-help-summary {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .9rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    color: var(--spr-ink);
+    border-radius: var(--spr-radius);
+}
+
+.sprag-app .spr-help-summary::-webkit-details-marker {
+    display: none;
+}
+
+.sprag-app .spr-help-summary:hover {
+    background: var(--spr-plane);
+}
+
+.sprag-app .spr-help-summary-text {
+    flex: 1 1 auto;
+}
+
+.sprag-app .spr-help-chevron {
+    width: .6rem;
+    height: .6rem;
+    border-right: 2px solid var(--spr-muted);
+    border-bottom: 2px solid var(--spr-muted);
+    transform: rotate(45deg);
+    transition: transform .2s ease;
+    margin-right: .25rem;
+}
+
+.sprag-app .spr-help[open] .spr-help-chevron {
+    transform: rotate(-135deg);
+}
+
+.sprag-app .spr-help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    padding: .25rem 1.25rem 1.25rem;
+}
+
+.sprag-app .spr-help-item {
+    padding: 1rem;
+    border-radius: var(--spr-radius-sm);
+    background: var(--spr-plane);
+    border: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-help-label {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-weight: 800;
+    font-size: .85rem;
+    color: var(--spr-blue-600);
+    margin-bottom: .4rem;
+}
+
+.sprag-app .spr-help-text {
+    font-size: .88rem;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-help-seealso {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    margin: 0 1.25rem 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--spr-border-strong);
+    font-size: .88rem;
+    color: var(--spr-ink-2);
+}
+
+/* ---------- Agentes ---------- */
+
+.sprag-app .spr-agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.25rem;
+}
+
+.sprag-app .spr-agent {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.sprag-app .spr-agent.is-paused {
+    background: #fcfcfd;
+}
+
+.sprag-app .spr-agent.is-paused .spr-agent-head .spr-icon-badge {
+    background: var(--spr-plane);
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-agent-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    margin-bottom: 1rem;
+}
+
+.sprag-app .spr-agent-titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sprag-app .spr-agent-title {
+    margin: 0 0 .25rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--spr-ink);
+}
+
+.sprag-app .spr-agent-format {
+    display: flex;
+    gap: .7rem;
+    align-items: flex-start;
+    padding: .75rem .85rem;
+    border-radius: var(--spr-radius-sm);
+    background: var(--spr-blue-50);
+    margin-bottom: .85rem;
+}
+
+.sprag-app .spr-agent-format-icon {
+    color: var(--spr-blue-600);
+    font-size: 1rem;
+    padding-top: .1rem;
+}
+
+.sprag-app .spr-agent-format-label {
+    display: block;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--spr-blue-700);
+}
+
+.sprag-app .spr-agent-format-help {
+    display: block;
+    font-size: .8rem;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-quote {
+    border-left: 3px solid var(--spr-border-strong);
+    padding: .1rem 0 .1rem .85rem;
+    margin-bottom: .85rem;
+}
+
+.sprag-app .spr-quote-label {
+    display: block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--spr-muted);
+    margin-bottom: .2rem;
+}
+
+.sprag-app .spr-quote-text {
+    font-size: .86rem;
+    color: var(--spr-ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.sprag-app .spr-agent-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-agent-missing {
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    text-align: center;
+    background: transparent;
+    border: 2px dashed var(--spr-border-strong);
+    box-shadow: none;
+    min-height: 260px;
+}
+
+.sprag-app .spr-agent-missing .spr-agent-title {
+    margin: .2rem 0 0;
+}
+
+/* ---------- Marco de referencia ---------- */
+
+.sprag-app .spr-comp-section {
+    margin-bottom: 2rem;
+    border-radius: var(--spr-radius);
+    transition: box-shadow .4s ease;
+    scroll-margin-top: 90px;
+}
+
+.sprag-app .spr-comp-section.is-highlight {
+    box-shadow: 0 0 0 4px var(--spr-blue-100);
+}
+
+.sprag-app .spr-comp-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-bottom: .75rem;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--spr-border);
+}
+
+.sprag-app .spr-comp-section-title {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--spr-navy);
+}
+
+.sprag-app .spr-comp-section-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .3rem;
+    color: var(--spr-muted);
+    font-size: .88rem;
+}
+
+.sprag-app .spr-afirm {
+    padding: 1.25rem 1.35rem;
+    margin-bottom: 1rem;
+}
+
+.sprag-app .spr-afirm-head {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+}
+
+.sprag-app .spr-afirm-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--spr-navy-2), var(--spr-blue));
+    color: #fff;
+    font-weight: 800;
+    flex: 0 0 auto;
+}
+
+.sprag-app .spr-afirm-titles {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sprag-app .spr-afirm-title {
+    margin: .1rem 0 .3rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--spr-ink);
+}
+
+.sprag-app .spr-afirm-desc {
+    font-size: .88rem;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-evid-block {
+    margin: 1rem 0 0 3.2rem;
+    padding: .85rem 1rem;
+    border-radius: var(--spr-radius-sm);
+    background: var(--spr-plane);
+    border: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-evid-heading {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--spr-muted);
+    margin-bottom: .5rem;
+}
+
+.sprag-app .spr-evid-list {
+    list-style: none;
+    margin: 0 0 .5rem;
+    padding: 0;
+}
+
+.sprag-app .spr-evid {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .55rem .5rem;
+    border-radius: 8px;
+    transition: background-color .12s ease;
+}
+
+.sprag-app .spr-evid:hover {
+    background: var(--spr-surface);
+}
+
+.sprag-app .spr-evid-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--spr-blue-50);
+    color: var(--spr-blue-600);
+    font-size: .74rem;
+    font-weight: 800;
+    flex: 0 0 auto;
+    margin-top: .05rem;
+}
+
+.sprag-app .spr-evid-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.sprag-app .spr-evid-text {
+    font-size: .9rem;
+    color: var(--spr-ink);
+}
+
+.sprag-app .spr-evid-desc {
+    font-size: .8rem;
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-iconbtns-soft {
+    flex-wrap: nowrap;
+    opacity: .35;
+    transition: opacity .15s ease;
+}
+
+.sprag-app .spr-evid:hover .spr-iconbtns-soft,
+.sprag-app .spr-iconbtns-soft:focus-within {
+    opacity: 1;
+}
+
+.sprag-app .spr-evid-empty {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    font-size: .86rem;
+    color: var(--spr-warn);
+    margin-bottom: .5rem;
+}
+
+.sprag-app .spr-addlink {
+    margin-left: .5rem;
+}
+
+/* ---------- Distractores (matriz) ---------- */
+
+.sprag-app .spr-matrix .spr-matrix-col,
+.sprag-app .spr-matrix .spr-matrix-cell {
+    text-align: center;
+    width: 1%;
+}
+
+.sprag-app .spr-matrix .spr-matrix-col {
+    white-space: normal;
+    min-width: 7rem;
+    line-height: 1.3;
+}
+
+.sprag-app .spr-matrix-type {
+    min-width: 280px;
+}
+
+.sprag-app .spr-matrix-name {
+    display: block;
+    font-weight: 700;
+    color: var(--spr-ink);
+    margin-bottom: .2rem;
+}
+
+.sprag-app .spr-matrix-desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: .35rem;
+    font-size: .82rem;
+    color: var(--spr-muted);
+    max-width: 60ch;
+}
+
+.sprag-app .spr-matrix-yes {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: var(--spr-blue);
+    color: #fff;
+    font-size: .8rem;
+}
+
+.sprag-app .spr-matrix-no {
+    display: inline-block;
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: var(--spr-border-strong);
+}
+
+.sprag-app .spr-matrix tr.is-inactive .spr-matrix-name,
+.sprag-app .spr-matrix tr.is-inactive .spr-matrix-desc {
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-matrix tr.is-inactive .spr-matrix-yes {
+    background: var(--spr-border-strong);
+}
+
+.sprag-app .spr-matrix tfoot th,
+.sprag-app .spr-matrix tfoot td {
+    padding: .75rem 1.25rem;
+    background: var(--spr-plane);
+    border-top: 1px solid var(--spr-border);
+    border-bottom: 0;
+}
+
+.sprag-app .spr-matrix tfoot th {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .82rem;
+    color: var(--spr-ink-2);
+}
+
+/* Interruptor de estado (es un enlace con sesskey: cambia al hacer clic). */
+.sprag-app .spr-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    text-decoration: none;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--spr-muted);
+    white-space: nowrap;
+}
+
+.sprag-app .spr-switch:hover {
+    text-decoration: none;
+}
+
+.sprag-app .spr-switch-track {
+    position: relative;
+    display: inline-block;
+    width: 2.4rem;
+    height: 1.35rem;
+    border-radius: 999px;
+    background: var(--spr-border-strong);
+    transition: background-color .15s ease;
+    flex: 0 0 auto;
+}
+
+.sprag-app .spr-switch-thumb {
+    position: absolute;
+    top: .15rem;
+    left: .15rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(4, 12, 56, .25);
+    transition: transform .15s ease;
+}
+
+.sprag-app .spr-switch.is-on {
+    color: var(--spr-good);
+}
+
+.sprag-app .spr-switch.is-on .spr-switch-track {
+    background: var(--spr-good);
+}
+
+.sprag-app .spr-switch.is-on .spr-switch-thumb {
+    transform: translateX(1.05rem);
+}
+
+.theme-snap .sprag-app a.spr-switch,
+.theme-snap .sprag-app a.spr-switch:hover {
+    color: var(--spr-muted) !important;
+}
+
+.theme-snap .sprag-app a.spr-switch.is-on,
+.theme-snap .sprag-app a.spr-switch.is-on:hover {
+    color: var(--spr-good) !important;
+}
+
+/* ---------- Formularios (vista enfocada) ---------- */
+
+/* Etiquetas encima del campo en vez de a la izquierda: en una tarjeta de
+   ancho medio se leen mejor y los textos largos (prompts) usan todo el ancho. */
+.sprag-app .spr-formcard {
+    padding: 1.75rem 1.75rem .75rem;
+}
+
+.sprag-app .spr-formcard .mform > fieldset,
+.sprag-app .spr-formcard .mform fieldset.hidden {
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.sprag-app .spr-formcard .fitem {
+    margin-left: 0;
+    margin-right: 0;
+    margin-bottom: 1.35rem;
+}
+
+.sprag-app .spr-formcard .fitem > .col-md-3,
+.sprag-app .spr-formcard .fitem > .col-md-9 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.sprag-app .spr-formcard .fitem > .col-md-3 {
+    padding-bottom: .4rem;
+}
+
+.sprag-app .spr-formcard .col-form-label,
+.sprag-app .spr-formcard .fitem > .col-md-3 label {
+    font-weight: 700;
+    color: var(--spr-ink);
+    font-size: .92rem;
+}
+
+.sprag-app .spr-formcard input[type="text"],
+.sprag-app .spr-formcard textarea,
+.sprag-app .spr-formcard select.custom-select,
+.sprag-app .spr-formcard select.form-select,
+.sprag-app .spr-formcard select.form-control {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 10px;
+    border-color: var(--spr-border-strong);
+}
+
+.sprag-app .spr-formcard input[type="text"]:focus,
+.sprag-app .spr-formcard textarea:focus,
+.sprag-app .spr-formcard select:focus {
+    border-color: var(--spr-blue);
+    box-shadow: 0 0 0 3px var(--spr-blue-100);
+}
+
+.sprag-app .spr-formcard input#id_orden {
+    width: 6rem;
+}
+
+.sprag-app .spr-formcard textarea {
+    line-height: 1.5;
+    min-height: 5rem;
+}
+
+.sprag-app .spr-formcard #id_systemprompt,
+.sprag-app .spr-formcard #id_userprompttemplate {
+    font-size: .92rem;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.sprag-app .spr-formcard .fitem > .col-form-label {
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.sprag-app .spr-formcard .form-label-addon {
+    margin-left: .4rem !important;
+    margin-right: 0 !important;
+}
+
+.sprag-app .spr-formcard .form-autocomplete-selection {
+    min-height: 0;
+}
+
+/* Aviso "primero crea la competencia en el marco" dentro de los formularios. */
+.sprag-app .spr-formcard #fitem_id_nocompetencias .form-control-static {
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    background: var(--spr-warn-bg);
+    color: var(--spr-warn);
+    font-size: .9rem;
+}
+
+.sprag-app .spr-formcard .fdescription.required {
+    font-size: .82rem;
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-formcard [id^="fgroup_id_buttonar"] {
+    margin-top: .5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--spr-border);
+}
+
+.sprag-app .spr-formcard [id^="fgroup_id_buttonar"] .col-md-3 {
+    display: none;
+}
+
+.sprag-app .spr-formcard .btn {
+    border-radius: 999px;
+    padding: .55rem 1.35rem;
+    font-weight: 600;
+}
+
+.sprag-app .spr-formcard .btn-primary {
+    background: linear-gradient(90deg, var(--spr-navy-2), var(--spr-blue));
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(43, 139, 250, .3);
+}
+
+.sprag-app .spr-formcard .btn-secondary {
+    background: var(--spr-surface);
+    color: var(--spr-navy);
+    border-color: var(--spr-border-strong);
+}
+
+.sprag-app .spr-formcard .filemanager {
+    border-radius: 12px;
+}
+
+.sprag-app .spr-helplist .spr-flow-text strong {
+    color: var(--spr-ink);
+}
+
+/* ---------- Recursos del agente: formulario, tarjetas y vista previa ---------- */
+
+.sprag-app .spr-recursos {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.sprag-app .spr-recursos-fam {
+    border: 1px solid var(--spr-border);
+    border-radius: var(--spr-radius-sm);
+    padding: .25rem 1rem .4rem;
+    margin: 0;
+    background: var(--spr-surface);
+    min-width: 0;
+}
+
+.sprag-app .spr-recursos-famtitle {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    margin: 0;
+    padding: .55rem 0 .35rem;
+    border: 0;
+    border-bottom: 1px solid var(--spr-border);
+    font-size: .95rem;
+    font-weight: 800;
+    color: var(--spr-ink);
+}
+
+.sprag-app .spr-recursos-count {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-recurso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "check prio" "guide guide";
+    gap: .15rem .9rem;
+    align-items: center;
+    padding: .7rem .5rem;
+    margin: 0 -.5rem;
+    border-radius: 8px;
+}
+
+.sprag-app .spr-recurso + .spr-recurso {
+    border-top: 1px dashed var(--spr-border);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.sprag-app .spr-recurso.is-on {
+    background: linear-gradient(90deg, var(--spr-blue-50), transparent 70%);
+}
+
+.sprag-app .spr-recurso-check {
+    grid-area: check;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sprag-app .spr-recurso-check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    flex: 0 0 auto;
+}
+
+.sprag-app .spr-recurso-prio {
+    grid-area: prio;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .35rem .5rem;
+}
+
+.sprag-app .spr-recurso-prio-label {
+    margin: 0;
+    font-size: .78rem;
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-formcard select.spr-recurso-select {
+    width: auto;
+    min-width: 7rem;
+}
+
+.sprag-app .spr-recurso-guide {
+    grid-area: guide;
+    margin: .05rem 0 0 1.75rem;
+    font-size: .82rem;
+    line-height: 1.45;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-recurso:not(.is-on) .spr-recurso-guide {
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-recurso-guide strong {
+    color: var(--spr-ink);
+}
+
+/* Chips de recursos de la tarjeta del agente: la prioridad se lee por el relleno (alta llena, media suave,
+   baja solo borde) y ademas por los puntos y el texto oculto - nunca solo por color. */
+.sprag-app .spr-agent-chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin: 0 0 .85rem;
+    padding: 0;
+}
+
+.sprag-app .spr-agent-chips-more {
+    margin: .4rem 0 0;
+}
+
+.sprag-app .spr-rchip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .15rem .6rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: .76rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.sprag-app .spr-rchip-dots {
+    font-size: .55rem;
+    letter-spacing: .05em;
+    opacity: .85;
+}
+
+.sprag-app .spr-rchip-high {
+    background: var(--spr-blue-600);
+    color: #fff;
+}
+
+.sprag-app .spr-rchip-mid {
+    background: var(--spr-blue-100);
+    color: var(--spr-blue-700);
+}
+
+.sprag-app .spr-rchip-low {
+    background: var(--spr-surface);
+    color: var(--spr-ink-2);
+    border-color: var(--spr-border-strong);
+}
+
+.sprag-app .spr-rchip-cap {
+    background: var(--spr-good-bg);
+    color: var(--spr-good);
+    border-color: var(--spr-good-border);
+}
+
+.sprag-app .spr-rchip-more {
+    display: block;
+    padding: 0;
+    border: 0;
+    color: var(--spr-blue-700);
+}
+
+.sprag-app .spr-rchip-more summary {
+    cursor: pointer;
+    padding: .15rem .3rem;
+    border-radius: 999px;
+}
+
+/* Vista previa del esqueleto. Cada familia de recurso lleva su acento (borde izquierdo) para poder leer el reparto
+   de un vistazo; el nombre del recurso va siempre en texto. */
+.sprag-app .spr-bp-stats {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .45rem;
+    margin: .7rem 0 .9rem;
+    padding: 0;
+}
+
+.sprag-app .spr-bp-stats li {
+    padding: .45rem .25rem;
+    border-radius: 10px;
+    background: var(--spr-plane);
+    text-align: center;
+}
+
+.sprag-app .spr-bp-stats strong {
+    display: block;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--spr-navy);
+}
+
+.sprag-app .spr-bp-stats span {
+    display: block;
+    font-size: .68rem;
+    line-height: 1.2;
+    color: var(--spr-muted);
+}
+
+.sprag-app .spr-bp-blocks {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin: 0 0 .9rem;
+    padding: 0;
+}
+
+.sprag-app .spr-bp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .2rem .5rem;
+    border: 1px solid var(--spr-border);
+    border-left: 4px solid var(--spr-muted);
+    border-radius: 8px;
+    background: var(--spr-plane);
+    font-size: .72rem;
+    line-height: 1.4;
+}
+
+.sprag-app .spr-bp-chip.is-group {
+    background: var(--spr-blue-50);
+    border-color: var(--spr-blue-100);
+    font-weight: 700;
+}
+
+.sprag-app .spr-bp-num {
+    color: var(--spr-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.sprag-app .spr-bp-count {
+    color: var(--spr-ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.sprag-app .spr-bp-resources {
+    list-style: none;
+    display: grid;
+    gap: .25rem;
+    margin: 0 0 .8rem;
+    padding: 0;
+    font-size: .8rem;
+}
+
+.sprag-app .spr-bp-resources li {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .2rem .55rem;
+    border-left: 4px solid var(--spr-muted);
+    border-radius: 6px;
+    background: var(--spr-plane);
+}
+
+.sprag-app .spr-bp-fam-sin_estimulo {
+    border-left-color: #8a93a8;
+}
+
+.sprag-app .spr-bp-fam-texto {
+    border-left-color: #2b8bfa;
+}
+
+.sprag-app .spr-bp-fam-tabla {
+    border-left-color: #1baf7a;
+}
+
+.sprag-app .spr-bp-fam-grafico {
+    border-left-color: #7c5cd6;
+}
+
+.sprag-app .spr-bp-fam-otros {
+    border-left-color: #eb6834;
+}
+
+.sprag-app .spr-bp-note {
+    margin: 0;
+    font-size: .78rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+    .sprag-app .spr-layout,
+    .sprag-app .spr-layout-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sprag-app .spr-layout-aside {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .sprag-app .spr-hero,
+    .sprag-app .spr-hero-compact {
+        padding: 1.4rem 1.25rem;
+    }
+
+    .sprag-app .spr-hero-title {
+        font-size: 1.45rem;
+    }
+
+    .sprag-app .spr-hero-compact .spr-hero-title {
+        font-size: 1.3rem;
+    }
+
+    .sprag-app .spr-hero-actions,
+    .sprag-app .spr-hero-actions .spr-btn {
+        width: 100%;
+    }
+
+    .sprag-app .spr-card {
+        padding: 1.15rem;
+    }
+
+    .sprag-app .spr-card-flush {
+        padding: 0;
+    }
+
+    .sprag-app .spr-comp-grid,
+    .sprag-app .spr-agent-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sprag-app .spr-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sprag-app .spr-toolbar-right,
+    .sprag-app .spr-search {
+        max-width: none;
+        flex-basis: 100%;
+    }
+
+    .sprag-app .spr-segmented {
+        width: 100%;
+    }
+
+    .sprag-app .spr-evid-block {
+        margin-left: 0;
+    }
+
+    .sprag-app .spr-iconbtns-soft {
+        opacity: 1;
+    }
+
+    .sprag-app .spr-attention-item {
+        flex-wrap: wrap;
+    }
+
+    .sprag-app .spr-attention-item .spr-btn {
+        margin-left: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sprag-app *,
+    .sprag-app *::before,
+    .sprag-app *::after {
+        transition: none !important;
+    }
+}
+
+/* ---------- Banco: generacion automatica ---------- */
+
+.sprag-app .spr-genform {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.sprag-app .spr-genstatus {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: .85rem 1rem;
+    border-radius: 12px;
+    background: var(--spr-plane);
+}
+
+.sprag-app .spr-genstatus .spr-progress {
+    margin-top: .25rem;
+}
+
+.sprag-app .spr-genstatus-line {
+    margin: 0;
+    font-size: .9rem;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-genfields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.5rem;
+}
+
+.sprag-app .spr-genfield {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--spr-ink-2);
+}
+
+.sprag-app .spr-genfield-check {
+    flex-direction: row;
+    align-items: center;
+    gap: .5rem;
+    min-height: 40px;
+}
+
+.sprag-app .spr-numinput {
+    width: 7rem;
+    text-align: right;
+}
+
+.sprag-app .spr-genprogress {
+    min-width: 11rem;
+}
+
+.sprag-app .spr-genprogress .spr-progress {
+    margin-top: .35rem;
+    margin-bottom: .25rem;
+}
+
+.sprag-app .spr-genactions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.sprag-app .spr-subtitle {
+    margin: .5rem 0 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--spr-ink);
+}
+
+.sprag-app .spr-genform .spr-section-title .spr-pill {
+    margin-left: .5rem;
+    vertical-align: middle;
+}
+
+/* ---------- Documentos: avance de la ingesta por fila ---------- */
+
+.sprag-app .spr-progress.spr-progress-row {
+    max-width: 14rem;
+    margin-top: .4rem;
+    margin-bottom: .2rem;
+}

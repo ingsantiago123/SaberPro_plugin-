@@ -1,0 +1,45 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_blueprint_preview
+
+    "Asi quedaria un examen" (esqueleto del examen de un agente) con el diseno INCConnection Plus: cifras, bloques
+    como numeros de la prueba y conteo por recurso.
+
+    Example context (json):
+    {"title": "Asi quedaria un examen de 30 preguntas", "stats": [{"value": 14, "label": "bloques"}],
+     "blocks": [{"orden": 1, "label": "Texto", "familia": "texto", "isgroup": false, "title": "Texto"}],
+     "resources": [{"label": "Texto", "count": 4, "familia": "texto"}], "anotherurl": "#"}
+}}
+<section class="inc-card inc-card--sm spp-panel spp-bp">
+    <h3 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-layers"></use></svg></span>{{title}}</h3>
+    <ul class="spp-bp__stats">
+        {{#stats}}<li><strong>{{value}}</strong><span>{{label}}</span></li>{{/stats}}
+    </ul>
+    <ol class="spp-bp__blocks" aria-label="{{#str}}preview_blocks, local_saberpro_rag{{/str}}">
+        {{#blocks}}
+        <li class="spp-bp__chip is-{{familia}}{{#isgroup}} is-group{{/isgroup}}" title="{{title}}">
+            <span class="spp-bp__num">{{orden}}</span><span class="spp-bp__label">{{label}}</span><span class="spp-bp__count">{{#isgroup}}{{count}} p.{{/isgroup}}{{^isgroup}}1 p.{{/isgroup}}</span>
+        </li>
+        {{/blocks}}
+    </ol>
+    <ul class="spp-bp__resources">
+        {{#resources}}<li class="is-{{familia}}"><span>{{label}}</span><strong>{{count}}</strong></li>{{/resources}}
+    </ul>
+    <p class="spp-panel__sub">{{#str}}preview_note, local_saberpro_rag{{/str}}
+        {{#anotherurl}}<a class="spp-link" href="{{anotherurl}}"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-refresh-cw"></use></svg> {{#str}}preview_another, local_saberpro_rag{{/str}}</a>{{/anotherurl}}</p>
+</section>

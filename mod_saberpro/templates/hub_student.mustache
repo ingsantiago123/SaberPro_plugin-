@@ -1,0 +1,177 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/hub_student
+
+    Tablero del estudiante: se muestra en la pagina del curso (portada) y en view.php. Un hero con el siguiente paso
+    recomendado y el dominio general, la ruta en cuatro pasos (diagnostico, entrenamiento, reto IA, final), una
+    tarjeta por competencia con sus acciones y el historial reciente. Sin JS: los indicadores son CSS.
+
+    Example context (json):
+    {
+        "name": "Simulacro Saber TyT", "firstname": "Ana", "levelbadge": "Saber TyT · Estandar", "isroute": true,
+        "hasoverall": true, "overall": 62, "overallband": "progress", "compcount": 4, "practicetotal": 30,
+        "hasnext": true, "next": {"label": "Continua con el gimnasio de Lectura critica", "url": "#"},
+        "hassteps": true, "steps": [{"num": 1, "key": "diag", "title": "Diagnostico", "text": "4 competencias",
+            "state": "done", "statelabel": "Completado", "isdone": true, "islocked": false, "hasurl": false}],
+        "hascards": true, "cards": [{"tag": "lectura-critica", "label": "Lectura critica", "color": "sp-c1",
+            "hasmastery": true, "mastery": 55, "masteryband": "progress", "hasdiag": true, "diagpct": 40,
+            "practice": 12, "weakest": "Identifica la tesis", "practiceopen": true, "cortourl": "#", "gymurl": "#",
+            "retoavailable": false, "retoreason": "Practica 8 preguntas mas", "detailurl": "#"}],
+        "realavailable": false, "hashistory": true,
+        "history": [{"mode": "Diagnostico", "comp": "Todas", "date": "1 oct", "done": true, "pct": 55, "url": "#"}]
+    }
+}}
+<div class="saberpro-app sp-hub sp-hub-student">
+    <section class="sp-hub-hero" aria-labelledby="saberpro-hub-title">
+        <div class="sp-hub-hero-main">
+            <span class="sp-eyebrow">{{#pix}}sparkles, mod_saberpro{{/pix}} {{levelbadge}}</span>
+            <h2 class="sp-hub-title" id="saberpro-hub-title">{{name}}</h2>
+            <p class="sp-hub-greeting">{{#str}}hubgreeting, mod_saberpro, {{firstname}}{{/str}}</p>
+            {{#hasnext}}
+            <div class="sp-hub-next">
+                <span class="sp-hub-next-label">{{#str}}nextstep, mod_saberpro{{/str}}</span>
+                <a class="sp-btn sp-btn-light sp-btn-lg" href="{{next.url}}">{{#pix}}play, mod_saberpro{{/pix}} {{next.label}}</a>
+            </div>
+            {{/hasnext}}
+        </div>
+        <div class="sp-hub-hero-side">
+            <div class="sp-ring sp-ring-lg sp-band-{{overallband}}" style="--sp-ring: {{overall}};" role="img"
+                 aria-label="{{#str}}overallmastery, mod_saberpro{{/str}} {{#hasoverall}}{{overall}}%{{/hasoverall}}">
+                <span class="sp-ring-value">{{#hasoverall}}{{overall}}<small>%</small>{{/hasoverall}}{{^hasoverall}}&mdash;{{/hasoverall}}</span>
+            </div>
+            <p class="sp-hub-ringlabel">{{#str}}overallmastery, mod_saberpro{{/str}}</p>
+            <ul class="sp-hub-facts">
+                <li>{{#pix}}layers, mod_saberpro{{/pix}} {{#str}}factcompetencies, mod_saberpro, {{compcount}}{{/str}}</li>
+                <li>{{#pix}}listcheck, mod_saberpro{{/pix}} {{#str}}factpractice, mod_saberpro, {{practicetotal}}{{/str}}</li>
+            </ul>
+        </div>
+    </section>
+
+    {{#hassteps}}
+    <section class="sp-route" aria-labelledby="saberpro-route-title">
+        <h3 class="sp-section-title" id="saberpro-route-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}flag, mod_saberpro{{/pix}}</span>
+            {{#str}}yourroute, mod_saberpro{{/str}}
+        </h3>
+        <ol class="sp-route-steps">
+            {{#steps}}
+            <li class="sp-route-step is-{{state}}">
+                <span class="sp-route-num" aria-hidden="true">{{#isdone}}{{#pix}}check, mod_saberpro{{/pix}}{{/isdone}}{{^isdone}}{{num}}{{/isdone}}</span>
+                <div class="sp-route-body">
+                    <p class="sp-route-title">{{title}} <span class="sp-route-state">{{statelabel}}</span></p>
+                    <p class="sp-route-text">{{text}}</p>
+                    {{#hasurl}}<a class="sp-btn sp-btn-primary sp-btn-sm" href="{{url}}">{{actionlabel}} {{#pix}}arrowright, mod_saberpro{{/pix}}</a>{{/hasurl}}
+                </div>
+            </li>
+            {{/steps}}
+        </ol>
+    </section>
+    {{/hassteps}}
+
+    {{#hascards}}
+    <h3 class="sp-section-title">
+        <span class="sp-icon-badge" aria-hidden="true">{{#pix}}bullseye, mod_saberpro{{/pix}}</span>
+        {{#str}}yourcompetencies, mod_saberpro{{/str}}
+    </h3>
+    <div class="sp-compgrid">
+        {{#cards}}
+        <article class="sp-compcard {{color}}" aria-labelledby="saberpro-comp-{{tag}}">
+            <header class="sp-compcard-head">
+                <h4 class="sp-compcard-title" id="saberpro-comp-{{tag}}">{{label}}</h4>
+                <div class="sp-ring sp-band-{{masteryband}}" style="--sp-ring: {{mastery}};" role="img"
+                     aria-label="{{#str}}mastery, mod_saberpro{{/str}} {{#hasmastery}}{{mastery}}%{{/hasmastery}}">
+                    <span class="sp-ring-value">{{#hasmastery}}{{mastery}}<small>%</small>{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</span>
+                </div>
+            </header>
+            <dl class="sp-compcard-stats">
+                <div><dt>{{#str}}mode_diagnostico, mod_saberpro{{/str}}</dt><dd>{{#hasdiag}}{{diagpct}}%{{/hasdiag}}{{^hasdiag}}&mdash;{{/hasdiag}}</dd></div>
+                <div><dt>{{#str}}practiced, mod_saberpro{{/str}}</dt><dd>{{practice}}</dd></div>
+                <div><dt>{{#str}}mode_final, mod_saberpro{{/str}}</dt><dd>{{#hasfinal}}{{finalpct}}%{{/hasfinal}}{{^hasfinal}}&mdash;{{/hasfinal}}</dd></div>
+            </dl>
+            {{#weakest}}<p class="sp-compcard-weak">{{#pix}}bullseye, mod_saberpro{{/pix}} <span>{{#str}}toreinforcex, mod_saberpro, {{weakest}}{{/str}}</span></p>{{/weakest}}
+            <div class="sp-compcard-actions">
+                {{#practiceopen}}
+                <a class="sp-btn sp-btn-ghost sp-btn-sm" href="{{cortourl}}">{{#pix}}listcheck, mod_saberpro{{/pix}} {{#cortoactive}}{{#str}}continuecorto, mod_saberpro{{/str}}{{/cortoactive}}{{^cortoactive}}{{#str}}mode_corto, mod_saberpro{{/str}}{{/cortoactive}}</a>
+                <a class="sp-btn sp-btn-ghost sp-btn-sm" href="{{gymurl}}">{{#pix}}gauge, mod_saberpro{{/pix}} {{#gymactive}}{{#str}}continuegym, mod_saberpro{{/str}}{{/gymactive}}{{^gymactive}}{{#str}}mode_gimnasio, mod_saberpro{{/str}}{{/gymactive}}</a>
+                {{/practiceopen}}
+                {{#retoavailable}}
+                <a class="sp-btn sp-btn-primary sp-btn-sm" href="{{retourl}}">{{#pix}}sparkles, mod_saberpro{{/pix}} {{#retoactive}}{{#str}}continuereto, mod_saberpro{{/str}}{{/retoactive}}{{^retoactive}}{{#str}}mode_reto, mod_saberpro{{/str}}{{/retoactive}}</a>
+                {{/retoavailable}}
+                {{^retoavailable}}{{#retoreason}}
+                <span class="sp-compcard-lock">{{#pix}}shield, mod_saberpro{{/pix}} {{#str}}mode_reto, mod_saberpro{{/str}}: {{retoreason}}</span>
+                {{/retoreason}}{{/retoavailable}}
+            </div>
+            <a class="sp-compcard-link" href="{{detailurl}}">{{#str}}viewcompetency, mod_saberpro{{/str}} {{#pix}}arrowright, mod_saberpro{{/pix}}</a>
+        </article>
+        {{/cards}}
+    </div>
+    {{/hascards}}
+
+    {{#hasdevlinks}}
+    <div class="sp-callout">
+        <div>
+            <p class="sp-callout-title">{{#str}}devmode, mod_saberpro{{/str}}</p>
+            <p>{{#str}}devmode_banner, mod_saberpro{{/str}}</p>
+            <p>{{#devlinks}}<a class="sp-btn" href="{{url}}">{{label}}</a> {{/devlinks}}</p>
+        </div>
+    </div>
+    {{/hasdevlinks}}
+
+    {{#realavailable}}
+    <div class="sp-callout sp-hub-real">
+        <div>
+            <p class="sp-callout-title">{{#pix}}clock, mod_saberpro{{/pix}} {{#str}}realtitle, mod_saberpro{{/str}}</p>
+            <p>{{#str}}realtext, mod_saberpro, {{realleft}}{{/str}}</p>
+        </div>
+        <a class="sp-btn sp-btn-primary" href="{{realurl}}">{{#str}}mode_real, mod_saberpro{{/str}} {{#pix}}arrowright, mod_saberpro{{/pix}}</a>
+    </div>
+    {{/realavailable}}
+
+    {{#hashistory}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}clock, mod_saberpro{{/pix}}</span>
+            {{#str}}recentactivity, mod_saberpro{{/str}}
+        </h3>
+        <div class="sp-table-scroll">
+            <table class="sp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}activitytype, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}competency, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}attemptdate, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}scorelabel, mod_saberpro{{/str}}</th>
+                        <th scope="col"><span class="sp-sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#history}}
+                    <tr>
+                        <td>{{mode}}</td>
+                        <td>{{comp}}</td>
+                        <td>{{date}}</td>
+                        <td class="sp-num">{{#done}}{{pct}}%{{/done}}{{^done}}<span class="sp-tag">{{#str}}inprogress, mod_saberpro{{/str}}</span>{{/done}}</td>
+                        <td class="text-right"><a class="sp-link" href="{{url}}">{{#done}}{{#str}}review, mod_saberpro{{/str}}{{/done}}{{^done}}{{#str}}continue, mod_saberpro{{/str}}{{/done}}</a></td>
+                    </tr>
+                    {{/history}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{/hashistory}}
+</div>

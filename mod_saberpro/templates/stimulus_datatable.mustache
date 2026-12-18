@@ -1,0 +1,48 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/stimulus_datatable
+
+    Los datos de un grafico (o las regiones de un diagrama de Venn) como
+    tabla, plegada por defecto. Es la vista alternativa que necesita todo
+    grafico: quien no distingue los colores, quien usa lector de pantalla o
+    quien necesita el valor exacto para calcular la lee aqui. Se lee del
+    contexto del estimulo (charttable).
+
+    Example context (json):
+    {
+        "charttable": {"corner": "", "columns": ["Serie A"], "rows": [{"label": "Enero", "cells": ["12"]}]}
+    }
+}}
+{{#charttable}}
+<details class="sp-chart-datatable">
+    <summary>{{#str}}viewdatatable, mod_saberpro{{/str}}</summary>
+    <div class="sp-data-table">
+        <table>
+            <thead>
+                <tr><th scope="col">{{corner}}</th>{{#columns}}<th scope="col">{{.}}</th>{{/columns}}</tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr><th scope="row">{{label}}</th>{{#cells}}<td>{{.}}</td>{{/cells}}</tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    <p class="sp-scrollhint" aria-hidden="true">{{#pix}}arrowsleftright, mod_saberpro{{/pix}} {{#str}}scrollhinttable, mod_saberpro{{/str}}</p>
+</details>
+{{/charttable}}

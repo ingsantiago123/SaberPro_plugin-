@@ -1,0 +1,301 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/report_hub
+
+    Panel de resultados del simulacro (report.php): encabezado con cifras del curso, pestanas (resumen,
+    competencias, estudiantes), filtro de alcance (todo, diagnostico, final) y selector de grupo.
+
+    Example context (json):
+    {
+        "name": "Simulacro TyT", "levelbadge": "Saber TyT · Estandar", "students": 40, "diagdone": 30, "finaldone": 5,
+        "risk": 8, "tabs": [{"label": "Resumen", "url": "#", "active": true}], "scopes": [], "showscopes": true,
+        "groupselector": "", "hascomputed": true, "computed": "1 oct 10:30", "refreshurl": "#", "showrefresh": true,
+        "isresumen": true, "comprows": [], "heat": [], "distribution": [], "hasdistribution": false
+    }
+}}
+<div class="saberpro-app sp-report sp-hub">
+    <section class="sp-hub-hero" aria-labelledby="saberpro-report-title">
+        <div class="sp-hub-hero-main">
+            <span class="sp-eyebrow">{{#pix}}chartcolumn, mod_saberpro{{/pix}} {{#str}}reporttitle, mod_saberpro{{/str}} · {{levelbadge}}</span>
+            <h2 class="sp-hub-title" id="saberpro-report-title">{{name}}</h2>
+            <p class="sp-hub-greeting">{{#str}}reporthubintro, mod_saberpro{{/str}}</p>
+        </div>
+        <div class="sp-hub-hero-side sp-hub-kpis">
+            <div class="sp-hub-kpi"><span class="sp-hub-kpi-value">{{students}}</span><span class="sp-hub-kpi-label">{{#str}}kpiparticipants, mod_saberpro{{/str}}</span></div>
+            <div class="sp-hub-kpi"><span class="sp-hub-kpi-value">{{diagdone}}</span><span class="sp-hub-kpi-label">{{#str}}kpidiagdone, mod_saberpro{{/str}}</span></div>
+            <div class="sp-hub-kpi"><span class="sp-hub-kpi-value">{{finaldone}}</span><span class="sp-hub-kpi-label">{{#str}}kpifinaldone, mod_saberpro{{/str}}</span></div>
+            <div class="sp-hub-kpi is-risk"><span class="sp-hub-kpi-value">{{risk}}</span><span class="sp-hub-kpi-label">{{#str}}kpineedsupport, mod_saberpro{{/str}}</span></div>
+        </div>
+    </section>
+
+    <nav class="sp-tabs" aria-label="{{#str}}reporttitle, mod_saberpro{{/str}}">
+        {{#tabs}}<a class="sp-tab{{#active}} is-active{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{label}}</a>{{/tabs}}
+    </nav>
+
+    <div class="sp-report-toolbar">
+        {{#showscopes}}
+        <div class="sp-filters" role="group" aria-label="{{#str}}scope, mod_saberpro{{/str}}">
+            {{#scopes}}<a class="sp-filter" href="{{url}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}}</a>{{/scopes}}
+        </div>
+        {{/showscopes}}
+        <div class="sp-report-group">{{{groupselector}}}</div>
+        {{#showrefresh}}
+        <span class="sp-cell-sub">
+            {{#hascomputed}}{{#str}}datacomputed, mod_saberpro, {{computed}}{{/str}}{{/hascomputed}}
+            {{^hascomputed}}{{#str}}datanotcomputed, mod_saberpro{{/str}}{{/hascomputed}}
+            · <a class="sp-link" href="{{refreshurl}}">{{#pix}}rotate, mod_saberpro{{/pix}} {{#str}}refreshnow, mod_saberpro{{/str}}</a>
+        </span>
+        {{/showrefresh}}
+    </div>
+
+    {{#isresumen}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}layers, mod_saberpro{{/pix}}</span>
+            {{#str}}bycompetency, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}bycompetencyhelp, mod_saberpro{{/str}}</p>
+        <div class="sp-table-scroll">
+            <table class="sp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}competency, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}kpiparticipants, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}avgdiag, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}avgfinal, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}gain, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}avgmastery, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}kpineedsupport, mod_saberpro{{/str}}</th>
+                        <th scope="col"><span class="sp-sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#comprows}}
+                    <tr>
+                        <td><span class="sp-compdot {{color}}" aria-hidden="true"></span> {{label}}</td>
+                        <td class="sp-num">{{students}}</td>
+                        <td class="sp-num">{{diag}}</td>
+                        <td class="sp-num">{{final}}</td>
+                        <td class="sp-num">{{#hasgain}}<span class="{{#gainpositive}}sp-gain-up{{/gainpositive}}{{^gainpositive}}sp-gain-down{{/gainpositive}}">{{gain}}</span>{{/hasgain}}{{^hasgain}}&mdash;{{/hasgain}}</td>
+                        <td>
+                            {{#hasmastery}}
+                            <div class="sp-inline-meter">
+                                <div class="sp-meter sp-meter-sm sp-band-{{band}}" aria-hidden="true"><div class="sp-meter-fill" style="width: {{mastery}}%;"></div></div>
+                                <span class="sp-num">{{mastery}}%</span>
+                            </div>
+                            {{/hasmastery}}
+                            {{^hasmastery}}&mdash;{{/hasmastery}}
+                        </td>
+                        <td class="sp-num">{{risk}}</td>
+                        <td class="text-right"><a class="sp-link" href="{{url}}">{{#str}}viewdetails, mod_saberpro{{/str}}</a></td>
+                    </tr>
+                    {{/comprows}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}bullseye, mod_saberpro{{/pix}}</span>
+            {{#str}}heatmap, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}heatmaphelp, mod_saberpro{{/str}}</p>
+        <div class="sp-heat">
+            {{#heat}}
+            <div class="sp-heat-row">
+                <span class="sp-heat-label">{{label}}</span>
+                <div class="sp-heat-cells">
+                    {{#cells}}
+                    <span class="sp-heat-cell sp-band-{{band}}" title="{{label}}">
+                        <span class="sp-heat-name">{{label}}</span>
+                        <strong>{{#haspct}}{{pct}}%{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</strong>
+                    </span>
+                    {{/cells}}
+                    {{^hascells}}<span class="sp-cell-sub">{{#str}}nomarco, mod_saberpro{{/str}}</span>{{/hascells}}
+                </div>
+            </div>
+            {{/heat}}
+        </div>
+    </div>
+
+    {{#hasdistribution}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}users, mod_saberpro{{/pix}}</span>
+            {{#str}}coursedistribution, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}coursedistributionhelp, mod_saberpro{{/str}}</p>
+        <div class="sp-segbar" aria-hidden="true">
+            {{#distribution}}{{#hascount}}<span class="sp-seg sp-seg-{{band}}" style="width: {{width}}%;"></span>{{/hascount}}{{/distribution}}
+        </div>
+        <ul class="sp-seglegend">
+            {{#distribution}}
+            <li>
+                <span class="sp-dot sp-dot-{{band}}" aria-hidden="true"></span>
+                <span class="sp-seglegend-label">{{label}} <small>{{range}}</small></span>
+                <strong class="sp-seglegend-count">{{count}}</strong>
+            </li>
+            {{/distribution}}
+        </ul>
+    </div>
+    {{/hasdistribution}}
+    {{/isresumen}}
+
+    {{#iscompetencias}}
+    <div class="sp-filters sp-comptabs" role="group" aria-label="{{#str}}competency, mod_saberpro{{/str}}">
+        {{#comptabs}}<a class="sp-filter" href="{{url}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}}</a>{{/comptabs}}
+    </div>
+
+    <div class="sp-kpis sp-kpis-4">
+        <div class="sp-kpi"><p class="sp-kpi-label">{{#pix}}users, mod_saberpro{{/pix}} {{#str}}kpiparticipants, mod_saberpro{{/str}}</p><p class="sp-kpi-value">{{compstudents}}</p></div>
+        <div class="sp-kpi"><p class="sp-kpi-label">{{#pix}}flag, mod_saberpro{{/pix}} {{#str}}avgdiag, mod_saberpro{{/str}}</p><p class="sp-kpi-value">{{compdiag}}</p></div>
+        <div class="sp-kpi"><p class="sp-kpi-label">{{#pix}}gauge, mod_saberpro{{/pix}} {{#str}}avgmastery, mod_saberpro{{/str}}</p><p class="sp-kpi-value">{{compmastery}}</p></div>
+        <div class="sp-kpi sp-kpi-bad"><p class="sp-kpi-label">{{#pix}}triangle, mod_saberpro{{/pix}} {{#str}}kpineedsupport, mod_saberpro{{/str}}</p><p class="sp-kpi-value">{{comprisk}}</p></div>
+    </div>
+
+    {{#hasafirmaciones}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}layers, mod_saberpro{{/pix}}</span>
+            {{#str}}byafirmacion, mod_saberpro{{/str}}
+        </h3>
+        <ul class="sp-complist">
+            {{#afirmaciones}}
+            <li class="sp-complist-item">
+                <span class="sp-complist-label">{{label}}</span>
+                <div class="sp-meter sp-meter-sm sp-band-{{band}}" aria-hidden="true"><div class="sp-meter-fill" style="width: {{pct}}%;"></div></div>
+                <span class="sp-complist-value">{{#haspct}}{{pct}}% <small>({{fraction}})</small>{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</span>
+            </li>
+            {{/afirmaciones}}
+        </ul>
+    </div>
+    {{/hasafirmaciones}}
+
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}chartcolumn, mod_saberpro{{/pix}}</span>
+            {{#str}}summarybyevidence, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}evidencemostfailed, mod_saberpro{{/str}}</p>
+        {{^hasevidencias}}<p class="sp-empty">{{#str}}noreportdatayet, mod_saberpro{{/str}}</p>{{/hasevidencias}}
+        {{#hasevidencias}}
+        <div class="sp-chart-wrap" style="height: {{evidencechartheight}}px;">
+            <canvas data-bars="{{evidencejson}}" role="img" aria-label="{{#str}}evidencechartaria, mod_saberpro{{/str}}"></canvas>
+        </div>
+        <div class="sp-table-scroll">
+            <table class="sp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}evidence, mod_saberpro{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}studentswhoattempted, mod_saberpro{{/str}}</th>
+                        <th scope="col">{{#str}}successrate, mod_saberpro{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#evidencias}}
+                    <tr>
+                        <td class="sp-cell-label">{{label}}<span class="sp-cell-sub">{{afirmacion}}</span></td>
+                        <td class="sp-num">{{students}}</td>
+                        <td>
+                            <div class="sp-inline-meter">
+                                <div class="sp-meter sp-meter-sm sp-band-{{band}}" aria-hidden="true"><div class="sp-meter-fill" style="width: {{percentage}}%;"></div></div>
+                                <span class="sp-num">{{percentage}}% <small>({{fraction}})</small></span>
+                            </div>
+                        </td>
+                    </tr>
+                    {{/evidencias}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasevidencias}}
+    </div>
+
+    <div class="sp-chart-grid">
+        <div class="sp-card">
+            <h3 class="sp-card-title">
+                <span class="sp-icon-badge sp-icon-badge-warn" aria-hidden="true">{{#pix}}triangle, mod_saberpro{{/pix}}</span>
+                {{#str}}commonerrorsincourse, mod_saberpro{{/str}}
+            </h3>
+            <p class="sp-card-subtitle">{{#str}}commonerrorshelpv3, mod_saberpro{{/str}}</p>
+            {{^haserrors}}<p class="sp-empty">{{#str}}noerrorsyet, mod_saberpro{{/str}}</p>{{/haserrors}}
+            {{#haserrors}}
+            <ol class="sp-rank">
+                {{#errors}}
+                <li>
+                    <span class="sp-rank-num" aria-hidden="true">{{rank}}</span>
+                    <div class="sp-rank-body">
+                        <div class="sp-rank-head">
+                            <span class="sp-rank-label">{{label}}</span>
+                            <span class="sp-rank-value">{{count}} · {{share}}%</span>
+                        </div>
+                        <div class="sp-rank-bar" aria-hidden="true"><span style="width: {{width}}%;"></span></div>
+                        {{#description}}<p class="sp-cell-sub">{{description}}</p>{{/description}}
+                    </div>
+                </li>
+                {{/errors}}
+            </ol>
+            {{/haserrors}}
+        </div>
+        <div class="sp-card">
+            <h3 class="sp-card-title">
+                <span class="sp-icon-badge" aria-hidden="true">{{#pix}}gauge, mod_saberpro{{/pix}}</span>
+                {{#str}}difficultyreport, mod_saberpro{{/str}}
+            </h3>
+            <p class="sp-card-subtitle">{{#str}}difficultyreporthelp, mod_saberpro{{/str}}</p>
+            <ul class="sp-complist">
+                {{#difficulty}}
+                <li class="sp-complist-item">
+                    <span class="sp-complist-label">{{label}}</span>
+                    <div class="sp-meter sp-meter-sm" aria-hidden="true"><div class="sp-meter-fill" style="width: {{pct}}%;"></div></div>
+                    <span class="sp-complist-value">{{#haspct}}{{pct}}% <small>({{fraction}})</small>{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</span>
+                </li>
+                {{/difficulty}}
+            </ul>
+        </div>
+    </div>
+
+    {{#hashardest}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge sp-icon-badge-bad" aria-hidden="true">{{#pix}}flag, mod_saberpro{{/pix}}</span>
+            {{#str}}hardestquestions, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}hardestquestionshelp, mod_saberpro{{/str}}</p>
+        <table class="sp-table">
+            <tbody>
+                {{#hardest}}
+                <tr>
+                    <td>{{stem}}</td>
+                    <td class="sp-num">{{pct}}% <span class="sp-cell-sub">{{fraction}}</span></td>
+                    <td class="text-right">{{#previewurl}}<a class="sp-link" href="{{previewurl}}" target="_blank">{{#str}}viewquestion, mod_saberpro{{/str}}</a>{{/previewurl}}</td>
+                </tr>
+                {{/hardest}}
+            </tbody>
+        </table>
+    </div>
+    {{/hashardest}}
+    {{/iscompetencias}}
+
+    {{#isestudiantes}}
+    <div class="sp-card sp-card-flush">
+        <p class="sp-card-subtitle">{{#str}}studentstablehelp, mod_saberpro{{/str}}</p>
+        <div class="sp-table-scroll">{{{studentstable}}}</div>
+    </div>
+    {{/isestudiantes}}
+</div>

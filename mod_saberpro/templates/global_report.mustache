@@ -1,0 +1,128 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/global_report
+
+    Reporte global de sitio (global_report.php): resumen por nivel, una fila por curso de simulacro (diagnostico,
+    final y ganancia por competencia) y lo que hay en el banco.
+
+    Example context (json):
+    {
+        "headers": [{"label": "Lectura critica"}], "hascourses": true,
+        "courses": [{"course": "Simulacro TyT", "activity": "Simulacro", "nivel": "Saber TyT", "students": 40,
+            "cells": [{"diag": "52%", "final": "61%", "hasgain": true, "gain": "+9", "gainpositive": true}],
+            "risk": 5, "url": "#", "classic": false}],
+        "haslevels": true, "levels": [{"nivel": "Saber TyT", "cells": [{"diag": "52%", "final": "61%", "students": 40}]}],
+        "niveloptions": [{"url": "#", "label": "Todos", "active": true}], "computed": "1 oct 10:30",
+        "hasbank": true, "bank": [{"label": "Lectura critica", "nivel": "Saber Pro", "count": 140}], "bankurl": "#"
+    }
+}}
+<div class="saberpro-app sp-report sp-hub">
+    <section class="sp-hub-hero" aria-labelledby="saberpro-global-title">
+        <div class="sp-hub-hero-main">
+            <span class="sp-eyebrow">{{#pix}}chartcolumn, mod_saberpro{{/pix}} {{#str}}globalreporteyebrow, mod_saberpro{{/str}}</span>
+            <h2 class="sp-hub-title" id="saberpro-global-title">{{#str}}globalreport, mod_saberpro{{/str}}</h2>
+            <p class="sp-hub-greeting">{{#str}}globalreportintro, mod_saberpro{{/str}}</p>
+            <p class="sp-cell-sub sp-on-dark">{{#str}}datacomputed, mod_saberpro, {{computed}}{{/str}}</p>
+        </div>
+    </section>
+
+    <div class="sp-filters" role="group" aria-label="{{#str}}examlevel, mod_saberpro{{/str}}">
+        {{#niveloptions}}<a class="sp-filter" href="{{url}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">{{label}}</a>{{/niveloptions}}
+    </div>
+
+    {{#haslevels}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}layers, mod_saberpro{{/pix}}</span>
+            {{#str}}bylevel, mod_saberpro{{/str}}
+        </h3>
+        <div class="sp-table-scroll">
+            <table class="sp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}examlevel, mod_saberpro{{/str}}</th>
+                        {{#headers}}<th scope="col" class="text-right">{{label}}</th>{{/headers}}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#levels}}
+                    <tr>
+                        <td><strong>{{nivel}}</strong></td>
+                        {{#cells}}<td class="sp-num">{{diag}} &rarr; {{final}}<span class="sp-cell-sub">{{#str}}nstudents, mod_saberpro, {{students}}{{/str}}</span></td>{{/cells}}
+                    </tr>
+                    {{/levels}}
+                </tbody>
+            </table>
+        </div>
+        <p class="sp-cell-sub">{{#str}}diagtofinalhelp, mod_saberpro{{/str}}</p>
+    </div>
+    {{/haslevels}}
+
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}users, mod_saberpro{{/pix}}</span>
+            {{#str}}bycourse, mod_saberpro{{/str}}
+        </h3>
+        {{^hascourses}}<p class="sp-empty">{{#str}}nocoursesyet, mod_saberpro{{/str}}</p>{{/hascourses}}
+        {{#hascourses}}
+        <div class="sp-table-scroll">
+            <table class="sp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}course{{/str}}</th>
+                        <th scope="col" class="text-right">{{#str}}kpiparticipants, mod_saberpro{{/str}}</th>
+                        {{#headers}}<th scope="col" class="text-right">{{label}}</th>{{/headers}}
+                        <th scope="col" class="text-right">{{#str}}kpineedsupport, mod_saberpro{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#courses}}
+                    <tr>
+                        <td>
+                            {{#url}}<a class="sp-link" href="{{url}}">{{course}}</a>{{/url}}{{^url}}{{course}}{{/url}}
+                            <span class="sp-cell-sub">{{activity}} · {{nivel}}{{#classic}} · {{#str}}classicactivity, mod_saberpro{{/str}}{{/classic}}</span>
+                        </td>
+                        <td class="sp-num">{{students}}</td>
+                        {{#cells}}
+                        <td class="sp-num">
+                            {{diag}} &rarr; {{final}}
+                            {{#hasgain}}<span class="sp-cell-sub {{#gainpositive}}sp-gain-up{{/gainpositive}}{{^gainpositive}}sp-gain-down{{/gainpositive}}">{{gain}}</span>{{/hasgain}}
+                        </td>
+                        {{/cells}}
+                        <td class="sp-num">{{risk}}</td>
+                    </tr>
+                    {{/courses}}
+                </tbody>
+            </table>
+        </div>
+        {{/hascourses}}
+    </div>
+
+    {{#hasbank}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}book, mod_saberpro{{/pix}}</span>
+            {{#str}}bankstatus, mod_saberpro{{/str}}
+        </h3>
+        <ul class="sp-chiplist">
+            {{#bank}}<li class="sp-tag">{{label}} · {{nivel}}: <strong>{{count}}</strong></li>{{/bank}}
+        </ul>
+        {{#bankurl}}<a class="sp-link" href="{{bankurl}}">{{#str}}openbank, mod_saberpro{{/str}} {{#pix}}arrowright, mod_saberpro{{/pix}}</a>{{/bankurl}}
+    </div>
+    {{/hasbank}}
+</div>

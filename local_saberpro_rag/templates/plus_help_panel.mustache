@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_help_panel
+
+    Panel plegable "que es / para que sirve" con el diseno INCConnection Plus (como el FAQ de la plataforma).
+
+    Example context (json):
+    {"open": true, "summary": "Que son los distractores", "items": [{"licon": "info", "label": "Que es", "text": "..."}]}
+}}
+<details class="spp-help"{{#open}} open{{/open}}>
+    <summary class="spp-help__sum">
+        <span class="spp-panel__icon spp-panel__icon--orange" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-lightbulb"></use></svg></span>
+        <span class="spp-help__title">{{summary}}</span>
+        <svg class="inc-icon inc-icon--sm spp-afirm__chev" aria-hidden="true"><use href="#inc-i-chevron-down"></use></svg>
+    </summary>
+    <div class="spp-help__grid">
+        {{#items}}
+        <div class="spp-help__item">
+            <p class="spp-help__label"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-{{licon}}"></use></svg> {{label}}</p>
+            <p class="spp-help__text">{{{text}}}</p>
+        </div>
+        {{/items}}
+    </div>
+    {{#seealso}}<p class="spp-help__seealso"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg> <span>{{{seealso}}}</span></p>{{/seealso}}
+</details>

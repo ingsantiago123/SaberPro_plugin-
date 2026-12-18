@@ -1,0 +1,138 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_questions_list
+
+    El examen y la practica con el diseno de la prueba de INCConnection Plus. Arriba, la barra fija (bajo lo que se vea
+    del encabezado del tema): modulo, anillo con el porcentaje respondido, conteo, reloj y "Terminar"; una pista con un
+    tramo por pregunta (se enciende al responder; la pregunta en pantalla se marca en dorado) y los numeros de
+    pregunta. En celular esa barra no queda fija: la reemplaza el dock de abajo (mod_saberpro/plus_exam_dock, al final). Despues
+    el resumen (si termino) y los bloques. Mismo contexto y mismos ganchos que questions_list.mustache
+    (amd/src/simulator_ui.js: data-region answered, answered-fill, answered-ring, current, timer; data-seg).
+
+    Example context (json):
+    {"examopen": true, "section": {"id": 3, "label": "Lectura critica"}, "answeredcount": 2, "total": 35,
+     "progresspct": 6, "hastimer": true, "timertext": "59:12", "navgroups": [], "blocks": []}
+}}
+{{#examopen}}
+<div class="spp-examhead sp-examheader is-exam" data-region="examheader">
+    <div class="spp-examhead__top">
+        <div class="spp-examhead__who">
+            <div class="inc-icon-tile inc-icon-tile--md inc-icon-tile--cyan" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-clipboard-check"></use></svg></div>
+            <div>
+                <p class="spp-examhead__eyebrow">{{modelabel}}</p>
+                <h1 class="spp-examhead__title">{{section.label}}</h1>
+            </div>
+        </div>
+        <div class="spp-examhead__stats">
+            <div class="spp-pring" data-region="answered-ring" style="--p: {{progresspct}}" aria-hidden="true"><span data-region="answered-pct">{{progresspct}}%</span></div>
+            <div class="spp-examhead__count">
+                <span><strong data-region="answered">{{answeredcount}}</strong><em>/{{total}}</em></span>
+                <small>{{#str}}examanswered, mod_saberpro{{/str}} · {{#str}}plus_dock_question, mod_saberpro{{/str}} <b data-region="current">1</b></small>
+            </div>
+            {{#hastimer}}<span class="spp-timer sp-timer" role="timer" aria-live="off"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-clock"></use></svg><span data-region="timer">{{timertext}}</span></span>{{/hastimer}}
+            <button type="button" class="inc-btn inc-btn--cta spp-finish" data-action="finish-section" data-sectionid="{{section.id}}"
+                    data-confirm="{{#str}}finishsectionconfirm, mod_saberpro{{/str}}"
+                    data-confirm-pending="{{#str}}finishsectionpending, mod_saberpro{{/str}}">
+                <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-flag"></use></svg> {{#str}}finishsection, mod_saberpro{{/str}}
+            </button>
+        </div>
+    </div>
+    <div class="spp-track" aria-hidden="true">
+        {{#navgroups}}<span class="spp-track__group">{{#chips}}<span class="spp-seg{{#isanswered}} is-answered{{/isanswered}}" data-seg="{{id}}"></span>{{/chips}}</span>{{/navgroups}}
+    </div>
+    <div class="spp-examhead__foot">
+        <nav class="spp-examhead__nav" aria-label="{{#str}}questionnavigation, mod_saberpro{{/str}}">
+            <ul class="spp-chips sp-nav">
+                {{#navgroups}}
+                <li class="spp-chips__group sp-nav-group{{^isgroup}} is-single{{/isgroup}}">
+                    <ul class="spp-chips__list sp-nav-chips">
+                        {{#chips}}
+                        <li><a class="spp-chip sp-chip-nav{{#isanswered}} is-answered{{/isanswered}}" href="#saberpro-q-{{id}}">{{number}}</a></li>
+                        {{/chips}}
+                    </ul>
+                </li>
+                {{/navgroups}}
+            </ul>
+        </nav>
+        <span class="spp-examhead__save"><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-save"></use></svg> {{#str}}plus_autosave, mod_saberpro{{/str}}</span>
+    </div>
+</div>
+{{/examopen}}
+
+{{#practiceopen}}
+<div class="spp-examhead sp-examheader" data-region="examheader">
+    <div class="spp-examhead__top">
+        <div class="spp-examhead__who">
+            <div class="inc-icon-tile inc-icon-tile--md inc-icon-tile--magenta" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-dumbbell"></use></svg></div>
+            <div>
+                <p class="spp-examhead__eyebrow">{{modelabel}}</p>
+                <h1 class="spp-examhead__title">{{#competencylabel}}{{competencylabel}}{{/competencylabel}}{{^competencylabel}}{{modelabel}}{{/competencylabel}}</h1>
+            </div>
+        </div>
+        <div class="spp-examhead__stats">
+            <div class="spp-pring" style="--p: {{progresspct}}" role="progressbar" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuenow="{{answeredcount}}"
+                 aria-label="{{#str}}examprogress, mod_saberpro, {"answered": "{{answeredcount}}", "total": "{{total}}"}{{/str}}"><span>{{progresspct}}%</span></div>
+            <div class="spp-examhead__count">
+                <span><strong>{{answeredcount}}</strong><em>/{{total}}</em></span>
+                <small>{{#str}}examanswered, mod_saberpro{{/str}} · {{#str}}plus_dock_question, mod_saberpro{{/str}} <b data-region="current">1</b></small>
+            </div>
+            <span class="spp-scorepill"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-circle-check"></use></svg>{{#str}}correctsofar, mod_saberpro, {{correctcount}}{{/str}}</span>
+        </div>
+    </div>
+    <div class="spp-track" aria-hidden="true">
+        {{#navgroups}}<span class="spp-track__group">{{#chips}}<span class="spp-seg{{#iscorrect}} is-correct{{/iscorrect}}{{#isincorrect}} is-incorrect{{/isincorrect}}" data-seg="{{id}}"></span>{{/chips}}</span>{{/navgroups}}
+    </div>
+    <div class="spp-examhead__foot">
+        <nav class="spp-examhead__nav" aria-label="{{#str}}questionnavigation, mod_saberpro{{/str}}">
+            <ul class="spp-chips sp-nav">
+                {{#navgroups}}
+                <li class="spp-chips__group sp-nav-group{{^isgroup}} is-single{{/isgroup}}"{{#isgroup}} role="group" aria-label="{{#str}}navblock, mod_saberpro, {"first": "{{first}}", "last": "{{last}}"}{{/str}}"{{/isgroup}}>
+                    <ul class="spp-chips__list sp-nav-chips">
+                        {{#chips}}
+                        <li><a class="spp-chip sp-chip-nav{{#iscorrect}} is-correct{{/iscorrect}}{{#isincorrect}} is-incorrect{{/isincorrect}}" href="#saberpro-q-{{id}}"{{#iscorrect}} title="{{#str}}statuscorrect, mod_saberpro{{/str}}"{{/iscorrect}}{{#isincorrect}} title="{{#str}}statusincorrect, mod_saberpro{{/str}}"{{/isincorrect}}>{{number}}</a></li>
+                        {{/chips}}
+                    </ul>
+                </li>
+                {{/navgroups}}
+            </ul>
+        </nav>
+    </div>
+</div>
+{{/practiceopen}}
+
+{{#allanswered}}
+{{#summary}}{{> mod_saberpro/plus_attempt_summary }}{{/summary}}
+{{/allanswered}}
+
+{{#anyskipped}}
+<div class="spp-alert spp-alert--warning spp-omitted"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg><div>{{#str}}questionsomittedmessage, mod_saberpro{{/str}}</div></div>
+{{/anyskipped}}
+
+<div class="spp-questions saberpro-questions">
+    {{#blocks}}
+    {{> mod_saberpro/plus_question_block }}
+    {{/blocks}}
+</div>
+
+<button type="button" class="spp-backtoq sp-backtoquestion" data-action="back-to-question" hidden>
+    <svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-arrow-down"></use></svg> {{#str}}backtoquestion, mod_saberpro{{/str}} <span data-region="backnumber"></span>
+</button>
+
+{{! Dock del celular: al final, para que quede pegado abajo (sticky) dentro del ancho del contenido. }}
+{{#examopen}}{{> mod_saberpro/plus_exam_dock }}{{/examopen}}
+{{#practiceopen}}{{> mod_saberpro/plus_exam_dock }}{{/practiceopen}}

@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="mod/saberpro/db" VERSION="20261001" COMMENT="XMLDB file for Moodle mod/saberpro - simulacro centralizado (varias competencias, ruta, banco de preguntas)"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="saberpro" COMMENT="Instancia del Simulacro SaberPro en un curso. Desde la v3 una sola instancia cubre todas las competencias (saberpro_comp) y define la ruta del estudiante: diagnostico, entrenamiento, reto IA y simulacro final.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="intro" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Solo actividades anteriores a la v3 (una competencia por actividad). Las nuevas usan saberpro_comp y lo dejan vacio."/>
+        <FIELD NAME="questionsperattempt" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="5" SEQUENCE="false" COMMENT="Preguntas del reto IA en actividades anteriores a la v3. Las nuevas usan iasize."/>
+        <FIELD NAME="examlevel" TYPE="char" LENGTH="8" NOTNULL="true" DEFAULT="pro" SEQUENCE="false" COMMENT="Nivel del examen: tyt (Saber TyT) | pro (Saber Pro)."/>
+        <FIELD NAME="dificultad" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="estandar" SEQUENCE="false" COMMENT="Exigencia: inicial | estandar | exigente."/>
+        <FIELD NAME="ruta" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 = ruta completa (v3). 0 = actividad anterior a la v3: solo reto IA por competencia, sin limites ni diagnostico."/>
+        <FIELD NAME="realextra" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Simulacros reales completos permitidos ademas del diagnostico."/>
+        <FIELD NAME="gymsize" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="10" SEQUENCE="false" COMMENT="Preguntas por sesion de gimnasio."/>
+        <FIELD NAME="iaattempts" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="Retos IA por estudiante y competencia (0 = reto desactivado)."/>
+        <FIELD NAME="iasize" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="15" SEQUENCE="false" COMMENT="Preguntas de un reto IA."/>
+        <FIELD NAME="iaumbral" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="70" SEQUENCE="false" COMMENT="Dominio (porcentaje) por debajo del cual se abre el reto IA de una competencia."/>
+        <FIELD NAME="iaminpractica" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="20" SEQUENCE="false" COMMENT="Preguntas de practica (cortos y gimnasio) en la competencia antes de abrir el reto IA."/>
+        <FIELD NAME="finalenabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="finalminpractica" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="20" SEQUENCE="false" COMMENT="Preguntas de practica en CADA competencia antes de abrir el simulacro final."/>
+        <FIELD NAME="portada" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 = el tablero se muestra en la pagina del curso (contenido de la actividad)."/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="course" TYPE="foreign" FIELDS="course" REFTABLE="course" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="saberpro_comp" COMMENT="Competencias que cubre una instancia, con su configuracion en el examen real y en los cortos.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="saberproid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="questionsfull" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="35" SEQUENCE="false" COMMENT="Preguntas de esta competencia en el diagnostico, los reales y el final."/>
+        <FIELD NAME="minutes" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="60" SEQUENCE="false" COMMENT="Minutos del modulo de esta competencia en los examenes reales (0 = sin limite)."/>
+        <FIELD NAME="questionsshort" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="10" SEQUENCE="false" COMMENT="Preguntas de un corto de esta competencia."/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="saberproid" TYPE="foreign" FIELDS="saberproid" REFTABLE="saberpro" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="saberproid-competencytag" UNIQUE="true" FIELDS="saberproid, competencytag"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="saberpro_attempt" COMMENT="Un intento de un estudiante: un examen por modulos cronometrados (diagnostico, real, final) o una practica (corto, gimnasio, reto IA). Sin nota formal: es diagnostico y practica.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="saberproid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="mode" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="reto" SEQUENCE="false" COMMENT="diagnostico | real | final (examen por modulos) | corto | gimnasio | reto (practica)."/>
+        <FIELD NAME="source" TYPE="char" LENGTH="8" NOTNULL="true" DEFAULT="ia" SEQUENCE="false" COMMENT="banco (ensamblado al instante del banco) | ia (generado en vivo por la tarea generate_questions)."/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Competencia de una practica. Null en los examenes por modulos (todas las competencias)."/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="pending" SEQUENCE="false" COMMENT="pending (generando) | ready (respondiendo) | completed (termino) | error"/>
+        <FIELD NAME="errormessage" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="questionsgenerated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="questionstotal" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Preguntas del intento (las pedidas en un reto, las ensambladas en uno del banco)."/>
+        <FIELD NAME="examlevel" TYPE="char" LENGTH="8" NOTNULL="true" DEFAULT="pro" SEQUENCE="false"/>
+        <FIELD NAME="dificultad" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="estandar" SEQUENCE="false"/>
+        <FIELD NAME="timestarted" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timefinished" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="saberproid" TYPE="foreign" FIELDS="saberproid" REFTABLE="saberpro" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="saberproid-userid-mode-status" UNIQUE="false" FIELDS="saberproid, userid, mode, status"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="saberpro_attempt_section" COMMENT="Modulo de un examen por modulos: una competencia con su tiempo. El reloj corre solo entre timestarted y timedue; entre modulos hay pausa.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="questioncount" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timelimit" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Segundos; 0 = sin limite."/>
+        <FIELD NAME="timestarted" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timedue" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="timestarted + timelimit. Null si no hay limite o no ha empezado."/>
+        <FIELD NAME="timefinished" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="pendiente" SEQUENCE="false" COMMENT="pendiente | activa | cerrada."/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="attemptid" TYPE="foreign" FIELDS="attemptid" REFTABLE="saberpro_attempt" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="attemptid-sortorder" UNIQUE="true" FIELDS="attemptid, sortorder"/>
+        <INDEX NAME="status-timedue" UNIQUE="false" FIELDS="status, timedue"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="saberpro_attempt_block" COMMENT="Un bloque del examen: un grupo de preguntas que comparten un estimulo o una pregunta individual. Si viene del banco (bankblockid) el estimulo se lee del banco y aqui queda null.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="sectionid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Modulo al que pertenece (examenes por modulos)."/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="bankblockid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="local_saberpro_rag_bank_block.id si el bloque viene del banco (o se cargo en el banco despues)."/>
+        <FIELD NAME="blockorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="tipo" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="individual" SEQUENCE="false"/>
+        <FIELD NAME="recurso" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="questioncount" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="firstsortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="plan" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="estimulo" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="12" NOTNULL="true" DEFAULT="pending" SEQUENCE="false" COMMENT="pending | generated | skipped."/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="attemptid" TYPE="foreign" FIELDS="attemptid" REFTABLE="saberpro_attempt" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="attemptid-blockorder" UNIQUE="true" FIELDS="attemptid, blockorder"/>
+        <INDEX NAME="attemptid-status" UNIQUE="false" FIELDS="attemptid, status"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="saberpro_attempt_item" COMMENT="Una pregunta dentro de un intento. Si viene del banco (bankitemid) no copia el JSON: lo lee del banco y lo muestra con su permutacion de opciones (optionmap). chosenoption se guarda con la letra CANONICA.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="blockid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="bankitemid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="local_saberpro_rag_bank_item.id."/>
+        <FIELD NAME="optionmap" TYPE="char" LENGTH="4" NOTNULL="false" SEQUENCE="false" COMMENT="Permutacion de opciones del intento: la letra mostrada A, B, C, D presenta la canonica en esa posicion (ej. CADB). Null = sin permutar."/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="questionpayload" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON de la pregunta generada en vivo. Null si viene del banco."/>
+        <FIELD NAME="evidenciaid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="dificultad" TYPE="int" LENGTH="1" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="chosenoption" TYPE="char" LENGTH="1" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="iscorrect" TYPE="int" LENGTH="1" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="tipoerrorseleccionado" TYPE="char" LENGTH="60" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timeanswered" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="skipped" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="attemptid" TYPE="foreign" FIELDS="attemptid" REFTABLE="saberpro_attempt" REFFIELDS="id"/>
+        <KEY NAME="blockid" TYPE="foreign" FIELDS="blockid" REFTABLE="saberpro_attempt_block" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="attemptid-sortorder" UNIQUE="true" FIELDS="attemptid, sortorder"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="saberpro_skill_profile" COMMENT="Perfil de dominio del estudiante por evidencia del marco MBE (global por usuario), actualizado al calificar cada respuesta.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="evidenciaid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timesattempted" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timescorrect" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="masterylevel" TYPE="number" LENGTH="5" DECIMALS="2" NOTNULL="true" DEFAULT="0.5" SEQUENCE="false"/>
+        <FIELD NAME="lastdiagnostico" TYPE="char" LENGTH="60" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid-evidenciaid" UNIQUE="true" FIELDS="userid, evidenciaid"/>
+        <INDEX NAME="userid-competencytag-mastery" UNIQUE="false" FIELDS="userid, competencytag, masterylevel"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="saberpro_user_comp" COMMENT="Resumen por instancia, estudiante y competencia. Lo leen el tablero y la tabla de estudiantes (una fila por competencia, nunca los items crudos). Se recalcula al cerrar un modulo o un intento.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="saberproid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="diagpct" TYPE="int" LENGTH="3" NOTNULL="false" SEQUENCE="false" COMMENT="Acierto del diagnostico en la competencia."/>
+        <FIELD NAME="diagtime" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="lastpct" TYPE="int" LENGTH="3" NOTNULL="false" SEQUENCE="false" COMMENT="Acierto del ultimo examen por modulos (diagnostico, real o final)."/>
+        <FIELD NAME="bestpct" TYPE="int" LENGTH="3" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="finalpct" TYPE="int" LENGTH="3" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="finaltime" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="practiceanswered" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Preguntas respondidas en cortos, gimnasio y retos."/>
+        <FIELD NAME="practicecorrect" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="retosused" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="mastery" TYPE="int" LENGTH="3" NOTNULL="false" SEQUENCE="false" COMMENT="Dominio actual (promedio de saberpro_skill_profile de la competencia, en porcentaje)."/>
+        <FIELD NAME="lastactivity" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="saberproid" TYPE="foreign" FIELDS="saberproid" REFTABLE="saberpro" REFFIELDS="id"/>
+        <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="saberproid-userid-competencytag" UNIQUE="true" FIELDS="saberproid, userid, competencytag"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="saberpro_agg" COMMENT="Agregados de una instancia para el panel docente (por evidencia, afirmacion, distractor, banda e item), recalculados por la tarea refresh_aggregates.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="saberproid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="scope" TYPE="char" LENGTH="12" NOTNULL="true" SEQUENCE="false" COMMENT="todos | diagnostico | final."/>
+        <FIELD NAME="competencytag" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="dim" TYPE="char" LENGTH="12" NOTNULL="true" SEQUENCE="false" COMMENT="evidencia | afirmacion | distractor | banda | item."/>
+        <FIELD NAME="dkey" TYPE="char" LENGTH="60" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="answered" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="correct" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="students" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timecomputed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="saberproid" TYPE="foreign" FIELDS="saberproid" REFTABLE="saberpro" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="saberproid-scope-comp-dim-dkey" UNIQUE="true" FIELDS="saberproid, scope, competencytag, dim, dkey"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

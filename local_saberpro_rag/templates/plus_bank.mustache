@@ -1,0 +1,232 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_bank
+
+    Banco de preguntas con el diseno INCConnection Plus: generacion automatica (estado, ajustes, secciones y lotes),
+    resumen por competencia y nivel, y la lista filtrable de bloques. Mismo contexto y formularios que bank.mustache.
+
+    Example context (json):
+    {"header": {"title": "Banco", "sectionicon": "database"}, "hassummary": false, "hasblocks": false, "total": 0}
+}}
+<div class="sprag-plus spp-admin inc-space-y-8 inc-pb-12">
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    {{#gen}}
+    <form class="inc-card inc-card--sm spp-panel spp-genform" method="post" action="{{formaction}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="saveconfig">
+
+        <div class="inc-practice spp-genhero">
+            <div class="inc-practice__body">
+                <div class="inc-practice__copy">
+                    <div class="inc-practice__tag"><svg class="inc-icon inc-icon--xs" aria-hidden="true" style="width:14px;height:14px"><use href="#inc-i-sparkles"></use></svg>{{statelabel}}</div>
+                    <h2 class="inc-practice__title">{{#str}}bankgen_title, local_saberpro_rag{{/str}}</h2>
+                    <div class="inc-practice__line"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trending-up"></use></svg><p>{{intro}}</p></div>
+                    <div class="inc-practice__meter">
+                        <div class="inc-practice__meter-row"><span>{{today}}{{#hasnextrun}} · {{nextrun}}{{/hasnextrun}}</span></div>
+                        {{#hascap}}<div class="inc-practice__bar"><i style="--inc-value: {{capct}}%; width: {{capct}}%"></i></div>{{/hascap}}
+                        {{#haseta}}<p class="spp-genhero__eta">{{eta}}</p>{{/haseta}}
+                    </div>
+                </div>
+                <div class="inc-practice__side">
+                    <div class="inc-practice__orb"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-brain-circuit"></use></svg></div>
+                </div>
+            </div>
+        </div>
+
+        {{#hascronwarning}}<div class="spp-alert spp-alert--warning"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-triangle-alert"></use></svg><div>{{cronwarning}}</div></div>{{/hascronwarning}}
+
+        <div class="spp-fields">
+            <label class="spp-switchrow">
+                <input type="checkbox" name="gen_enabled" value="1"{{#enabled}} checked{{/enabled}}>
+                <span class="spp-switch" aria-hidden="true"></span>
+                <span>{{#str}}bankgen_enabled, local_saberpro_rag{{/str}}</span>
+            </label>
+            <label class="spp-field"><span>{{#str}}bankgen_batchsize, local_saberpro_rag{{/str}}</span><input type="number" name="gen_batchsize" min="1" max="25" value="{{batchsize}}"></label>
+            <label class="spp-field"><span>{{#str}}bankgen_dailycap, local_saberpro_rag{{/str}}</span><input type="number" name="gen_dailycap" min="0" max="5000" value="{{dailycap}}"></label>
+        </div>
+        <p class="spp-panel__sub">{{#str}}bankgen_dailycap_help, local_saberpro_rag{{/str}}</p>
+
+        {{#hassections}}
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}bankgen_col_section, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_progress, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_target, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_reserve, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_active, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_state, local_saberpro_rag{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#sections}}
+                    <tr>
+                        <td><span class="spp-table__strong">{{label}}</span> <span class="inc-badge inc-badge--tag">{{nivel}}</span></td>
+                        <td class="spp-genprogress">
+                            <strong>{{progress}}</strong>
+                            <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar inc-progress__bar--gradient" style="width: {{pct}}%;"></div></div>
+                            <span class="spp-table__sub">{{detail}}</span>
+                        </td>
+                        <td><label class="sr-only" for="spr-target-{{id}}">{{#str}}bankgen_col_target, local_saberpro_rag{{/str}} {{label}} {{nivel}}</label><input class="spp-numinput" id="spr-target-{{id}}" type="number" name="target[{{id}}]" min="0" max="5000" value="{{target}}"></td>
+                        <td><label class="sr-only" for="spr-reserve-{{id}}">{{#str}}bankgen_col_reserve, local_saberpro_rag{{/str}} {{label}} {{nivel}}</label><input class="spp-numinput" id="spr-reserve-{{id}}" type="number" name="reserve[{{id}}]" min="0" max="90" value="{{reserve}}"></td>
+                        <td><label class="spp-switchrow spp-switchrow--solo"><span class="sr-only">{{#str}}bankgen_col_active, local_saberpro_rag{{/str}} {{label}} {{nivel}}</span><input id="spr-secon-{{id}}" type="checkbox" name="secon[{{id}}]" value="1"{{#enabled}} checked{{/enabled}}><span class="spp-switch" aria-hidden="true"></span></label></td>
+                        <td>
+                            <span class="spp-pill is-{{statetone}}">{{statelabel}}</span>
+                            {{#note}}<span class="spp-table__sub">{{note}}</span>{{/note}}
+                            {{#lastbatch}}<span class="spp-table__sub">{{lastbatch}}</span>{{/lastbatch}}
+                        </td>
+                    </tr>
+                    {{/sections}}
+                </tbody>
+            </table>
+        </div>
+        <p class="spp-panel__sub">{{#str}}bankgen_reserve_help, local_saberpro_rag{{/str}}</p>
+        {{/hassections}}
+
+        <div class="spp-actions"><button type="submit" class="inc-btn inc-btn--cta"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-save"></use></svg> {{#str}}bankgen_save, local_saberpro_rag{{/str}}</button></div>
+
+        <h3 class="spp-subtitle"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-history"></use></svg> {{#str}}bankgen_batches, local_saberpro_rag{{/str}}</h3>
+        {{^hasbatches}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}bankgen_batches_empty, local_saberpro_rag{{/str}}</p></div>{{/hasbatches}}
+        {{#hasbatches}}
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}bankgen_col_when, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_section, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankgen_col_asked, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankgen_col_generated, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankgen_col_saved, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankgen_col_discarded, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankgen_col_calls, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}bankgen_col_state, local_saberpro_rag{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#batchrows}}
+                    <tr>
+                        <td>{{when}}</td>
+                        <td>{{section}}</td>
+                        <td class="is-num">{{asked}}</td>
+                        <td class="is-num">{{generated}}</td>
+                        <td class="is-num"><strong>{{saved}}</strong></td>
+                        <td class="is-num" title="{{discardedtitle}}">{{discarded}}</td>
+                        <td class="is-num">{{calls}}</td>
+                        <td><span class="spp-pill is-{{statustone}}" title="{{detail}}">{{statuslabel}}</span></td>
+                    </tr>
+                    {{/batchrows}}
+                </tbody>
+            </table>
+        </div>
+        {{/hasbatches}}
+    </form>
+    {{/gen}}
+
+    <section class="inc-card inc-card--sm spp-panel">
+        <h2 class="spp-panel__title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-library"></use></svg></span>{{#str}}bank_summary, local_saberpro_rag{{/str}}</h2>
+        <p class="spp-panel__sub">{{#str}}bank_summary_help, local_saberpro_rag, {{totalapproved}}{{/str}}</p>
+        {{^hassummary}}
+        <div class="inc-panel inc-panel--dashed"><p class="spp-emptybox"><strong>{{#str}}bank_empty, local_saberpro_rag{{/str}}</strong><br>{{#str}}bank_empty_help, local_saberpro_rag{{/str}}</p></div>
+        {{/hassummary}}
+        {{#hassummary}}
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}competencytag, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}banknivel, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankcol_general, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankcol_final, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankcol_blocks, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankstatus_borrador, local_saberpro_rag{{/str}}</th>
+                        <th scope="col" class="is-num">{{#str}}bankstatus_retirado, local_saberpro_rag{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#summary}}
+                    <tr>
+                        <td><a class="spp-link" href="{{url}}">{{competency}}</a></td>
+                        <td><span class="inc-badge inc-badge--tag">{{nivel}}</span></td>
+                        <td class="is-num"><strong>{{general}}</strong></td>
+                        <td class="is-num">{{final}}</td>
+                        <td class="is-num">{{blocks}}</td>
+                        <td class="is-num">{{borrador}}</td>
+                        <td class="is-num">{{retirado}}</td>
+                    </tr>
+                    {{/summary}}
+                </tbody>
+            </table>
+        </div>
+        {{/hassummary}}
+    </section>
+
+    <section class="inc-card inc-card--sm spp-panel">
+        <form class="spp-toolbar spp-toolbar--form" method="get" action="{{formurl}}">
+            <label><span class="sr-only">{{#str}}competencytag, local_saberpro_rag{{/str}}</span><select name="tag">{{#tagoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/tagoptions}}</select></label>
+            <label><span class="sr-only">{{#str}}banknivel, local_saberpro_rag{{/str}}</span><select name="nivel">{{#niveloptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/niveloptions}}</select></label>
+            <label><span class="sr-only">{{#str}}status, local_saberpro_rag{{/str}}</span><select name="status">{{#statusoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/statusoptions}}</select></label>
+            <label><span class="sr-only">{{#str}}bankorigen, local_saberpro_rag{{/str}}</span><select name="origen">{{#origenoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/origenoptions}}</select></label>
+            <label><span class="sr-only">{{#str}}bankflags, local_saberpro_rag{{/str}}</span><select name="flag">{{#flagoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/flagoptions}}</select></label>
+            <button type="submit" class="inc-btn inc-btn--cta spp-btn-sm"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-search"></use></svg> {{#str}}bankfilter, local_saberpro_rag{{/str}}</button>
+            <span class="spp-computed spp-toolbar__count">{{#str}}bankresults, local_saberpro_rag, {{total}}{{/str}}</span>
+        </form>
+
+        {{^hasblocks}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}nofilterresults, local_saberpro_rag{{/str}}</p></div>{{/hasblocks}}
+
+        {{#hasblocks}}
+        <div class="spp-table-wrap">
+            <table class="spp-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}bankcol_block, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}competencytag, local_saberpro_rag{{/str}}</th>
+                        <th scope="col">{{#str}}status, local_saberpro_rag{{/str}}</th>
+                        <th scope="col"><span class="sr-only">{{#str}}actions{{/str}}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#blocks}}
+                    <tr>
+                        <td>
+                            <span class="spp-table__strong">#{{id}} · {{tipo}} · {{recurso}}</span>
+                            {{#tema}}<span class="spp-table__sub">{{tema}}</span>{{/tema}}
+                            <span class="spp-table__sub">{{stem}}</span>
+                        </td>
+                        <td><span class="inc-badge inc-badge--tag">{{competency}}</span><span class="spp-table__sub">{{nivel}} · {{origen}} · {{date}}</span></td>
+                        <td>
+                            <span class="spp-pill is-{{statetone}}">{{statuslabel}}</span>
+                            {{#flags}}<span class="spp-pill is-warn">{{label}}</span>{{/flags}}
+                        </td>
+                        <td class="is-num">
+                            <div class="spp-iconbtns">
+                                {{#previewurl}}<a class="inc-btn inc-btn--glass spp-btn-sm" href="{{previewurl}}" target="_blank"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-eye"></use></svg> {{#str}}bankpreview, local_saberpro_rag{{/str}}</a>{{/previewurl}}
+                                {{#isretired}}<a class="inc-btn inc-btn--soft spp-btn-sm" href="{{actionurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-rotate-ccw"></use></svg> {{#str}}bankrestore, local_saberpro_rag{{/str}}</a>{{/isretired}}
+                                {{^isretired}}<a class="inc-btn inc-btn--soft spp-btn-sm" href="{{actionurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trash-2"></use></svg> {{#str}}bankretire, local_saberpro_rag{{/str}}</a>{{/isretired}}
+                            </div>
+                        </td>
+                    </tr>
+                    {{/blocks}}
+                </tbody>
+            </table>
+        </div>
+        <div class="spp-paging">{{{paging}}}</div>
+        {{/hasblocks}}
+    </section>
+</div>

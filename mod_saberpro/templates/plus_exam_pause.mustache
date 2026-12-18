@@ -1,0 +1,74 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_exam_pause
+
+    Portada y pausa entre modulos del examen con el diseno INCConnection Plus: los modulos como los pasos de "How it
+    works" (numero, icono, tiempo) y la tarjeta del siguiente modulo con el boton data-action="start-section".
+
+    Example context (json):
+    {"modelabel": "Diagnostico", "started": false, "done": 0, "total": 4,
+     "modules": [{"num": 1, "label": "Lectura critica", "icon": "book-open", "accent": "#65CBE3", "questions": 35,
+        "minutes": 60, "haslimit": true, "isdone": false, "isnext": true}],
+     "next": {"label": "Lectura critica", "questions": 35, "minutes": 60, "haslimit": true}, "viewurl": "#"}
+}}
+<div class="spp-pause inc-space-y-8">
+    <div class="spp-pause__head inc-reveal">
+        <p class="spp-eyebrow"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg> {{modelabel}}</p>
+        <h1 class="spp-pause__title">
+            {{^started}}{{#str}}pausetitle_start, mod_saberpro{{/str}}{{/started}}
+            {{#started}}{{#str}}pausetitle_next, mod_saberpro, {"done": "{{done}}", "total": "{{total}}"}{{/str}}{{/started}}
+        </h1>
+        <p class="spp-pause__sub">{{#str}}pausetext, mod_saberpro{{/str}}</p>
+    </div>
+
+    <div class="inc-steps">
+        <div class="inc-steps__line"></div>
+        <div class="inc-steps__grid spp-steps">
+            {{#modules}}
+            <div class="inc-reveal spp-step-wrap" style="--inc-delay: .{{num}}s">
+                <div class="inc-card inc-step spp-step{{#isdone}} is-done{{/isdone}}{{#isnext}} is-next{{/isnext}}" style="--inc-accent: {{accent}}">
+                    <div class="inc-step__num">{{#isdone}}<svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-check"></use></svg>{{/isdone}}{{^isdone}}0{{num}}{{/isdone}}</div>
+                    <div class="spp-tile spp-step__tile" aria-hidden="true"><svg class="inc-icon inc-icon--xl"><use href="#inc-i-{{icon}}"></use></svg></div>
+                    <h3 class="inc-step__title">{{label}}</h3>
+                    <p class="inc-step__text">{{#str}}modulequestions, mod_saberpro, {{questions}}{{/str}}{{#haslimit}} · {{#str}}moduleminutes, mod_saberpro, {{minutes}}{{/str}}{{/haslimit}}</p>
+                    {{#isdone}}<span class="inc-badge inc-badge--success spp-step__badge">{{#str}}moduledone, mod_saberpro{{/str}}</span>{{/isdone}}
+                    {{#isnext}}<span class="inc-badge inc-badge--cyan spp-step__badge">{{#str}}plus_nextmodule, mod_saberpro{{/str}}</span>{{/isnext}}
+                </div>
+            </div>
+            {{/modules}}
+        </div>
+    </div>
+
+    {{#next}}
+    <div class="inc-practice spp-nextmodule inc-reveal" style="--inc-delay:.4s">
+        <div class="inc-practice__body">
+            <div class="inc-practice__copy">
+                <div class="inc-practice__tag"><svg class="inc-icon inc-icon--xs" aria-hidden="true" style="width:14px;height:14px"><use href="#inc-i-play"></use></svg>{{#str}}plus_nextmodule, mod_saberpro{{/str}}</div>
+                <h2 class="inc-practice__title">{{label}}</h2>
+                <div class="inc-practice__line"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-clock"></use></svg><p>{{#str}}modulequestions, mod_saberpro, {{questions}}{{/str}}{{#haslimit}} · {{#str}}moduleminutes, mod_saberpro, {{minutes}}{{/str}}{{/haslimit}}</p></div>
+                <p class="spp-nextmodule__help">{{#haslimit}}{{#str}}moduletimerhelp, mod_saberpro{{/str}} {{/haslimit}}{{#str}}modulenofeedback, mod_saberpro{{/str}}</p>
+            </div>
+            <div class="inc-practice__side">
+                <div class="inc-practice__orb"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-timer"></use></svg></div>
+                <button type="button" class="inc-btn inc-btn--white" style="font-weight:600;padding:10px 20px" data-action="start-section"><svg class="inc-icon inc-icon--sm" style="color:#0b349d" aria-hidden="true"><use href="#inc-i-play"></use></svg>{{#str}}startmodule, mod_saberpro{{/str}}</button>
+                <a class="inc-btn inc-btn--glass" style="padding:8px 16px" href="{{viewurl}}">{{#str}}pauselater, mod_saberpro{{/str}}</a>
+            </div>
+        </div>
+    </div>
+    {{/next}}
+</div>

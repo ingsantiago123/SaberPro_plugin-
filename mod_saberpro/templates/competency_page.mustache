@@ -1,0 +1,140 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/competency_page
+
+    Detalle de una competencia para el estudiante (competency.php): dominio por afirmacion y evidencia, errores
+    frecuentes con su explicacion, historial y acciones de practica.
+
+    Example context (json):
+    {
+        "label": "Lectura critica", "backurl": "#", "hasmastery": true, "mastery": 58, "masteryband": "progress",
+        "hasdiag": true, "diagpct": 40, "hasfinal": false, "finalpct": 0, "practice": 20, "practicepct": 55,
+        "practiceopen": true, "cortourl": "#", "gymurl": "#", "retoavailable": false, "retourl": "#",
+        "retoreason": "Practica 5 preguntas mas", "hasafirmaciones": true,
+        "afirmaciones": [{"label": "Comprende", "descripcion": "", "haspct": true, "pct": 60, "band": "progress",
+            "evidencias": [{"label": "Identifica", "haspct": true, "pct": 60, "band": "progress", "attempts": 4, "correct": 2}]}],
+        "haserrors": true, "errors": [{"label": "Lectura literal", "description": "...", "count": 3, "width": 100}],
+        "hashistory": true, "history": [{"mode": "Gimnasio", "date": "1 oct", "done": true, "pct": 60, "fraction": "6/10", "url": "#"}]
+    }
+}}
+<div class="saberpro-app sp-hub sp-comppage">
+    <a class="sp-back sp-link" href="{{backurl}}">{{#pix}}arrowleft, mod_saberpro{{/pix}} {{#str}}backtohub, mod_saberpro{{/str}}</a>
+
+    <section class="sp-hub-hero" aria-labelledby="saberpro-comp-title">
+        <div class="sp-hub-hero-main">
+            <span class="sp-eyebrow">{{#pix}}bullseye, mod_saberpro{{/pix}} {{#str}}competency, mod_saberpro{{/str}}</span>
+            <h2 class="sp-hub-title" id="saberpro-comp-title">{{label}}</h2>
+            <ul class="sp-hub-facts sp-hub-facts-row">
+                <li>{{#str}}mode_diagnostico, mod_saberpro{{/str}}: <strong>{{#hasdiag}}{{diagpct}}%{{/hasdiag}}{{^hasdiag}}&mdash;{{/hasdiag}}</strong></li>
+                <li>{{#str}}practiced, mod_saberpro{{/str}}: <strong>{{practice}}</strong>{{#practicepct}} · {{practicepct}}%{{/practicepct}}</li>
+                <li>{{#str}}mode_final, mod_saberpro{{/str}}: <strong>{{#hasfinal}}{{finalpct}}%{{/hasfinal}}{{^hasfinal}}&mdash;{{/hasfinal}}</strong></li>
+            </ul>
+            <div class="sp-hero-actions">
+                {{#practiceopen}}
+                <a class="sp-btn sp-btn-light" href="{{gymurl}}">{{#pix}}gauge, mod_saberpro{{/pix}} {{#str}}mode_gimnasio, mod_saberpro{{/str}}</a>
+                <a class="sp-btn sp-btn-onDark" href="{{cortourl}}">{{#pix}}listcheck, mod_saberpro{{/pix}} {{#str}}mode_corto, mod_saberpro{{/str}}</a>
+                {{/practiceopen}}
+                {{#retoavailable}}<a class="sp-btn sp-btn-onDark" href="{{retourl}}">{{#pix}}sparkles, mod_saberpro{{/pix}} {{#str}}mode_reto, mod_saberpro{{/str}}</a>{{/retoavailable}}
+            </div>
+            {{^retoavailable}}{{#retoreason}}<p class="sp-hub-greeting">{{#pix}}shield, mod_saberpro{{/pix}} {{#str}}mode_reto, mod_saberpro{{/str}}: {{retoreason}}</p>{{/retoreason}}{{/retoavailable}}
+        </div>
+        <div class="sp-hub-hero-side">
+            <div class="sp-ring sp-ring-lg sp-band-{{masteryband}}" style="--sp-ring: {{mastery}};" role="img"
+                 aria-label="{{#str}}mastery, mod_saberpro{{/str}} {{#hasmastery}}{{mastery}}%{{/hasmastery}}">
+                <span class="sp-ring-value">{{#hasmastery}}{{mastery}}<small>%</small>{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</span>
+            </div>
+            <p class="sp-hub-ringlabel">{{#str}}mastery, mod_saberpro{{/str}}</p>
+        </div>
+    </section>
+
+    {{#hasafirmaciones}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}layers, mod_saberpro{{/pix}}</span>
+            {{#str}}masterybyafirmacion, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}masterybyafirmacionhelp, mod_saberpro{{/str}}</p>
+        <div class="sp-afirmaciones">
+            {{#afirmaciones}}
+            <details class="sp-afirmacion" open>
+                <summary>
+                    <span class="sp-afirmacion-label">{{label}}</span>
+                    <span class="sp-afirmacion-pct sp-band-{{band}}">{{#haspct}}{{pct}}%{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</span>
+                </summary>
+                <ul class="sp-complist">
+                    {{#evidencias}}
+                    <li class="sp-complist-item">
+                        <span class="sp-complist-label">{{label}}{{#attempts}} <small>{{#str}}evidenceattempts, mod_saberpro, {"correct": "{{correct}}", "attempts": "{{attempts}}"}{{/str}}</small>{{/attempts}}</span>
+                        <div class="sp-meter sp-meter-sm sp-band-{{band}}" aria-hidden="true"><div class="sp-meter-fill" style="width: {{pct}}%;"></div></div>
+                        <span class="sp-complist-value">{{#haspct}}{{pct}}%{{/haspct}}{{^haspct}}{{#str}}notyet, mod_saberpro{{/str}}{{/haspct}}</span>
+                    </li>
+                    {{/evidencias}}
+                </ul>
+            </details>
+            {{/afirmaciones}}
+        </div>
+    </div>
+    {{/hasafirmaciones}}
+
+    <div class="sp-chart-grid">
+        <div class="sp-card">
+            <h3 class="sp-card-title">
+                <span class="sp-icon-badge sp-icon-badge-warn" aria-hidden="true">{{#pix}}triangle, mod_saberpro{{/pix}}</span>
+                {{#str}}yourcommonerrors, mod_saberpro{{/str}}
+            </h3>
+            <p class="sp-card-subtitle">{{#str}}yourcommonerrorshelp, mod_saberpro{{/str}}</p>
+            {{^haserrors}}<p class="sp-empty">{{#str}}noerrorsyetstudent, mod_saberpro{{/str}}</p>{{/haserrors}}
+            {{#haserrors}}
+            <ol class="sp-rank">
+                {{#errors}}
+                <li>
+                    <div class="sp-rank-body">
+                        <div class="sp-rank-head">
+                            <span class="sp-rank-label">{{label}}</span>
+                            <span class="sp-rank-value">{{count}}</span>
+                        </div>
+                        <div class="sp-rank-bar" aria-hidden="true"><span style="width: {{width}}%;"></span></div>
+                        {{#description}}<p class="sp-cell-sub">{{description}}</p>{{/description}}
+                    </div>
+                </li>
+                {{/errors}}
+            </ol>
+            {{/haserrors}}
+        </div>
+        <div class="sp-card">
+            <h3 class="sp-card-title">
+                <span class="sp-icon-badge" aria-hidden="true">{{#pix}}clock, mod_saberpro{{/pix}}</span>
+                {{#str}}recentactivity, mod_saberpro{{/str}}
+            </h3>
+            {{^hashistory}}<p class="sp-empty">{{#str}}nohistoryyet, mod_saberpro{{/str}}</p>{{/hashistory}}
+            {{#hashistory}}
+            <table class="sp-table">
+                <tbody>
+                    {{#history}}
+                    <tr>
+                        <td>{{mode}}<span class="sp-cell-sub">{{date}}</span></td>
+                        <td class="sp-num">{{#done}}{{pct}}% <span class="sp-cell-sub">{{fraction}}</span>{{/done}}{{^done}}<span class="sp-tag">{{#str}}inprogress, mod_saberpro{{/str}}</span>{{/done}}</td>
+                        <td class="text-right"><a class="sp-link" href="{{url}}">{{#done}}{{#str}}review, mod_saberpro{{/str}}{{/done}}{{^done}}{{#str}}continue, mod_saberpro{{/str}}{{/done}}</a></td>
+                    </tr>
+                    {{/history}}
+                </tbody>
+            </table>
+            {{/hashistory}}
+        </div>
+    </div>
+</div>

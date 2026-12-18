@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/building_state
+
+    Pantalla de espera mientras la tarea adhoc genera las preguntas por
+    lotes. simulator_ui.js la pinta una sola vez y despues solo actualiza
+    en su lugar la barra y los textos marcados con data-region en cada poll
+    (sin volver a renderizar todo, para que las animaciones no se reinicien
+    cada 3 segundos).
+
+    Context variables:
+    * isdesign - true mientras el examen aun no tiene bloques (se esta disenando la estructura)
+    * generated, total - progreso real de generacion (int)
+    * progresspct - 0..100
+    * showprogress - true si ya hay al menos una pregunta generada
+    * longwait - true si ya paso el umbral de espera larga
+    * courseurl - enlace para volver al curso (aviso de espera larga)
+
+    Example context (json):
+    {
+        "isdesign": false, "generated": 2, "total": 5, "progresspct": 40, "showprogress": true,
+        "longwait": true, "courseurl": "#"
+    }
+}}
+<div class="saberpro-building sp-card sp-building sp-fadein" role="status" aria-live="polite" data-phase="{{#isdesign}}design{{/isdesign}}{{^isdesign}}generate{{/isdesign}}">
+    <div class="sp-loader" aria-hidden="true">
+        <div class="sp-loader-ring"></div>
+        <div class="sp-loader-core">{{#pix}}sparkles, mod_saberpro{{/pix}}</div>
+    </div>
+    <h3 class="sp-building-title">{{#isdesign}}{{#str}}buildingdesigntitle, mod_saberpro{{/str}}{{/isdesign}}{{^isdesign}}{{#str}}buildingtitle, mod_saberpro{{/str}}{{/isdesign}}</h3>
+    <p class="sp-building-text">{{#isdesign}}{{#str}}buildingdesignmessage, mod_saberpro{{/str}}{{/isdesign}}{{^isdesign}}{{#str}}buildingmessage, mod_saberpro{{/str}}{{/isdesign}}</p>
+
+    <div class="sp-progress">
+        <div class="sp-progress-meta">
+            <span>{{#isdesign}}{{#str}}buildingdesignstep, mod_saberpro{{/str}}{{/isdesign}}{{^isdesign}}{{#str}}buildingprogresslabel, mod_saberpro{{/str}}{{/isdesign}}</span>
+            <strong data-region="progress-text">{{^isdesign}}{{generated}} / {{total}}{{/isdesign}}</strong>
+        </div>
+        <div class="sp-meter {{^showprogress}}sp-meter-indeterminate{{/showprogress}}" data-region="progress-meter"
+             role="progressbar" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuenow="{{generated}}"
+             aria-label="{{#str}}buildingprogresslabel, mod_saberpro{{/str}}">
+            <div class="sp-meter-fill" data-region="progress-fill" {{#showprogress}}style="width: {{progresspct}}%;"{{/showprogress}}></div>
+        </div>
+    </div>
+
+    <div class="sp-callout" data-region="longwait" {{^longwait}}hidden{{/longwait}}>
+        <span class="sp-icon-badge" aria-hidden="true">{{#pix}}bell, mod_saberpro{{/pix}}</span>
+        <div>
+            <span class="sp-callout-title">{{#str}}buildinglongwaittitle, mod_saberpro{{/str}}</span>
+            {{#str}}buildinglongwait, mod_saberpro{{/str}}
+            {{#courseurl}}<div class="mt-2"><a class="sp-link" href="{{courseurl}}">{{#str}}backtocourse, mod_saberpro{{/str}}</a></div>{{/courseurl}}
+        </div>
+    </div>
+
+    <div class="sp-skeleton" aria-hidden="true">
+        <div class="sp-skel-line" style="width: 30%;"></div>
+        <div class="sp-skel-line" style="width: 92%;"></div>
+        <div class="sp-skel-line" style="width: 78%;"></div>
+        <div class="sp-skel-option"></div>
+        <div class="sp-skel-option"></div>
+        <div class="sp-skel-option"></div>
+    </div>
+</div>

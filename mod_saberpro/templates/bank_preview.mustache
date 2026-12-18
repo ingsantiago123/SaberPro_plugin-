@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/bank_preview
+
+    Vista previa de un bloque del banco (bank_preview.php): estimulo y preguntas con la clave marcada y el tipo de
+    error de cada distractor.
+
+    Example context (json):
+    {
+        "id": 12, "competency": "Lectura critica", "nivel": "Saber Pro", "recurso": "Texto expositivo",
+        "status": "aprobado", "origen": "importado", "flags": "", "tema": "Energia", "titulo": "", "contenido": "<p>Texto</p>",
+        "columns": [], "rows": [], "hastable": false, "chartlabels": "", "series": [], "haschart": false, "code": "",
+        "questions": [{"num": 1, "stem": "Pregunta", "options": [{"letter": "A", "text": "Uno", "iscorrect": true, "error": ""}],
+            "feedback": "<p>Porque</p>", "evidencia": "Identifica", "banda": "Media"}],
+        "bankurl": "#"
+    }
+}}
+<div class="saberpro-app sp-hub">
+    <a class="sp-back sp-link" href="{{bankurl}}">{{#pix}}arrowleft, mod_saberpro{{/pix}} {{#str}}backtobank, mod_saberpro{{/str}}</a>
+    <div class="sp-card">
+        <p class="sp-cell-sub">#{{id}} · {{competency}} · {{nivel}} · {{recurso}} · {{status}} · {{origen}}{{#flags}} · {{flags}}{{/flags}}</p>
+        {{#tema}}<h3 class="sp-card-title">{{tema}}</h3>{{/tema}}
+        <div class="sp-stimulus">
+            {{#titulo}}<p class="sp-stimulus-title">{{{titulo}}}</p>{{/titulo}}
+            {{#contenido}}<div class="sp-stimulus-text">{{{contenido}}}</div>{{/contenido}}
+            {{#hastable}}
+            <div class="sp-table-scroll">
+                <table class="sp-data-table">
+                    <thead><tr>{{#columns}}<th scope="col">{{{value}}}</th>{{/columns}}</tr></thead>
+                    <tbody>{{#rows}}<tr>{{#cells}}<td>{{{value}}}</td>{{/cells}}</tr>{{/rows}}</tbody>
+                </table>
+            </div>
+            {{/hastable}}
+            {{#haschart}}
+            <p class="sp-cell-sub">{{chartlabels}}</p>
+            <ul>{{#series}}<li><strong>{{name}}</strong>: {{values}}</li>{{/series}}</ul>
+            {{/haschart}}
+            {{#code}}<pre class="sp-code"><code>{{code}}</code></pre>{{/code}}
+        </div>
+    </div>
+    {{#questions}}
+    <article class="sp-qcard">
+        <header class="sp-qhead">
+            <span class="sp-qnum"><span class="sp-qnum-dot" aria-hidden="true">{{num}}</span> {{evidencia}}</span>
+            {{#banda}}<span class="sp-tag">{{banda}}</span>{{/banda}}
+        </header>
+        <h4 class="sp-question-text">{{{stem}}}</h4>
+        <div class="sp-options">
+            {{#options}}
+            <div class="sp-option is-review{{#iscorrect}} is-correctanswer{{/iscorrect}}{{^iscorrect}} is-muted{{/iscorrect}}">
+                <span class="sp-option-letter" aria-hidden="true">{{letter}}</span>
+                <span class="sp-option-text">{{{text}}}</span>
+                {{#iscorrect}}<span class="sp-option-tag">{{#pix}}check, mod_saberpro{{/pix}} {{#str}}correctanswer, mod_saberpro{{/str}}</span>{{/iscorrect}}
+                {{#error}}<span class="sp-option-tag">{{error}}</span>{{/error}}
+            </div>
+            {{/options}}
+        </div>
+        {{#feedback}}
+        <div class="sp-feedback">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}lightbulb, mod_saberpro{{/pix}}</span>
+            <div><span class="sp-feedback-title">{{#str}}whyfeedback, mod_saberpro{{/str}}</span><div class="sp-feedback-text">{{{feedback}}}</div></div>
+        </div>
+        {{/feedback}}
+    </article>
+    {{/questions}}
+</div>

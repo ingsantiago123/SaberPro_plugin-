@@ -1,0 +1,126 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/marco
+
+    Marco de referencia (manage_marco.php): ayuda plegable, filtro por
+    competencia (admin.js) y, por competencia, una tarjeta por afirmacion
+    con sus evidencias numeradas. Cada nivel tiene su propio "agregar" con
+    el padre ya preseleccionado.
+
+    Example context (json):
+    {
+        "header": {"eyebrow": "Paso 1 de 4", "title": "Marco de referencia", "hastabs": false},
+        "helppanel": {"summary": "Que es", "open": false, "items": [], "seealso": ""},
+        "hasafirmaciones": true, "newurl": "#",
+        "filters": [{"value": "", "label": "Todas", "count": 10, "active": true}],
+        "sections": [{"tag": "lectura-critica", "label": "Lectura critica", "summary": "3 afirmaciones, 9 evidencias",
+            "addafirmacionurl": "#",
+            "afirmaciones": [{"id": 1, "orden": 1, "title": "Afirmacion", "descripcion": "Texto", "editurl": "#",
+                "deleteurl": "#", "deleteconfirm": "Seguro?", "addevidenciaurl": "#", "hasevidencias": true,
+                "evidenciascount": "3 evidencias",
+                "evidencias": [{"id": 1, "num": 1, "text": "Evidencia", "descripcion": "", "editurl": "#", "deleteurl": "#", "deleteconfirm": "Seguro?"}]}]}]
+    }
+}}
+<div class="sprag-app">
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    {{#helppanel}}{{> local_saberpro_rag/help_panel}}{{/helppanel}}
+
+    {{^hasafirmaciones}}
+    <div class="spr-card spr-empty">
+        <span class="spr-icon-badge spr-icon-badge-lg" aria-hidden="true">{{#pix}}marco, local_saberpro_rag{{/pix}}</span>
+        <p class="spr-empty-title">{{#str}}noafirmacionesyet_title, local_saberpro_rag{{/str}}</p>
+        <p class="spr-empty-text">{{#str}}noafirmacionesyet, local_saberpro_rag{{/str}}</p>
+        <a class="spr-btn spr-btn-primary" href="{{newurl}}">{{#pix}}add, local_saberpro_rag{{/pix}} {{#str}}newafirmacion, local_saberpro_rag{{/str}}</a>
+    </div>
+    {{/hasafirmaciones}}
+
+    {{#hasafirmaciones}}
+    <div data-spr-filter-root>
+        <div class="spr-chipbar" role="group" aria-label="{{#str}}filterbycompetency, local_saberpro_rag{{/str}}">
+            {{#filters}}
+            <button type="button" class="spr-seg spr-seg-chip{{#active}} is-active{{/active}}" data-spr-filter="competency" data-value="{{value}}" aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">
+                {{label}} <span class="spr-seg-count">{{count}}</span>
+            </button>
+            {{/filters}}
+        </div>
+
+        {{#sections}}
+        <section class="spr-comp-section" id="comp-{{tag}}" data-spr-item data-filter-competency="{{tag}}" aria-labelledby="spr-marco-{{tag}}">
+            <div class="spr-comp-section-head">
+                <div>
+                    <h3 class="spr-comp-section-title" id="spr-marco-{{tag}}">{{label}}</h3>
+                    <p class="spr-comp-section-sub"><code class="spr-code">{{tag}}</code> {{summary}}</p>
+                </div>
+                <a class="spr-btn spr-btn-sm spr-btn-ghost" href="{{addafirmacionurl}}">{{#pix}}add, local_saberpro_rag{{/pix}} {{#str}}addafirmacion, local_saberpro_rag{{/str}}</a>
+            </div>
+
+            {{#afirmaciones}}
+            <article class="spr-card spr-afirm" aria-labelledby="spr-afirm-{{id}}">
+                <div class="spr-afirm-head">
+                    <span class="spr-afirm-num" aria-hidden="true">{{orden}}</span>
+                    <div class="spr-afirm-titles">
+                        <h4 class="spr-afirm-title" id="spr-afirm-{{id}}">{{title}}</h4>
+                        <p class="spr-afirm-desc">{{descripcion}}</p>
+                        {{#haspeso}}<p class="spr-meta">{{pesolabel}}</p>{{/haspeso}}
+                    </div>
+                    <div class="spr-iconbtns">
+                        <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-ghost" href="{{editurl}}" title="{{#str}}editafirmacion, local_saberpro_rag{{/str}}">{{#pix}}edit, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}editafirmacion, local_saberpro_rag{{/str}}</span></a>
+                        <a class="spr-btn spr-btn-sm spr-btn-icon spr-btn-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                           data-confirmation="modal" data-confirmation-type="delete"
+                           data-confirmation-title-str='["deleteafirmacion", "local_saberpro_rag"]'
+                           data-confirmation-content="{{deleteconfirm}}"
+                           data-confirmation-yes-button-str='["delete", "core"]'>{{#pix}}delete, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}delete{{/str}}</span></a>
+                    </div>
+                </div>
+
+                <div class="spr-evid-block">
+                    <p class="spr-evid-heading">{{#pix}}target, local_saberpro_rag{{/pix}} {{evidenciascount}}</p>
+                    {{#hasevidencias}}
+                    <ol class="spr-evid-list">
+                        {{#evidencias}}
+                        <li class="spr-evid">
+                            <span class="spr-evid-num" aria-hidden="true">{{num}}</span>
+                            <div class="spr-evid-body">
+                                <span class="spr-evid-text">{{text}}</span>
+                                {{#descripcion}}<span class="spr-evid-desc">{{descripcion}}</span>{{/descripcion}}
+                            </div>
+                            <div class="spr-iconbtns spr-iconbtns-soft">
+                                <a class="spr-btn spr-btn-xs spr-btn-icon spr-btn-ghost" href="{{editurl}}" title="{{#str}}editevidencia, local_saberpro_rag{{/str}}">{{#pix}}edit, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}editevidencia, local_saberpro_rag{{/str}}</span></a>
+                                <a class="spr-btn spr-btn-xs spr-btn-icon spr-btn-danger" href="{{deleteurl}}" title="{{#str}}delete{{/str}}"
+                                   data-confirmation="modal" data-confirmation-type="delete"
+                                   data-confirmation-title-str='["deleteevidencia", "local_saberpro_rag"]'
+                                   data-confirmation-content="{{deleteconfirm}}"
+                                   data-confirmation-yes-button-str='["delete", "core"]'>{{#pix}}delete, local_saberpro_rag{{/pix}}<span class="spr-sr-only">{{#str}}delete{{/str}}</span></a>
+                            </div>
+                        </li>
+                        {{/evidencias}}
+                    </ol>
+                    {{/hasevidencias}}
+                    {{^hasevidencias}}
+                    <p class="spr-evid-empty">{{#pix}}warning, local_saberpro_rag{{/pix}} {{#str}}noevidenciasforafirmacion, local_saberpro_rag{{/str}}</p>
+                    {{/hasevidencias}}
+                    <a class="spr-addlink" href="{{addevidenciaurl}}">{{#pix}}add, local_saberpro_rag{{/pix}} {{#str}}addevidencia, local_saberpro_rag{{/str}}</a>
+                </div>
+            </article>
+            {{/afirmaciones}}
+        </section>
+        {{/sections}}
+    </div>
+    {{/hasafirmaciones}}
+</div>

@@ -1,0 +1,59 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/plus_form_page
+
+    Formulario enfocado (crear/editar/subir) con el diseno INCConnection Plus: el formulario de Moodle en una tarjeta
+    de cristal y, al lado, la vista previa y los grupos de ayuda como pasos.
+
+    Example context (json):
+    {"header": {"title": "Nuevo agente", "sectionicon": "bot"}, "notice": "", "form": "<form></form>", "hashelp": true,
+     "help": [{"title": "Antes de guardar", "items": [{"num": 1, "licon": "info", "title": "Instrucciones", "text": "..."}]}]}
+}}
+<div class="sprag-plus spp-admin inc-space-y-8 inc-pb-12">
+    {{#header}}{{> local_saberpro_rag/plus_page_header}}{{/header}}
+
+    {{#notice}}
+    <div class="spp-alert spp-alert--info" role="status"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-info"></use></svg><div>{{{notice}}}</div></div>
+    {{/notice}}
+
+    <div class="inc-split">
+        <div class="inc-split__main">
+            <div class="inc-card inc-card--sm spp-formcard">
+                {{{form}}}
+            </div>
+        </div>
+        {{#hashelp}}
+        <aside class="inc-space-y-6">
+            {{{aside}}}
+            {{#help}}
+            <section class="inc-card inc-card--sm spp-panel">
+                <h3 class="spp-panel__title"><span class="spp-panel__icon spp-panel__icon--orange" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-lightbulb"></use></svg></span>{{title}}</h3>
+                <ol class="spp-flow">
+                    {{#items}}
+                    <li class="spp-flow__step">
+                        <span class="spp-flow__num" aria-hidden="true">{{#num}}{{num}}{{/num}}{{^num}}<svg class="inc-icon inc-icon--sm"><use href="#inc-i-{{licon}}"></use></svg>{{/num}}</span>
+                        <div class="spp-flow__body"><span class="spp-flow__title">{{title}}</span><span class="spp-flow__text">{{{text}}}</span></div>
+                    </li>
+                    {{/items}}
+                </ol>
+            </section>
+            {{/help}}
+        </aside>
+        {{/hashelp}}
+    </div>
+</div>

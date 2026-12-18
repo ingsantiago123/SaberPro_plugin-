@@ -1,0 +1,137 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/governance
+
+    Gobernanza sin el diseno Plus (mismo contexto que plus_governance): indicadores, mapa de areas con dar/quitar a
+    roles, riesgos con su correccion, cobertura del codigo y registro de auditoria.
+
+    Example context (json):
+    {"header": {"title": "Gobernanza"}, "kpis": [], "tabs": [], "ismap": true, "groups": []}
+}}
+<div class="sprag-app local-saberpro-rag-governance">
+    {{#header}}{{> local_saberpro_rag/page_header}}{{/header}}
+
+    <div class="d-flex flex-wrap mb-3">
+        {{#kpis}}
+        <a class="card mr-2 mb-2 p-3 text-decoration-none" href="{{url}}" style="min-width: 190px">
+            <span class="small text-uppercase text-muted">{{label}}</span>
+            <span class="h3 mb-0">{{value}}</span>
+            <span class="small text-muted">{{sub}}</span>
+        </a>
+        {{/kpis}}
+    </div>
+
+    <ul class="nav nav-tabs mb-3">
+        {{#tabs}}<li class="nav-item"><a class="nav-link{{#active}} active{{/active}}" href="{{url}}">{{label}}{{#hascount}} <span class="badge badge-danger">{{count}}</span>{{/hascount}}</a></li>{{/tabs}}
+    </ul>
+
+    {{#ismap}}
+    <p>{{#str}}gov_map_intro, local_saberpro_rag{{/str}}</p>
+    {{#groups}}
+    <h3 class="mt-4">{{label}}</h3>
+    <p class="text-muted">{{desc}}</p>
+    <div class="row">
+        {{#areas}}
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100"><div class="card-body">
+                <h4 class="h5 mb-1">{{name}}</h4>
+                <code>{{cap}}</code>
+                <p class="mt-2">{{desc}}</p>
+                <p class="small font-weight-bold mb-1">{{#str}}gov_functions, local_saberpro_rag{{/str}}</p>
+                <p>{{#functions}}<span class="badge badge-secondary mr-1">{{label}}</span>{{/functions}}</p>
+                <p class="small font-weight-bold mb-1">{{#str}}gov_roles, local_saberpro_rag{{/str}}</p>
+                <div class="mb-2">
+                    {{#roles}}
+                    <span class="badge {{#isstudent}}badge-danger{{/isstudent}}{{^isstudent}}badge-info{{/isstudent}} mr-1">{{name}}
+                    {{#editable}}
+                    <form method="post" action="{{actionurl}}" class="d-inline">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="revoke">
+                        <input type="hidden" name="area" value="{{area}}"><input type="hidden" name="roleid" value="{{roleid}}">
+                        <button type="submit" class="btn btn-link btn-sm p-0 text-white" aria-label="{{#str}}gov_revoke, local_saberpro_rag{{/str}}">&times;</button>
+                    </form>
+                    {{/editable}}
+                    </span>
+                    {{/roles}}
+                    {{^hasroles}}<span class="text-muted">{{#core}}{{#str}}gov_core_roles, local_saberpro_rag{{/str}}{{/core}}{{^core}}{{#str}}gov_noroles, local_saberpro_rag{{/str}}{{/core}}</span>{{/hasroles}}
+                </div>
+                {{#hasgrantroles}}
+                <form class="form-inline" method="post" action="{{actionurl}}">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="grant">
+                    <input type="hidden" name="area" value="{{key}}">
+                    <select class="custom-select mr-2" name="roleid" aria-label="{{#str}}gov_grant_to, local_saberpro_rag{{/str}}">{{#grantroles}}<option value="{{id}}">{{name}}</option>{{/grantroles}}</select>
+                    <button type="submit" class="btn btn-secondary btn-sm">{{#str}}gov_grant, local_saberpro_rag{{/str}}</button>
+                </form>
+                {{/hasgrantroles}}
+                {{#haspeople}}<p class="small mt-2 mb-0">{{#str}}gov_people, local_saberpro_rag, {{peoplecount}}{{/str}}{{#peoplenames}}: {{peoplenames}}{{/peoplenames}}{{#peoplemore}} (+{{peoplemore}}){{/peoplemore}}</p>{{/haspeople}}
+                {{#note}}<p class="small text-muted mt-2 mb-0">{{note}}</p>{{/note}}
+            </div></div>
+        </div>
+        {{/areas}}
+    </div>
+    {{/groups}}
+    {{/ismap}}
+
+    {{#isrisks}}
+    {{^hasrisks}}<div class="alert alert-success">{{#str}}gov_norisks, local_saberpro_rag{{/str}}</div>{{/hasrisks}}
+    {{#risks}}
+    <div class="alert {{#ishigh}}alert-danger{{/ishigh}}{{^ishigh}}alert-warning{{/ishigh}} d-flex justify-content-between align-items-start">
+        <div><strong>{{severitylabel}}:</strong> {{title}}<br><small>{{help}}</small></div>
+        {{#canfix}}
+        <form method="post" action="{{actionurl}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="action" value="revoke">
+            <input type="hidden" name="area" value="{{area}}"><input type="hidden" name="roleid" value="{{roleid}}">
+            <input type="hidden" name="contextid" value="{{contextid}}">
+            <button type="submit" class="btn btn-primary btn-sm">{{#str}}gov_fix, local_saberpro_rag{{/str}}</button>
+        </form>
+        {{/canfix}}
+    </div>
+    {{/risks}}
+    <h3 class="mt-4">{{#str}}gov_coverage, local_saberpro_rag{{/str}}</h3>
+    <p class="text-muted">{{#str}}gov_coverage_help, local_saberpro_rag{{/str}}</p>
+    <table class="table table-sm">
+        <thead><tr><th>{{#str}}gov_cov_file, local_saberpro_rag{{/str}}</th><th>{{#str}}gov_functions, local_saberpro_rag{{/str}}</th><th>{{#str}}status, local_saberpro_rag{{/str}}</th></tr></thead>
+        <tbody>{{#coverage}}<tr><td><code>{{file}}</code></td><td>{{functions}}</td><td class="{{#ok}}text-success{{/ok}}{{^ok}}text-danger{{/ok}}">{{status}}</td></tr>{{/coverage}}</tbody>
+    </table>
+    {{/isrisks}}
+
+    {{#islog}}
+    {{#log}}
+    <form class="form-inline mb-3" method="get" action="{{formurl}}">
+        <input type="hidden" name="tab" value="log">
+        <select class="custom-select mr-2" name="outcome" aria-label="{{#str}}gov_filter_outcome, local_saberpro_rag{{/str}}">{{#outcomes}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/outcomes}}</select>
+        <select class="custom-select mr-2" name="area" aria-label="{{#str}}gov_filter_area, local_saberpro_rag{{/str}}">{{#areas}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/areas}}</select>
+        <select class="custom-select mr-2" name="days" aria-label="{{#str}}gov_filter_period, local_saberpro_rag{{/str}}">{{#days}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/days}}</select>
+        <button type="submit" class="btn btn-secondary">{{#str}}gov_filter, local_saberpro_rag{{/str}}</button>
+        <span class="ml-3 text-muted">{{#str}}gov_log_total, local_saberpro_rag, {{total}}{{/str}}</span>
+    </form>
+    {{#hasrows}}
+    <table class="table table-sm table-striped">
+        <thead><tr><th>{{#str}}gov_log_when, local_saberpro_rag{{/str}}</th><th>{{#str}}gov_log_who, local_saberpro_rag{{/str}}</th><th>{{#str}}gov_log_what, local_saberpro_rag{{/str}}</th><th>{{#str}}gov_log_outcome, local_saberpro_rag{{/str}}</th><th>{{#str}}gov_log_detail, local_saberpro_rag{{/str}}</th><th>IP</th></tr></thead>
+        <tbody>
+            {{#rows}}
+            <tr class="{{#denied}}table-danger{{/denied}}"><td>{{time}}</td><td>{{#userurl}}<a href="{{userurl}}">{{user}}</a>{{/userurl}}{{^userurl}}{{user}}{{/userurl}}</td><td>{{function}}<br><small class="text-muted">{{area}}</small></td><td>{{outcomelabel}}</td><td><code>{{script}}</code> {{detail}}</td><td>{{ip}}</td></tr>
+            {{/rows}}
+        </tbody>
+    </table>
+    {{/hasrows}}
+    {{^hasrows}}<p class="text-muted">{{#str}}gov_log_empty, local_saberpro_rag{{/str}}</p>{{/hasrows}}
+    {{{paging}}}
+    <p class="small text-muted">{{#str}}gov_log_note, local_saberpro_rag, {{retention}}{{/str}}</p>
+    {{/log}}
+    {{/islog}}
+</div>

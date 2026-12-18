@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/exam_pause
+
+    Portada y pausa de un examen por modulos (diagnostico, real, final): la lista de modulos con su estado y el
+    siguiente con sus preguntas y su tiempo. El reloj del modulo empieza al pulsar "Iniciar modulo"
+    (data-action="start-section", ver simulator_ui.js).
+
+    Example context (json):
+    {
+        "modelabel": "Diagnostico", "started": false, "done": 0, "total": 2,
+        "modules": [{"num": 1, "label": "Lectura critica", "questions": 35, "minutes": 60, "haslimit": true,
+            "isdone": false, "isnext": true}],
+        "next": {"label": "Lectura critica", "questions": 35, "minutes": 60, "haslimit": true},
+        "viewurl": "#"
+    }
+}}
+<div class="sp-pause sp-fadein">
+    <section class="sp-hero sp-hero-compact" aria-labelledby="saberpro-pause-title">
+        <span class="sp-eyebrow">{{#pix}}clock, mod_saberpro{{/pix}} {{modelabel}}</span>
+        <h2 class="sp-hero-title" id="saberpro-pause-title">
+            {{^started}}{{#str}}pausetitle_start, mod_saberpro{{/str}}{{/started}}
+            {{#started}}{{#str}}pausetitle_next, mod_saberpro, {"done": "{{done}}", "total": "{{total}}"}{{/str}}{{/started}}
+        </h2>
+        <p class="sp-hero-text">{{#str}}pausetext, mod_saberpro{{/str}}</p>
+    </section>
+
+    <div class="sp-card">
+        <ol class="sp-modules">
+            {{#modules}}
+            <li class="sp-module{{#isdone}} is-done{{/isdone}}{{#isnext}} is-next{{/isnext}}">
+                <span class="sp-module-num" aria-hidden="true">{{#isdone}}{{#pix}}check, mod_saberpro{{/pix}}{{/isdone}}{{^isdone}}{{num}}{{/isdone}}</span>
+                <span class="sp-module-label">{{label}}</span>
+                <span class="sp-module-meta">
+                    {{#str}}modulequestions, mod_saberpro, {{questions}}{{/str}}{{#haslimit}} · {{#str}}moduleminutes, mod_saberpro, {{minutes}}{{/str}}{{/haslimit}}
+                    {{#isdone}} · <strong>{{#str}}moduledone, mod_saberpro{{/str}}</strong>{{/isdone}}
+                </span>
+            </li>
+            {{/modules}}
+        </ol>
+
+        {{#next}}
+        <div class="sp-callout">
+            <p class="sp-callout-title">{{#pix}}play, mod_saberpro{{/pix}} {{#str}}nextmodule, mod_saberpro, {{label}}{{/str}}</p>
+            <p>
+                {{#str}}modulequestions, mod_saberpro, {{questions}}{{/str}}{{#haslimit}} · {{#str}}moduleminutes, mod_saberpro, {{minutes}}{{/str}}{{/haslimit}}.
+                {{#haslimit}}{{#str}}moduletimerhelp, mod_saberpro{{/str}}{{/haslimit}}
+                {{#str}}modulenofeedback, mod_saberpro{{/str}}
+            </p>
+            <div class="sp-actions" style="justify-content: flex-start;">
+                <button type="button" class="sp-btn sp-btn-primary" data-action="start-section">{{#pix}}play, mod_saberpro{{/pix}} {{#str}}startmodule, mod_saberpro{{/str}}</button>
+                <a class="sp-btn sp-btn-ghost" href="{{viewurl}}">{{#str}}pauselater, mod_saberpro{{/str}}</a>
+            </div>
+        </div>
+        {{/next}}
+    </div>
+</div>

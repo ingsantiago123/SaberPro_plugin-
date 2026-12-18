@@ -1,0 +1,155 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/plus_competency_page
+
+    Detalle de una competencia para el estudiante con el diseno INCConnection Plus (como el Gym de la plataforma):
+    encabezado, cifras, la tarjeta de practica con IA (corto, gimnasio, reto), el dominio por afirmacion y evidencia,
+    los errores mas comunes y el historial. Mismo contexto que competency_page mas accent e icon.
+
+    Example context (json):
+    {"label": "Lectura critica", "accent": "#65CBE3", "icon": "book-open", "hasmastery": true, "mastery": 55,
+     "hasdiag": true, "diagpct": 40, "hasfinal": false, "practice": 12, "practicepct": 60, "practiceopen": true,
+     "cortourl": "#", "gymurl": "#", "retoavailable": false, "retoreason": "Practica 8 mas",
+     "afirmaciones": [], "errors": [], "history": [], "backurl": "#"}
+}}
+<div class="spp-comp inc-space-y-8 inc-pb-12" style="--inc-accent: {{accent}}">
+
+    <div class="spp-comp__head inc-reveal">
+        <div class="inc-pagehead">
+            <div class="spp-tile spp-tile--lg" aria-hidden="true"><svg class="inc-icon inc-icon--xl"><use href="#inc-i-{{icon}}"></use></svg></div>
+            <div>
+                <p class="spp-eyebrow">{{#str}}competency, mod_saberpro{{/str}}</p>
+                <h1 class="inc-pagehead__title">{{label}}</h1>
+            </div>
+        </div>
+        <a class="inc-btn inc-btn--glass" href="{{backurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-arrow-left"></use></svg> {{#str}}backtohub, mod_saberpro{{/str}}</a>
+    </div>
+
+    <div class="inc-split">
+        <div class="inc-split__main">
+            <div class="inc-gymstats spp-summary__stats">
+                <div class="inc-stat">
+                    <div class="inc-stat__icon" style="background:rgba(101,203,227,.15)"><svg class="inc-icon" style="color:#65cbe3" aria-hidden="true"><use href="#inc-i-target"></use></svg></div>
+                    <div><div class="inc-stat__value">{{#hasmastery}}{{mastery}}<span class="inc-stat__unit">%</span>{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</div><p class="inc-stat__label">{{#str}}mastery, mod_saberpro{{/str}}</p></div>
+                </div>
+                <div class="inc-stat">
+                    <div class="inc-stat__icon" style="background:rgba(0,166,244,.15)"><svg class="inc-icon" style="color:#74d4ff" aria-hidden="true"><use href="#inc-i-clipboard-check"></use></svg></div>
+                    <div><div class="inc-stat__value">{{#hasdiag}}{{diagpct}}<span class="inc-stat__unit">%</span>{{/hasdiag}}{{^hasdiag}}&mdash;{{/hasdiag}}</div><p class="inc-stat__label">{{#str}}mode_diagnostico, mod_saberpro{{/str}}</p></div>
+                </div>
+                <div class="inc-stat">
+                    <div class="inc-stat__icon" style="background:rgba(255,0,255,.12)"><svg class="inc-icon" style="color:#f0abfc" aria-hidden="true"><use href="#inc-i-dumbbell"></use></svg></div>
+                    <div><div class="inc-stat__value">{{practice}}{{#practicepct}}<span class="inc-stat__unit">{{practicepct}}%</span>{{/practicepct}}</div><p class="inc-stat__label">{{#str}}practiced, mod_saberpro{{/str}}</p></div>
+                </div>
+                <div class="inc-stat">
+                    <div class="inc-stat__icon" style="background:rgba(254,154,0,.15)"><svg class="inc-icon" style="color:#ffd230" aria-hidden="true"><use href="#inc-i-trophy"></use></svg></div>
+                    <div><div class="inc-stat__value">{{#hasfinal}}{{finalpct}}<span class="inc-stat__unit">%</span>{{/hasfinal}}{{^hasfinal}}&mdash;{{/hasfinal}}</div><p class="inc-stat__label">{{#str}}mode_final, mod_saberpro{{/str}}</p></div>
+                </div>
+            </div>
+
+            <div class="inc-practice">
+                <div class="inc-practice__body">
+                    <div class="inc-practice__copy">
+                        <div class="inc-practice__tag"><svg class="inc-icon inc-icon--xs" aria-hidden="true" style="width:14px;height:14px"><use href="#inc-i-sparkles"></use></svg>{{#str}}plus_train_tag, mod_saberpro{{/str}}</div>
+                        <h2 class="inc-practice__title">{{#str}}plus_train_title, mod_saberpro{{/str}}</h2>
+                        <div class="inc-practice__line"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-trending-up"></use></svg><p>{{#str}}plus_train_line, mod_saberpro{{/str}}</p></div>
+                        <div class="inc-practice__meter">
+                            <div class="inc-practice__meter-row"><span>{{#str}}mastery, mod_saberpro{{/str}}</span><span>{{#hasmastery}}{{mastery}}%{{/hasmastery}}{{^hasmastery}}&mdash;{{/hasmastery}}</span></div>
+                            <div class="inc-practice__bar"><i style="--inc-value: {{mastery}}%; width: {{mastery}}%"></i></div>
+                        </div>
+                        {{^retoavailable}}{{#retoreason}}<p class="spp-practice__lock"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-lock"></use></svg> {{#str}}mode_reto, mod_saberpro{{/str}}: {{retoreason}}</p>{{/retoreason}}{{/retoavailable}}
+                    </div>
+                    <div class="inc-practice__side">
+                        <div class="inc-practice__orb"><svg class="inc-icon" aria-hidden="true"><use href="#inc-i-brain"></use></svg></div>
+                        {{#retoavailable}}<a class="inc-btn inc-btn--white" style="font-weight:600;padding:8px 16px" href="{{retourl}}"><svg class="inc-icon inc-icon--sm" style="color:#0b349d" aria-hidden="true"><use href="#inc-i-sparkles"></use></svg>{{#str}}mode_reto, mod_saberpro{{/str}}</a>{{/retoavailable}}
+                        {{#practiceopen}}
+                        <a class="inc-btn inc-btn--glass" style="padding:8px 16px" href="{{gymurl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-dumbbell"></use></svg>{{#str}}mode_gimnasio, mod_saberpro{{/str}}</a>
+                        <a class="inc-btn inc-btn--soft" style="padding:8px 16px" href="{{cortourl}}"><svg class="inc-icon inc-icon--sm" aria-hidden="true"><use href="#inc-i-list-checks"></use></svg>{{#str}}mode_corto, mod_saberpro{{/str}}</a>
+                        {{/practiceopen}}
+                    </div>
+                </div>
+            </div>
+
+            {{#hasafirmaciones}}
+            <section class="inc-card inc-card--sm spp-panel" aria-labelledby="spp-afirm-title">
+                <h2 class="spp-panel__title" id="spp-afirm-title"><span class="spp-panel__icon" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-layers"></use></svg></span>{{#str}}masterybyafirmacion, mod_saberpro{{/str}}</h2>
+                <p class="spp-panel__sub">{{#str}}masterybyafirmacionhelp, mod_saberpro{{/str}}</p>
+                <div class="spp-afirms">
+                    {{#afirmaciones}}
+                    <details class="spp-afirm is-{{band}}">
+                        <summary class="spp-afirm__sum">
+                            <span class="spp-afirm__label">{{label}}</span>
+                            <span class="spp-afirm__pct">{{#haspct}}{{pct}}%{{/haspct}}{{^haspct}}{{#str}}notyet, mod_saberpro{{/str}}{{/haspct}}</span>
+                            <svg class="inc-icon inc-icon--sm spp-afirm__chev" aria-hidden="true"><use href="#inc-i-chevron-down"></use></svg>
+                        </summary>
+                        <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar" style="width: {{pct}}%;"></div></div>
+                        {{#descripcion}}<p class="spp-afirm__desc">{{descripcion}}</p>{{/descripcion}}
+                        <ul class="spp-bars">
+                            {{#evidencias}}
+                            <li class="spp-bars__row is-{{band}}">
+                                <div class="spp-bars__label">{{label}}{{#attempts}} <small>({{correct}}/{{attempts}})</small>{{/attempts}}</div>
+                                <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar" style="width: {{pct}}%;"></div></div>
+                                <div class="spp-bars__value">{{#haspct}}{{pct}}%{{/haspct}}{{^haspct}}&mdash;{{/haspct}}</div>
+                            </li>
+                            {{/evidencias}}
+                        </ul>
+                    </details>
+                    {{/afirmaciones}}
+                </div>
+            </section>
+            {{/hasafirmaciones}}
+        </div>
+
+        <div class="inc-space-y-6">
+            <section class="inc-card inc-card--sm spp-panel" aria-labelledby="spp-errors-title">
+                <h2 class="spp-panel__title" id="spp-errors-title"><span class="spp-panel__icon spp-panel__icon--orange" aria-hidden="true"><svg class="inc-icon inc-icon--md"><use href="#inc-i-crosshair"></use></svg></span>{{#str}}yourcommonerrors, mod_saberpro{{/str}}</h2>
+                <p class="spp-panel__sub">{{#str}}yourcommonerrorshelp, mod_saberpro{{/str}}</p>
+                {{#haserrors}}
+                <ul class="spp-errors">
+                    {{#errors}}
+                    <li>
+                        <div class="spp-errors__row"><span class="spp-errors__label">{{label}}</span><span class="spp-errors__count">{{count}}</span></div>
+                        <div class="inc-progress inc-progress--sm" aria-hidden="true"><div class="inc-progress__bar spp-errors__bar" style="width: {{width}}%;"></div></div>
+                        {{#description}}<p class="spp-errors__desc">{{description}}</p>{{/description}}
+                    </li>
+                    {{/errors}}
+                </ul>
+                {{/haserrors}}
+                {{^haserrors}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}noerrorsyetstudent, mod_saberpro{{/str}}</p></div>{{/haserrors}}
+            </section>
+
+            <section class="spp-panel" aria-labelledby="spp-chist-title">
+                <h2 class="inc-section-title spp-section-title" id="spp-chist-title"><svg class="inc-icon inc-icon--md" aria-hidden="true"><use href="#inc-i-history"></use></svg> {{#str}}recentactivity, mod_saberpro{{/str}}</h2>
+                {{#hashistory}}
+                <div class="spp-results spp-results--stack">
+                    {{#history}}
+                    <a class="inc-result spp-result" href="{{url}}">
+                        <div>
+                            <p class="inc-result__title">{{mode}}</p>
+                            {{#done}}<div class="inc-result__score {{scoreclass}}">{{pct}}%</div>{{/done}}
+                            {{^done}}<div class="inc-result__score spp-score-progress">{{#str}}inprogress, mod_saberpro{{/str}}</div>{{/done}}
+                        </div>
+                        <div class="inc-result__meta"><span><svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-calendar"></use></svg> {{date}}</span><span>{{fraction}}</span><span class="spp-result__go">{{#done}}{{#str}}review, mod_saberpro{{/str}}{{/done}}{{^done}}{{#str}}continue, mod_saberpro{{/str}}{{/done}} <svg class="inc-icon inc-icon--xs" aria-hidden="true"><use href="#inc-i-arrow-right"></use></svg></span></div>
+                    </a>
+                    {{/history}}
+                </div>
+                {{/hashistory}}
+                {{^hashistory}}<div class="inc-panel inc-panel--dashed"><p class="spp-emptybox">{{#str}}nohistoryyet, mod_saberpro{{/str}}</p></div>{{/hashistory}}
+            </section>
+        </div>
+    </div>
+</div>

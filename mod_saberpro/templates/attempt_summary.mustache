@@ -1,0 +1,168 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_saberpro/attempt_summary
+
+    Resultado de ESTE intento, arriba de la revision de respuestas. El
+    puntaje es un solo numero, asi que va como cifra grande + medidor (no
+    un grafico de torta de dos porciones). El desempeno por evidencia es
+    una comparacion de magnitudes: barras horizontales de un solo color
+    (dibujadas por simulator_ui.js en #saberpro-summary-chart) con sus
+    listas "para reforzar" / "fortalezas" como equivalente accesible y
+    accionable. Los estados siempre llevan icono + texto.
+
+    Example context (json):
+    {
+        "percentage": 60, "correct": 3, "incorrect": 2, "total": 5, "evidencecount": 4,
+        "isgood": true, "hasweak": true, "hasstrong": true,
+        "weak": [{"label": "Evidencia", "fraction": "0/1", "percentage": 0}],
+        "strong": [{"label": "Evidencia", "fraction": "1/1", "percentage": 100}],
+        "chartheight": 200, "newattempturl": "#", "viewurl": "#"
+    }
+}}
+<section class="sp-summary sp-fadein" aria-labelledby="saberpro-summary-title">
+    <div class="sp-card">
+        <div class="sp-result">
+            <div>
+                <p class="sp-result-figure">{{percentage}}<small>%</small></p>
+                <p class="sp-result-caption">{{#str}}resulttitle, mod_saberpro{{/str}}</p>
+            </div>
+            <div>
+                <h3 class="sp-result-headline" id="saberpro-summary-title">
+                    {{#isexcellent}}{{#pix}}trophy, mod_saberpro{{/pix}} {{#str}}bandexcellent, mod_saberpro{{/str}}{{/isexcellent}}
+                    {{#isgood}}{{#pix}}chartline, mod_saberpro{{/pix}} {{#str}}bandgood, mod_saberpro{{/str}}{{/isgood}}
+                    {{#isweak}}{{#pix}}bullseye, mod_saberpro{{/pix}} {{#str}}bandweak, mod_saberpro{{/str}}{{/isweak}}
+                </h3>
+                <p class="sp-result-text">
+                    {{#isexcellent}}{{#str}}bandexcellenttext, mod_saberpro{{/str}}{{/isexcellent}}
+                    {{#isgood}}{{#str}}bandgoodtext, mod_saberpro{{/str}}{{/isgood}}
+                    {{#isweak}}{{#str}}bandweaktext, mod_saberpro{{/str}}{{/isweak}}
+                </p>
+                <div class="sp-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percentage}}"
+                     aria-label="{{#str}}resulttitle, mod_saberpro{{/str}}">
+                    <div class="sp-meter-fill" style="width: {{percentage}}%;"></div>
+                </div>
+                <p class="sp-result-caption">{{#str}}correctanswersof, mod_saberpro, {"correct": "{{correct}}", "total": "{{total}}"}{{/str}}</p>
+            </div>
+        </div>
+    </div>
+
+    {{#hascompetencies}}
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}layers, mod_saberpro{{/pix}}</span>
+            {{#str}}resultbycompetency, mod_saberpro{{/str}}
+        </h3>
+        <ul class="sp-complist">
+            {{#competencies}}
+            <li class="sp-complist-item">
+                <span class="sp-complist-label">{{label}}{{#hasunanswered}} <small>{{#str}}unansweredcount, mod_saberpro, {{unanswered}}{{/str}}</small>{{/hasunanswered}}</span>
+                <div class="sp-meter sp-meter-sm sp-band-{{band}}" aria-hidden="true"><div class="sp-meter-fill" style="width: {{percentage}}%;"></div></div>
+                <span class="sp-complist-value">{{percentage}}% <small>({{fraction}})</small></span>
+            </li>
+            {{/competencies}}
+        </ul>
+    </div>
+    {{/hascompetencies}}
+
+    <div class="sp-kpis">
+        <div class="sp-kpi sp-kpi-good">
+            <p class="sp-kpi-label">{{#pix}}check, mod_saberpro{{/pix}} {{#str}}kpicorrect, mod_saberpro{{/str}}</p>
+            <p class="sp-kpi-value">{{correct}}</p>
+        </div>
+        <div class="sp-kpi sp-kpi-bad">
+            <p class="sp-kpi-label">{{#pix}}xmark, mod_saberpro{{/pix}} {{#str}}kpiincorrect, mod_saberpro{{/str}}</p>
+            <p class="sp-kpi-value">{{incorrect}}</p>
+        </div>
+        <div class="sp-kpi">
+            <p class="sp-kpi-label">{{#pix}}listcheck, mod_saberpro{{/pix}} {{#str}}kpievidences, mod_saberpro{{/str}}</p>
+            <p class="sp-kpi-value">{{evidencecount}}</p>
+        </div>
+    </div>
+
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}chartcolumn, mod_saberpro{{/pix}}</span>
+            {{#str}}performancebyevidence, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}performancebyevidencehelp, mod_saberpro{{/str}}</p>
+        <div class="sp-chart-wrap" style="height: {{chartheight}}px;">
+            <canvas id="saberpro-summary-chart" role="img" aria-label="{{#str}}chartaria, mod_saberpro{{/str}}"></canvas>
+        </div>
+
+        <div class="sp-lists mt-4">
+            <div>
+                <h4 class="sp-card-title">{{#str}}toreinforce, mod_saberpro{{/str}}</h4>
+                {{#hasweak}}
+                <ul class="sp-list sp-list-weak">
+                    {{#weak}}
+                    <li>
+                        <span class="sp-list-icon" aria-hidden="true">{{#pix}}bullseye, mod_saberpro{{/pix}}</span>
+                        <span class="sp-list-label">{{label}}</span>
+                        <span class="sp-list-value">{{fraction}} &middot; {{percentage}}%</span>
+                    </li>
+                    {{/weak}}
+                </ul>
+                {{/hasweak}}
+                {{^hasweak}}<p class="sp-empty">{{#str}}noweakareas, mod_saberpro{{/str}}</p>{{/hasweak}}
+            </div>
+            <div>
+                <h4 class="sp-card-title">{{#str}}yourstrengths, mod_saberpro{{/str}}</h4>
+                {{#hasstrong}}
+                <ul class="sp-list sp-list-strong">
+                    {{#strong}}
+                    <li>
+                        <span class="sp-list-icon" aria-hidden="true">{{#pix}}check, mod_saberpro{{/pix}}</span>
+                        <span class="sp-list-label">{{label}}</span>
+                        <span class="sp-list-value">{{fraction}} &middot; {{percentage}}%</span>
+                    </li>
+                    {{/strong}}
+                </ul>
+                {{/hasstrong}}
+                {{^hasstrong}}<p class="sp-empty">{{#str}}nostrongareas, mod_saberpro{{/str}}</p>{{/hasstrong}}
+            </div>
+        </div>
+    </div>
+
+    <div class="sp-card">
+        <h3 class="sp-card-title">
+            <span class="sp-icon-badge" aria-hidden="true">{{#pix}}listcheck, mod_saberpro{{/pix}}</span>
+            {{#str}}answermap, mod_saberpro{{/str}}
+        </h3>
+        <p class="sp-card-subtitle">{{#str}}answermaphelp, mod_saberpro{{/str}}</p>
+        <ul class="sp-nav mb-4">
+            {{#navitems}}
+            <li>
+                <a class="sp-chip-nav{{#iscorrect}} is-correct{{/iscorrect}}{{#isincorrect}} is-incorrect{{/isincorrect}}" href="#saberpro-q-{{id}}">
+                    {{number}}
+                    {{#iscorrect}}{{#pix}}check, mod_saberpro, {{#str}}statuscorrect, mod_saberpro{{/str}}{{/pix}}{{/iscorrect}}
+                    {{#isincorrect}}{{#pix}}xmark, mod_saberpro, {{#str}}statusincorrect, mod_saberpro{{/str}}{{/pix}}{{/isincorrect}}
+                </a>
+            </li>
+            {{/navitems}}
+        </ul>
+        <div class="sp-actions" style="justify-content: flex-start;">
+            {{#newattempturl}}<a class="sp-btn sp-btn-primary" href="{{newattempturl}}">{{#pix}}rotate, mod_saberpro{{/pix}} {{#str}}newattempt, mod_saberpro{{/str}}</a>{{/newattempturl}}
+            {{#viewurl}}<a class="sp-btn sp-btn-ghost" href="{{viewurl}}">{{#str}}backtoactivity, mod_saberpro{{/str}}</a>{{/viewurl}}
+        </div>
+    </div>
+
+    <h3 class="sp-section-title">
+        <span class="sp-icon-badge" aria-hidden="true">{{#pix}}book, mod_saberpro{{/pix}}</span>
+        {{#str}}reviewanswers, mod_saberpro{{/str}}
+    </h3>
+</section>

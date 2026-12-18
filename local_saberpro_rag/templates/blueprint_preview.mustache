@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_saberpro_rag/blueprint_preview
+
+    Vista previa del esqueleto de examen de un agente (sin llamar a la IA):
+    los bloques en orden (grupos resaltados, con su numero de preguntas), un
+    resumen y el reparto por recurso. Se calcula con la configuracion GUARDADA
+    del agente; cada recarga con otra semilla muestra otro ejemplo.
+
+    Example context (json):
+    {
+        "title": "Asi quedaria un examen de 30 preguntas",
+        "stats": [{"value": 12, "label": "bloques"}, {"value": 5, "label": "grupos"}],
+        "blocks": [{"orden": 1, "count": 3, "isgroup": true, "label": "Tabla", "familia": "tabla", "title": "Grupo de 3 - Tabla"},
+                   {"orden": 2, "count": 1, "isgroup": false, "label": "Lineas", "familia": "grafico", "title": "Individual - Lineas"}],
+        "resources": [{"label": "Tabla", "count": 3, "familia": "tabla"}],
+        "anotherurl": "#"
+    }
+}}
+<section class="spr-card spr-card-tight spr-bp">
+    <h3 class="spr-card-title"><span class="spr-icon-badge" aria-hidden="true">{{#pix}}layers, local_saberpro_rag{{/pix}}</span> {{title}}</h3>
+
+    <ul class="spr-bp-stats">
+        {{#stats}}
+        <li><strong>{{value}}</strong> <span>{{label}}</span></li>
+        {{/stats}}
+    </ul>
+
+    <ol class="spr-bp-blocks" aria-label="{{#str}}preview_blocks, local_saberpro_rag{{/str}}">
+        {{#blocks}}
+        <li class="spr-bp-chip spr-bp-fam-{{familia}}{{#isgroup}} is-group{{/isgroup}}" title="{{title}}">
+            <span class="spr-bp-num">{{orden}}</span>
+            <span class="spr-bp-label">{{label}}</span>
+            <span class="spr-bp-count">{{#isgroup}}{{count}} p.{{/isgroup}}{{^isgroup}}1 p.{{/isgroup}}</span>
+        </li>
+        {{/blocks}}
+    </ol>
+
+    <ul class="spr-bp-resources">
+        {{#resources}}
+        <li class="spr-bp-fam-{{familia}}"><span>{{label}}</span> <strong>{{count}}</strong></li>
+        {{/resources}}
+    </ul>
+
+    <p class="spr-meta spr-bp-note">{{#str}}preview_note, local_saberpro_rag{{/str}}
+        {{#anotherurl}}<a class="spr-link" href="{{anotherurl}}">{{#pix}}reprocess, local_saberpro_rag{{/pix}} {{#str}}preview_another, local_saberpro_rag{{/str}}</a>{{/anotherurl}}</p>
+</section>
